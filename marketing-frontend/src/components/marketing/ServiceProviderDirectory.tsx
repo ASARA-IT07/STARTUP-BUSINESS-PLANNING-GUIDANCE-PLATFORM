@@ -40,7 +40,7 @@ export default function ServiceProviderDirectory({
   });
 
   return (
-    <div className="bg-white border border-[#dce5df] rounded-[10px] overflow-hidden shadow-sm flex flex-col">
+    <div className="bg-white border border-[#dce5df] rounded-[10px] overflow-hidden shadow-sm flex flex-col h-full">
       {/* Directory Header */}
       <div className="p-4 border-b border-[#e9f0eb] flex items-center gap-3 shrink-0">
         <div className="w-8 h-8 rounded-lg bg-[#e8f1eb] text-[#2F6B4F] flex items-center justify-center shrink-0">
@@ -118,9 +118,9 @@ export default function ServiceProviderDirectory({
       </div>
 
       {/* Providers List - scrolls separately with hidden scrollbar, exactly 3 cards visible */}
-      <div className="divide-y divide-[#eef4f0] h-[234px] overflow-y-auto overscroll-contain no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      <div className="divide-y divide-[#eef4f0] flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         {filteredProviders.length === 0 ? (
-          <div className="h-[234px] flex items-center justify-center p-6 text-center text-[13px] text-gray-400">
+          <div className="h-full flex items-center justify-center p-6 text-center text-[13px] text-gray-400">
             No service providers match the current filters.
           </div>
         ) : (

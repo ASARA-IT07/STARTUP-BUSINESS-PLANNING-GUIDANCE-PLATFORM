@@ -145,7 +145,7 @@ export default function MarketingPage() {
         {/* Workspace Body: Center (Scrollable Form) & Right (Fixed Sidebar) */}
         <div className="flex-1 flex overflow-hidden">
           {/* Center Column: Form & Recommendations (Scrollable, scrollbar hidden) */}
-          <main className="flex-1 overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden p-8 space-y-6">
+          <main className="flex-1 overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden p-6 space-y-6">
             <div className="max-w-[760px] mx-auto space-y-6">
               {/* Overview: Business Type Context */}
               <BusinessTypeBanner />
@@ -195,7 +195,7 @@ export default function MarketingPage() {
           </main>
 
           {/* Right Column (Status & Directory): Fixed, never scrolls with the form */}
-          <aside className="w-[440px] 2xl:w-[480px] shrink-0 p-6 xl:p-8 space-y-4 xl:space-y-6 overflow-hidden bg-[#F4F4F2] flex flex-col justify-start">
+          <aside className="w-[440px] 2xl:w-[480px] shrink-0 p-6 xl:p-6 space-y-4 xl:space-y-6 min-h-1 bg-[#F4F4F2] flex flex-col justify-start">
             {/* Plan Status Card */}
             <div className="shrink-0">
               <PlanStatusCard
@@ -208,7 +208,7 @@ export default function MarketingPage() {
             </div>
 
             {/* Service Provider Directory */}
-            <div className="shrink-0">
+            <div className="flex-1 min-h-0 flex flex-col">
               <ServiceProviderDirectory
                 onSelectProvider={(p) => setActiveProvider(p)}
               />
