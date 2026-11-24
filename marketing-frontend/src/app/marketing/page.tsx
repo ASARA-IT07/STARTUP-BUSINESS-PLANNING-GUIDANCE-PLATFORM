@@ -146,7 +146,7 @@ export default function MarketingPage() {
         <div className="flex-1 flex overflow-hidden">
           {/* Center Column: Form & Recommendations (Scrollable, scrollbar hidden) */}
           <main className="flex-1 overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden p-6 space-y-6">
-            <div className="max-w-[760px] mx-auto space-y-6">
+            <div className="max-w-190 mx-auto space-y-6">
               {/* Overview: Business Type Context */}
               <BusinessTypeBanner />
 
