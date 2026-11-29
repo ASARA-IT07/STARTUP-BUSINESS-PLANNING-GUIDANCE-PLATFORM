@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Sidebar from "@/components/sidebar/Sidebar";
+import TopNavbar from "@/components/TopNavbar";
 import BusinessTypeBanner from "@/components/marketing/BusinessTypeBanner";
 import VisionMissionSection from "@/components/marketing/VisionMissionSection";
 import TargetCustomerSection from "@/components/marketing/TargetCustomerSection";
@@ -135,29 +136,17 @@ export default function MarketingPage() {
 
       {/* Main Content Area */}
       <div className="flex-1 h-screen overflow-hidden flex flex-col min-w-0">
-        {/* Header */}
-        <header className="bg-white border-b border-gray-200 px-8 py-6 flex items-center justify-between sticky top-0 z-10 shadow-xs shrink-0">
-          <div>
-            <h1 className="text-[28px] font-bold text-[#295f5c] tracking-tight">
-              Marketing Planning
-            </h1>
-            <p className="text-[14px] text-gray-500 mt-0.5">
-              Shape your goals, audience and marketing channels.
-            </p>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-[#d4e6dc] border-2 border-[#2F6B4F] text-[#245d45] font-bold text-[18px] flex items-center justify-center shadow-xs">
-              U
-            </div>
-          </div>
-        </header>
+        {/* Top Navbar with Title and Slogan */}
+        <TopNavbar
+          title="Marketing Planning"
+          subtitle="Shape your goals, audience and marketing channels."
+        />
 
         {/* Workspace Body: Center (Scrollable Form) & Right (Fixed Sidebar) */}
         <div className="flex-1 flex overflow-hidden">
           {/* Center Column: Form & Recommendations (Scrollable, scrollbar hidden) */}
-          <main className="flex-1 overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden p-8 space-y-6">
-            <div className="max-w-[760px] mx-auto space-y-6">
+          <main className="flex-1 overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden p-6 space-y-6">
+            <div className="max-w-190 mx-auto space-y-6">
               {/* Overview: Business Type Context */}
               <BusinessTypeBanner />
 
@@ -205,21 +194,25 @@ export default function MarketingPage() {
             </div>
           </main>
 
-          {/* Right Column (Status & Directory): Fixed, never scrolls with the form, scrollbar hidden */}
-          <aside className="w-[440px] 2xl:w-[480px] shrink-0 p-8 space-y-6 overflow-y-auto no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden bg-[#F4F4F2]">
+          {/* Right Column (Status & Directory): Fixed, never scrolls with the form */}
+          <aside className="w-[440px] 2xl:w-[480px] shrink-0 p-6 xl:p-6 space-y-4 xl:space-y-6 min-h-1 bg-[#F4F4F2] flex flex-col justify-start">
             {/* Plan Status Card */}
-            <PlanStatusCard
-              status={status}
-              completedSections={completedSectionsCount}
-              totalSections={4}
-              onEdit={handleEdit}
-              onDelete={() => setIsDeleteModalOpen(true)}
-            />
+            <div className="shrink-0">
+              <PlanStatusCard
+                status={status}
+                completedSections={completedSectionsCount}
+                totalSections={4}
+                onEdit={handleEdit}
+                onDelete={() => setIsDeleteModalOpen(true)}
+              />
+            </div>
 
             {/* Service Provider Directory */}
-            <ServiceProviderDirectory
-              onSelectProvider={(p) => setActiveProvider(p)}
-            />
+            <div className="flex-1 min-h-0 flex flex-col">
+              <ServiceProviderDirectory
+                onSelectProvider={(p) => setActiveProvider(p)}
+              />
+            </div>
           </aside>
         </div>
       </div>

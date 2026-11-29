@@ -40,9 +40,9 @@ export default function ServiceProviderDirectory({
   });
 
   return (
-    <div className="bg-white border border-[#dce5df] rounded-[10px] overflow-hidden shadow-sm flex flex-col">
+    <div className="bg-white border border-[#dce5df] rounded-[10px] overflow-hidden shadow-sm flex flex-col h-full">
       {/* Directory Header */}
-      <div className="p-4 border-b border-[#e9f0eb] flex items-center gap-3">
+      <div className="p-4 border-b border-[#e9f0eb] flex items-center gap-3 shrink-0">
         <div className="w-8 h-8 rounded-lg bg-[#e8f1eb] text-[#2F6B4F] flex items-center justify-center shrink-0">
           <LayoutGrid size={18} />
         </div>
@@ -52,7 +52,7 @@ export default function ServiceProviderDirectory({
       </div>
 
       {/* Search Bar */}
-      <div className="p-3 border-b border-[#e9f0eb]">
+      <div className="p-3 border-b border-[#e9f0eb] shrink-0">
         <div className="relative">
           <Search
             size={14}
@@ -69,7 +69,7 @@ export default function ServiceProviderDirectory({
       </div>
 
       {/* Filter Row */}
-      <div className="px-3 py-2.5 border-b border-[#e9f0eb] grid grid-cols-2 gap-2 bg-[#f9fbf9]">
+      <div className="px-3 py-2.5 border-b border-[#e9f0eb] grid grid-cols-2 gap-2 bg-[#f9fbf9] shrink-0">
         {/* Category */}
         <div>
           <label className="text-[10px] font-bold uppercase text-[#64746d] block mb-1">
@@ -117,17 +117,17 @@ export default function ServiceProviderDirectory({
         </div>
       </div>
 
-      {/* Providers List */}
-      <div className="divide-y divide-[#eef4f0] max-h-[380px] overflow-y-auto">
+      {/* Providers List - scrolls separately with hidden scrollbar, exactly 3 cards visible */}
+      <div className="divide-y divide-[#eef4f0] flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         {filteredProviders.length === 0 ? (
-          <div className="p-6 text-center text-[13px] text-gray-400">
+          <div className="h-full flex items-center justify-center p-6 text-center text-[13px] text-gray-400">
             No service providers match the current filters.
           </div>
         ) : (
           filteredProviders.map((provider) => (
             <div
               key={provider.id}
-              className="p-3.5 flex items-center justify-between gap-3 hover:bg-[#fafcfb] transition-colors"
+              className="px-3.5 h-[78px] shrink-0 flex items-center justify-between gap-3 hover:bg-[#fafcfb] transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
                 {/* Logo circle */}
@@ -140,17 +140,17 @@ export default function ServiceProviderDirectory({
 
                 {/* Info */}
                 <div className="min-w-0">
-                  <h4 className="text-[13px] font-bold text-[#193b30] truncate">
+                  <h4 className="text-[13px] font-bold text-[#193b30] truncate leading-tight">
                     {provider.name}
                   </h4>
-                  <p className="text-[11px] text-[#64746d] truncate">
+                  <p className="text-[11px] text-[#64746d] truncate leading-tight mt-0.5">
                     {provider.tagline}
                   </p>
                   <div className="flex items-center gap-1 mt-1 flex-wrap">
                     {provider.categories.slice(0, 3).map((cat) => (
                       <span
                         key={cat}
-                        className="bg-[#f2f2f7] text-[#64746d] text-[9px] px-1.5 py-0.5 rounded"
+                        className="bg-[#f2f2f7] text-[#64746d] text-[9px] px-1.5 py-0.5 rounded leading-none"
                       >
                         {cat}
                       </span>
@@ -173,7 +173,7 @@ export default function ServiceProviderDirectory({
       </div>
 
       {/* Footer note */}
-      <div className="p-3 bg-[#fbfdfc] border-t border-[#eef4f0]">
+      <div className="p-3 bg-[#fbfdfc] border-t border-[#eef4f0] shrink-0">
         <p className="text-[11px] text-[#64746d] leading-tight">
           Filters use your business type and selected service category to narrow suggestions.
         </p>
