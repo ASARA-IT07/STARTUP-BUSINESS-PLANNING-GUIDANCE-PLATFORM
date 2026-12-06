@@ -1,91 +1,36 @@
-import type { Role, TeamMember } from "./organization-types";
+import type { Role } from "./organization-types";
 
-export const initialRoles: Role[] = [
+export type SuggestedRole = Pick<Role, "title" | "priority" | "requiredSkills">;
+
+export const suggestedRoles: SuggestedRole[] = [
   {
-    id: "store-manager",
     title: "Store Manager",
-    requiredSkills: "Leadership, Retail ops",
-    assignedTo: "Kavindi P.",
+    requiredSkills: ["Leadership", "Retail ops"],
     priority: "Low",
-    match: "Good match",
-    matchTone: "good",
   },
   {
-    id: "sales-associate",
     title: "Sales Associate",
-    requiredSkills: "Selling, Customer service",
-    assignedTo: "Sahan R.",
+    requiredSkills: ["Selling", "Customer service"],
     priority: "Medium",
-    match: "Partial match",
-    matchTone: "warning",
   },
   {
-    id: "inventory-clerk",
     title: "Inventory Clerk",
-    requiredSkills: "Stock control",
-    assignedTo: "Kavindi P.",
+    requiredSkills: ["Stock control"],
     priority: "Low",
-    match: "Good match",
-    matchTone: "good",
   },
   {
-    id: "bookkeeper",
     title: "Bookkeeper",
-    requiredSkills: "Accounting basics",
-    assignedTo: "Unassigned",
+    requiredSkills: ["Accounting basics"],
     priority: "Urgent",
-    match: "Gap",
-    matchTone: "danger",
   },
   {
-    id: "marketing-lead",
     title: "Marketing Lead",
-    requiredSkills: "Social media, Content",
-    assignedTo: "Unassigned",
+    requiredSkills: ["Social media", "Content"],
     priority: "Medium",
-    match: "Gap",
-    matchTone: "warning",
   },
   {
-    id: "delivery-coordinator",
     title: "Delivery Coordinator",
-    requiredSkills: "Logistics",
-    assignedTo: "Unassigned",
+    requiredSkills: ["Logistics"],
     priority: "Low",
-    match: "Gap",
-    matchTone: "neutral",
-  },
-];
-
-export const initialMembers: TeamMember[] = [
-  {
-    id: "kavindi",
-    name: "Kavindi P.",
-    contact: "",
-    skills: ["Leadership", "Retail ops", "Stock control"],
-    weeklyCapacity: 40,
-    employmentType: "Full-time",
-    workload: 120,
-    roleCount: 2,
-  },
-  {
-    id: "sahan",
-    name: "Sahan R.",
-    contact: "",
-    skills: ["Selling"],
-    weeklyCapacity: 40,
-    employmentType: "Full-time",
-    workload: 70,
-    roleCount: 1,
-  },
-  {
-    id: "dilini",
-    name: "Dilini M.",
-    contact: "",
-    skills: ["Accounting basics"],
-    weeklyCapacity: 40,
-    employmentType: "Full-time",
-    workload: 0,
-    roleCount: 0,
   },
 ];

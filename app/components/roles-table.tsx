@@ -8,9 +8,14 @@ type RolesTableProps = {
   members: TeamMember[];
   roles: Role[];
   search: string;
+  saving: boolean;
   onAddRole: () => void;
   onAddMember: () => void;
-  onAssignRole: (roleId: string, memberId: string) => void;
+  onEditRole: (role: Role) => void;
+  onDeleteRole: (role: Role) => void;
+  onEditMember: (member: TeamMember) => void;
+  onDeleteMember: (member: TeamMember) => void;
+  onAssignRole: (roleId: number, memberId: number | null) => void;
 };
 
 function MatchBadge({
@@ -40,12 +45,17 @@ export function RolesTable({
   members,
   roles,
   search,
+  saving,
   onAddRole,
   onAddMember,
+  onEditRole,
+  onDeleteRole,
+  onEditMember,
+  onDeleteMember,
   onAssignRole,
 }: RolesTableProps) {
   const filteredRoles = roles.filter((role) =>
-    `${role.title} ${role.requiredSkills} ${role.assignedTo}`
+    `${role.title} ${role.requiredSkills.join(" ")} ${role.assignedTo}`
       .toLowerCase()
       .includes(search.toLowerCase()),
   );
@@ -88,12 +98,13 @@ export function RolesTable({
             </h3>
           </div>
           <div aria-label="Roles" className="overflow-x-auto px-4 pb-4 pt-2" tabIndex={0}>
-            <table className="w-full min-w-[610px] table-fixed border-collapse text-left">
+            <table className="w-full min-w-[700px] table-fixed border-collapse text-left">
               <colgroup>
-                <col className="w-[28%]" />
-                <col className="w-[31.5%]" />
-                <col className="w-[16.2%]" />
-                <col className="w-[24.3%]" />
+                <col className="w-[23%]" />
+                <col className="w-[26%]" />
+                <col className="w-[15%]" />
+                <col className="w-[21%]" />
+                <col className="w-[15%]" />
               </colgroup>
               <thead className="bg-white text-[13px] font-bold text-[#61776a]">
                 <tr className="h-[40px]">
@@ -101,6 +112,7 @@ export function RolesTable({
                   <th className="pl-2">Required skills</th>
                   <th className="pl-2">Assigned to</th>
                   <th className="pl-2">Skill match</th>
+                  <th className="pl-2">Actions</th>
                 </tr>
               </thead>
               <tbody>
@@ -113,7 +125,7 @@ export function RolesTable({
                       {role.title}
                     </td>
                     <td className="break-words px-2 py-3 text-[#61776a]">
-                      {role.requiredSkills}
+                      {role.requiredSkills.join(", ") || "No required skills"}
                     </td>
                     <td className="break-words px-2 py-3 text-[#223f30]">
                       {role.assignedTo}
@@ -121,13 +133,33 @@ export function RolesTable({
                     <td className="px-2 py-3">
                       <MatchBadge match={role.match} tone={role.matchTone} />
                     </td>
+                    <td className="px-2 py-3">
+                      <div className="flex flex-wrap gap-1">
+                        <button
+                          className="rounded px-1.5 py-1 text-[11px] font-semibold text-[#305f49] hover:bg-[#e1eee5] disabled:opacity-50"
+                          disabled={saving}
+                          onClick={() => onEditRole(role)}
+                          type="button"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          className="rounded px-1.5 py-1 text-[11px] font-semibold text-[#8b1d1d] hover:bg-[#fbe3df] disabled:opacity-50"
+                          disabled={saving}
+                          onClick={() => onDeleteRole(role)}
+                          type="button"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
                 {filteredRoles.length === 0 && (
                   <tr>
                     <td
                       className="h-16 px-2 text-sm text-[#61776a]"
-                      colSpan={4}
+                      colSpan={5}
                     >
                       {roles.length === 0
                         ? "No roles have been added yet."
@@ -141,11 +173,18 @@ export function RolesTable({
         </section>
 
         <div className="grid gap-3">
-          <WorkloadPanel members={members} search={search} />
+          <WorkloadPanel
+            members={members}
+            onDeleteMember={onDeleteMember}
+            onEditMember={onEditMember}
+            saving={saving}
+            search={search}
+          />
           <AssignmentPanel
             members={members}
             onAssignRole={onAssignRole}
             roles={roles}
+            saving={saving}
           />
         </div>
       </div>
@@ -155,9 +194,15 @@ export function RolesTable({
 
 function WorkloadPanel({
   members,
+  saving,
+  onEditMember,
+  onDeleteMember,
   search,
 }: {
   members: TeamMember[];
+  saving: boolean;
+  onEditMember: (member: TeamMember) => void;
+  onDeleteMember: (member: TeamMember) => void;
   search: string;
 }) {
   const filteredMembers = members.filter((member) =>
@@ -190,6 +235,24 @@ function WorkloadPanel({
               >
                 {member.workload}%
               </span>
+            </div>
+            <div className="flex gap-2">
+              <button
+                className="text-[11px] font-semibold text-[#305f49] hover:underline disabled:opacity-50"
+                disabled={saving}
+                onClick={() => onEditMember(member)}
+                type="button"
+              >
+                Edit member
+              </button>
+              <button
+                className="text-[11px] font-semibold text-[#8b1d1d] hover:underline disabled:opacity-50"
+                disabled={saving}
+                onClick={() => onDeleteMember(member)}
+                type="button"
+              >
+                Remove
+              </button>
             </div>
             <div
               aria-label={`${member.name} workload ${member.workload}%`}
@@ -226,25 +289,21 @@ function WorkloadPanel({
 function AssignmentPanel({
   members,
   roles,
+  saving,
   onAssignRole,
 }: {
   members: TeamMember[];
   roles: Role[];
-  onAssignRole: (roleId: string, memberId: string) => void;
+  saving: boolean;
+  onAssignRole: (roleId: number, memberId: number | null) => void;
 }) {
-  const assignableRoles = roles.filter(
-    (role) => role.assignedTo === "Unassigned",
-  );
-  const [roleId, setRoleId] = useState("");
-  const [memberId, setMemberId] = useState(
-    members.find((member) => member.name === "Dilini M.")?.id ?? "",
-  );
-  const selectedRole =
-    assignableRoles.find((role) => role.id === roleId) ?? assignableRoles[0];
+  const [roleId, setRoleId] = useState<number | "">("");
+  const [memberId, setMemberId] = useState<number | "">("");
+  const selectedRole = roles.find((role) => role.id === roleId) ?? roles[0];
   const selectedMember =
     members.find((member) => member.id === memberId) ?? members[0];
   const requiredSkills =
-    selectedRole?.requiredSkills.split(",").map((skill) => skill.trim()) ?? [];
+    selectedRole?.requiredSkills ?? [];
   const missingSkills =
     selectedMember === undefined
       ? requiredSkills
@@ -260,18 +319,23 @@ function AssignmentPanel({
       <h3 className="text-[16px] font-bold leading-5 text-[#223f30]">
         Assign member to role
       </h3>
-      {assignableRoles.length > 0 && members.length > 0 ? (
+      {roles.length > 0 && members.length > 0 ? (
         <>
           <label className="mt-4 block text-sm font-semibold text-[#405a4b]">
             Role
             <select
               className="mt-1 h-10 w-full rounded-lg border border-[#cbd7d0] bg-white px-3 text-sm font-normal text-[#223f30] focus:border-[#4b7f5b] focus:outline-none focus:ring-1 focus:ring-[#4b7f5b]"
-              onChange={(event) => setRoleId(event.target.value)}
+              onChange={(event) =>
+                setRoleId(event.target.value ? Number(event.target.value) : "")
+              }
               value={selectedRole?.id ?? ""}
             >
-              {assignableRoles.map((role) => (
+              {roles.map((role) => (
                 <option key={role.id} value={role.id}>
                   {role.title}
+                  {role.assignedMemberId === null
+                    ? " · Unassigned"
+                    : ` · ${role.assignedTo}`}
                 </option>
               ))}
             </select>
@@ -280,7 +344,9 @@ function AssignmentPanel({
             Team member
             <select
               className="mt-1 h-10 w-full rounded-lg border border-[#cbd7d0] bg-white px-3 text-sm font-normal text-[#223f30] focus:border-[#4b7f5b] focus:outline-none focus:ring-1 focus:ring-[#4b7f5b]"
-              onChange={(event) => setMemberId(event.target.value)}
+              onChange={(event) =>
+                setMemberId(event.target.value ? Number(event.target.value) : "")
+              }
               value={selectedMember?.id ?? ""}
             >
               {members.map((member) => (
@@ -315,7 +381,7 @@ function AssignmentPanel({
       )}
       <button
         className="mt-4 h-10 rounded-[9px] bg-[#4b7f5b] px-4 text-sm font-semibold text-white hover:bg-[#3f704f] disabled:cursor-not-allowed disabled:opacity-50"
-        disabled={!selectedRole || !selectedMember}
+        disabled={!selectedRole || !selectedMember || saving}
         onClick={() => {
           if (selectedRole && selectedMember) {
             onAssignRole(selectedRole.id, selectedMember.id);
@@ -323,8 +389,18 @@ function AssignmentPanel({
         }}
         type="button"
       >
-        Confirm assignment
+        {saving ? "Saving…" : "Save assignment"}
       </button>
+      {selectedRole?.assignedMemberId !== null && selectedRole && (
+        <button
+          className="ml-2 mt-4 h-10 rounded-[9px] border border-[#91af9a] bg-white px-4 text-sm font-semibold text-[#305f49] hover:bg-[#e1eee5] disabled:opacity-50"
+          disabled={saving}
+          onClick={() => onAssignRole(selectedRole.id, null)}
+          type="button"
+        >
+          Unassign
+        </button>
+      )}
     </section>
   );
 }

@@ -6,10 +6,10 @@ import { OrganizationHeader } from "./organization-header";
 import { OrganizationSidebar } from "./organization-sidebar";
 import { OrganizationTabs } from "./organization-tabs";
 import {
-  formatLkr,
-  initialEquipmentItems,
+  formatCurrency,
+  suggestedSetupEquipment,
 } from "./organization-equipment-data";
-import { initialRoles } from "./organization-data";
+import { suggestedRoles } from "./organization-data";
 import { useOrganizationData } from "./use-organization-data";
 import type { Role, TeamMember } from "./organization-types";
 
@@ -39,7 +39,7 @@ function OrganizationChart({
   search: string;
 }) {
   const filteredRoles = roles.filter((role) =>
-    `${role.title} ${role.assignedTo} ${role.requiredSkills}`
+    `${role.title} ${role.assignedTo} ${role.requiredSkills.join(" ")}`
       .toLowerCase()
       .includes(search.toLowerCase()),
   );
@@ -161,7 +161,14 @@ function NeedsAttention({
 }
 
 export default function OrganizationDashboard() {
-  const { items, roles, members, setItems, setRoles } = useOrganizationData();
+  const {
+    items,
+    roles,
+    members,
+    organization,
+    createRole,
+    createEquipment,
+  } = useOrganizationData();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [bannerVisible, setBannerVisible] = useState(true);
   const [notice, setNotice] = useState("");
@@ -169,9 +176,10 @@ export default function OrganizationDashboard() {
   const suggestionActionTaken = useRef(false);
   const missingItems = items.filter((item) => item.status === "Missing");
   const moneyNeeded = missingItems.reduce(
-    (total, item) => total + item.estimatedCost * item.quantity,
+    (total, item) => total + item.unitCost * item.quantity,
     0,
   );
+  const currency = organization?.currency ?? "LKR";
   const assignedRoleCount = roles.filter(
     (role) => role.assignedTo !== "Unassigned",
   ).length;
@@ -179,21 +187,24 @@ export default function OrganizationDashboard() {
     (member) => member.workload > 100,
   ).length;
 
-  function applySuggestedSetup() {
+  async function applySuggestedSetup() {
     if (suggestionActionTaken.current) return;
     suggestionActionTaken.current = true;
 
-    const newRoles = initialRoles.filter(
-      (suggestedRole) =>
-        !roles.some((role) => role.id === suggestedRole.id),
+    const newRoles = suggestedRoles.filter(
+      (suggestedRole) => !roles.some((role) => role.title === suggestedRole.title),
     );
-    const newEquipment = initialEquipmentItems.filter(
-      (suggestedItem) =>
-        !items.some((item) => item.id === suggestedItem.id),
+    const newEquipment = suggestedSetupEquipment.filter(
+      (suggestedItem) => !items.some((item) => item.name === suggestedItem.name),
     );
-    if (newRoles.length > 0) setRoles((current) => [...current, ...newRoles]);
-    if (newEquipment.length > 0) {
-      setItems((current) => [...current, ...newEquipment]);
+
+    for (const role of newRoles) {
+      const saved = await createRole({ ...role, assignedMemberId: null });
+      if (!saved) return;
+    }
+    for (const item of newEquipment) {
+      const saved = await createEquipment(item);
+      if (!saved) return;
     }
     setBannerVisible(false);
     setNotice(
@@ -210,7 +221,7 @@ export default function OrganizationDashboard() {
   }
 
   const showNotice = useCallback((feature: string) => {
-    setNotice(`${feature} is not implemented yet.`);
+    setNotice(`${feature} is not available in this development screen.`);
   }, []);
 
   useEffect(() => {
@@ -292,7 +303,7 @@ export default function OrganizationDashboard() {
             />
             <SummaryCard
               title="Money needed"
-              value={`LKR ${formatLkr(moneyNeeded)}`}
+              value={formatCurrency(moneyNeeded, currency)}
               detail="for missing items"
             />
           </div>

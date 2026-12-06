@@ -5,23 +5,31 @@ import { OrganizationHeader } from "./organization-header";
 import { OrganizationSidebar } from "./organization-sidebar";
 import { OrganizationTabs } from "./organization-tabs";
 import {
-  formatLkr,
+  formatCurrency,
   suggestedEquipment,
   type EquipmentItem,
+  type EquipmentCategory,
   type EquipmentPriority,
   type EquipmentStatus,
 } from "./organization-equipment-data";
 import { useOrganizationEquipmentItems } from "./use-organization-data";
+import { useOrganizationData } from "./use-organization-data";
 
 function AddEquipmentDialog({
   onClose,
   onSave,
+  currency,
+  isSaving,
+  saveError,
 }: {
   onClose: () => void;
-  onSave: (item: Omit<EquipmentItem, "id">) => void;
+  onSave: (item: Omit<EquipmentItem, "id">) => Promise<boolean>;
+  currency: string;
+  isSaving: boolean;
+  saveError: string | null;
 }) {
   const [name, setName] = useState("");
-  const [category, setCategory] = useState("Sales");
+  const [category, setCategory] = useState<EquipmentCategory>("Sales");
   const [priority, setPriority] = useState<EquipmentPriority>("Urgent");
   const [status, setStatus] = useState<EquipmentStatus>("Missing");
   const [quantity, setQuantity] = useState("1");
@@ -37,7 +45,7 @@ function AddEquipmentDialog({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const cost = Number(estimatedCost);
     const itemQuantity = Number(quantity);
@@ -53,15 +61,16 @@ function AddEquipmentDialog({
       setError("Enter a quantity of at least 1.");
       return;
     }
-    onSave({
+    const saved = await onSave({
       name: name.trim(),
       category,
       priority,
       status,
       quantity: itemQuantity,
-      estimatedCost: cost,
+      unitCost: cost,
       notes: notes.trim(),
     });
+    if (saved) onClose();
   }
 
   return (
@@ -100,7 +109,9 @@ function AddEquipmentDialog({
               Category
               <select
                 className="mt-1 h-[38px] w-full rounded-[7px] border border-[#d6dfd8] bg-white px-2 text-[13px] font-normal"
-                onChange={(event) => setCategory(event.target.value)}
+                onChange={(event) =>
+                  setCategory(event.target.value as EquipmentCategory)
+                }
                 value={category}
               >
                 {["Sales", "Operations", "Marketing", "Finance"].map(
@@ -150,10 +161,11 @@ function AddEquipmentDialog({
               </select>
             </label>
             <label className="text-[12px] font-semibold text-[#405a4b]">
-              Unit cost (LKR)
+              Unit cost ({currency})
               <input
                 className="mt-1 h-[38px] w-full rounded-[7px] border border-[#d6dfd8] px-2 text-[13px] font-normal outline-none focus:border-[#4b7f5b]"
                 min="0"
+                step="0.01"
                 onChange={(event) => setEstimatedCost(event.target.value)}
                 placeholder="e.g. 60000"
                 type="number"
@@ -173,14 +185,15 @@ function AddEquipmentDialog({
               value={notes}
             />
           </label>
-          {error && (
+          {(error || saveError) && (
             <p className="text-[12px] text-[#b3261e]" role="alert">
-              {error}
+              {error || saveError}
             </p>
           )}
           <div className="flex flex-wrap justify-end gap-2 pt-1 sm:justify-between">
             <button
               className="h-[37px] rounded-[8px] border border-[#d6dfd8] px-4 text-[13px] text-[#405a4b] hover:bg-[#f5f8f6]"
+              disabled={isSaving}
               onClick={onClose}
               type="button"
             >
@@ -188,9 +201,10 @@ function AddEquipmentDialog({
             </button>
             <button
               className="h-[37px] rounded-[8px] bg-[#305f49] px-4 text-[13px] font-semibold text-white hover:bg-[#254d3a]"
+              disabled={isSaving}
               type="submit"
             >
-              Save item
+              {isSaving ? "Saving…" : "Save item"}
             </button>
           </div>
         </form>
@@ -200,13 +214,19 @@ function AddEquipmentDialog({
 }
 
 export default function OrganizationEquipment() {
-  const { items, setItems } = useOrganizationEquipmentItems();
+  const { items, createEquipment, updateEquipment, deleteEquipment } =
+    useOrganizationEquipmentItems();
+  const { organization, saving, error } = useOrganizationData();
   const missingItems = items.filter((item) => item.status === "Missing");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notice, setNotice] = useState("");
+  const [drafts, setDrafts] = useState<
+    Record<number, Partial<Omit<EquipmentItem, "id">>>
+  >({});
+  const currency = organization?.currency ?? "LKR";
   const missingTotal = missingItems.reduce(
-    (total, item) => total + item.estimatedCost * item.quantity,
+    (total, item) => total + item.unitCost * item.quantity,
     0,
   );
   const [search, setSearch] = useState("");
@@ -216,30 +236,77 @@ export default function OrganizationEquipment() {
       .includes(search.toLowerCase()),
   );
 
-  function addEquipment(item: Omit<EquipmentItem, "id">) {
-    setItems((current) => [
-      ...current,
-      { ...item, id: crypto.randomUUID() },
-    ]);
-    setDialogOpen(false);
-    setNotice(`${item.name} was added to equipment.`);
+  async function addEquipment(
+    item: Omit<EquipmentItem, "id">,
+  ): Promise<boolean> {
+    const saved = await createEquipment(item);
+    if (saved) setNotice(`${item.name} was added to equipment.`);
+    return saved;
   }
 
-  function addSuggestion(suggestion: (typeof suggestedEquipment)[number]) {
-    if (items.some((item) => item.name === suggestion.name)) return;
-    setItems((current) => [
+  async function addSuggestion(suggestion: (typeof suggestedEquipment)[number]) {
+    if (
+      items.some(
+        (item) => item.name.toLowerCase() === suggestion.name.toLowerCase(),
+      )
+    ) {
+      return;
+    }
+    const saved = await createEquipment({
+      ...suggestion,
+      priority: "Medium",
+      status: "Missing",
+      quantity: 1,
+      unitCost: 0,
+      notes: "",
+    });
+    if (saved) {
+      setNotice(`${suggestion.name} was added. Add its estimated cost in the list.`);
+    }
+  }
+
+  function changeDraft(
+    item: EquipmentItem,
+    patch: Partial<Omit<EquipmentItem, "id">>,
+  ) {
+    setDrafts((current) => ({
       ...current,
-      {
-        ...suggestion,
-        id: crypto.randomUUID(),
-        priority: "Medium",
-        status: "Missing",
-        quantity: 1,
-        estimatedCost: 0,
-        notes: "",
-      },
-    ]);
-    setNotice(`${suggestion.name} was added. Add its estimated cost in the list.`);
+      [item.id]: { ...current[item.id], ...patch },
+    }));
+  }
+
+  async function saveDraft(
+    item: EquipmentItem,
+    patch?: Partial<Omit<EquipmentItem, "id">>,
+  ) {
+    const update = { ...drafts[item.id], ...patch };
+    if (Object.keys(update).length === 0) return true;
+    const saved = await updateEquipment(item.id, update);
+    if (saved) {
+      setDrafts((current) => {
+        const next = { ...current };
+        delete next[item.id];
+        return next;
+      });
+    } else {
+      setDrafts((current) => ({
+        ...current,
+        [item.id]: { ...current[item.id], ...update },
+      }));
+    }
+    return saved;
+  }
+
+  async function removeEquipment(item: EquipmentItem) {
+    if (!window.confirm(`Remove ${item.name} from equipment?`)) return;
+    if (await deleteEquipment(item.id)) {
+      setDrafts((current) => {
+        const next = { ...current };
+        delete next[item.id];
+        return next;
+      });
+      setNotice(`${item.name} was removed.`);
+    }
   }
 
   return (
@@ -268,6 +335,7 @@ export default function OrganizationEquipment() {
             </div>
             <button
               className="h-10 rounded-[9px] bg-[#4b7f5b] px-4 text-sm font-semibold text-white hover:bg-[#3f704f]"
+              disabled={saving}
               onClick={() => setDialogOpen(true)}
               type="button"
             >
@@ -277,7 +345,7 @@ export default function OrganizationEquipment() {
           <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1.58fr)_minmax(260px,0.92fr)]">
             <section className="min-w-0 overflow-hidden rounded-[12px] bg-white px-3 pb-3 pt-2 shadow-[0_1px_3px_rgba(0,0,0,0.1)] sm:px-4">
               <div aria-label="Equipment costs" className="overflow-x-auto" tabIndex={0}>
-                <table className="w-full min-w-[850px] border-collapse text-left text-[12px]">
+                <table className="w-full min-w-[900px] border-collapse text-left text-[12px]">
                   <thead className="h-[34px] border-b border-[#e5ebdf] text-[11px] font-semibold text-[#61776a]">
                     <tr>
                       <th className="w-[20%] px-2">Item</th>
@@ -285,43 +353,40 @@ export default function OrganizationEquipment() {
                       <th className="w-[14%] px-2">Priority</th>
                       <th className="w-[14%] px-2">Status</th>
                       <th className="w-[10%] px-2 text-right">Quantity</th>
-                      <th className="w-[18%] px-2 text-right">Unit cost (LKR)</th>
-                      <th className="w-[10%] px-2 text-right">Action</th>
+                      <th className="w-[18%] px-2 text-right">Unit cost ({currency})</th>
+                      <th className="w-[10%] px-2 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredItems.map((item) => (
+                    {filteredItems.map((item) => {
+                      const draft = drafts[item.id] ?? {};
+                      const displayed = { ...item, ...draft };
+                      return (
                       <tr className="h-[44px] border-b border-[#eef1ed]" key={item.id}>
                         <td className="px-2">
                           <input
                             aria-label={`Equipment name for ${item.name}`}
                             className="h-8 w-full min-w-24 rounded-md border border-[#d6dfd8] px-2 text-xs text-[#223f30] focus:border-[#4b7f5b] focus:outline-none"
+                            disabled={saving}
+                            onBlur={() => void saveDraft(item)}
                             onChange={(event) =>
-                              setItems((current) =>
-                                current.map((entry) =>
-                                  entry.id === item.id
-                                    ? { ...entry, name: event.target.value }
-                                    : entry,
-                                ),
-                              )
+                              changeDraft(item, { name: event.target.value })
                             }
-                            value={item.name}
+                            value={displayed.name}
                           />
                         </td>
                         <td className="px-2">
                           <select
                             aria-label={`Category for ${item.name}`}
                             className="h-8 w-full rounded-md border border-[#d6dfd8] bg-white px-1 text-xs text-[#223f30]"
-                            onChange={(event) =>
-                              setItems((current) =>
-                                current.map((entry) =>
-                                  entry.id === item.id
-                                    ? { ...entry, category: event.target.value }
-                                    : entry,
-                                ),
-                              )
-                            }
-                            value={item.category}
+                            disabled={saving}
+                            onChange={(event) => {
+                              const category =
+                                event.target.value as EquipmentCategory;
+                              changeDraft(item, { category });
+                              void saveDraft(item, { category });
+                            }}
+                            value={displayed.category}
                           >
                             {["Sales", "Operations", "Marketing", "Finance"].map(
                               (category) => (
@@ -334,19 +399,14 @@ export default function OrganizationEquipment() {
                           <select
                             aria-label={`Priority for ${item.name}`}
                             className="h-8 w-full rounded-md border border-[#d6dfd8] bg-white px-1 text-xs text-[#223f30]"
-                            onChange={(event) =>
-                              setItems((current) =>
-                                current.map((entry) =>
-                                  entry.id === item.id
-                                    ? {
-                                        ...entry,
-                                        priority: event.target.value as EquipmentPriority,
-                                      }
-                                    : entry,
-                                ),
-                              )
-                            }
-                            value={item.priority}
+                            disabled={saving}
+                            onChange={(event) => {
+                              const priority =
+                                event.target.value as EquipmentPriority;
+                              changeDraft(item, { priority });
+                              void saveDraft(item, { priority });
+                            }}
+                            value={displayed.priority}
                           >
                             {(["Urgent", "Medium", "Low"] as const).map(
                               (priority) => (
@@ -359,19 +419,14 @@ export default function OrganizationEquipment() {
                           <select
                             aria-label={`Status for ${item.name}`}
                             className="h-8 w-full rounded-md border border-[#d6dfd8] bg-white px-1 text-xs text-[#223f30]"
-                            onChange={(event) =>
-                              setItems((current) =>
-                                current.map((entry) =>
-                                  entry.id === item.id
-                                    ? {
-                                        ...entry,
-                                        status: event.target.value as EquipmentStatus,
-                                      }
-                                    : entry,
-                                ),
-                              )
-                            }
-                            value={item.status}
+                            disabled={saving}
+                            onChange={(event) => {
+                              const status =
+                                event.target.value as EquipmentStatus;
+                              changeDraft(item, { status });
+                              void saveDraft(item, { status });
+                            }}
+                            value={displayed.status}
                           >
                             <option>Missing</option>
                             <option>Owned</option>
@@ -381,35 +436,24 @@ export default function OrganizationEquipment() {
                           <input
                             aria-label={`Quantity for ${item.name}`}
                             className="h-8 w-16 rounded-md border border-[#91af9a] px-2 text-right text-xs"
+                            disabled={saving}
                             min="1"
                             onBlur={() => {
-                              if (item.quantity < 1) {
-                                setItems((current) =>
-                                  current.map((entry) =>
-                                    entry.id === item.id
-                                      ? { ...entry, quantity: 1 }
-                                      : entry,
-                                  ),
-                                );
+                              if (displayed.quantity < 1) {
+                                changeDraft(item, { quantity: 1 });
+                                void saveDraft(item, { quantity: 1 });
+                              } else {
+                                void saveDraft(item);
                               }
                             }}
                             onChange={(event) => {
                               const quantity = Number(event.target.value);
-                              setItems((current) =>
-                                current.map((entry) =>
-                                  entry.id === item.id
-                                    ? {
-                                        ...entry,
-                                        quantity: Number.isInteger(quantity)
-                                          ? quantity
-                                          : entry.quantity,
-                                      }
-                                    : entry,
-                                ),
-                              );
+                              if (Number.isInteger(quantity)) {
+                                changeDraft(item, { quantity });
+                              }
                             }}
                             type="number"
-                            value={item.quantity}
+                            value={displayed.quantity}
                           />
                         </td>
                         <td className="px-2 text-right">
@@ -417,37 +461,42 @@ export default function OrganizationEquipment() {
                             aria-label={`Unit cost for ${item.name}`}
                             className="h-8 w-28 rounded-md border border-[#91af9a] bg-white px-2 text-right text-xs outline-none focus:ring-1 focus:ring-[#4b7f5b]"
                             min="0"
+                            step="0.01"
+                            disabled={saving}
+                            onBlur={() => void saveDraft(item)}
                             onChange={(event) => {
                               const cost = Number(event.target.value);
                               if (!Number.isFinite(cost) || cost < 0) return;
-                              setItems((current) =>
-                                current.map((entry) =>
-                                  entry.id === item.id
-                                    ? { ...entry, estimatedCost: cost }
-                                    : entry,
-                                ),
-                              );
+                              changeDraft(item, { unitCost: cost });
                             }}
                             type="number"
-                            value={item.estimatedCost}
+                            value={displayed.unitCost}
                           />
                         </td>
                         <td className="px-2 text-right">
+                          {drafts[item.id] && (
+                            <button
+                              className="rounded px-2 py-1 text-xs font-semibold text-[#305f49] hover:bg-[#e1eee5] disabled:opacity-50"
+                              disabled={saving}
+                              onClick={() => void saveDraft(item)}
+                              type="button"
+                            >
+                              Save
+                            </button>
+                          )}
                           <button
                             aria-label={`Remove ${item.name}`}
                             className="rounded px-2 py-1 text-xs font-semibold text-[#8b1d1d] hover:bg-[#fbe3df]"
-                            onClick={() =>
-                              setItems((current) =>
-                                current.filter((entry) => entry.id !== item.id),
-                              )
-                            }
+                            disabled={saving}
+                            onClick={() => void removeEquipment(item)}
                             type="button"
                           >
                             Remove
                           </button>
                         </td>
                       </tr>
-                    ))}
+                    );
+                    })}
                     {filteredItems.length === 0 && (
                       <tr>
                         <td className="h-20 px-2 text-[#61776a]" colSpan={7}>
@@ -465,7 +514,7 @@ export default function OrganizationEquipment() {
               <section className="min-h-[146px] rounded-[12px] bg-[#305f49] px-4 py-[15px] text-white shadow-[0_1px_3px_rgba(0,0,0,0.1)]">
                 <p className="text-[12px]">Total money needed (missing items)</p>
                 <p className="mt-1 text-[25px] font-bold leading-[30px]">
-                  LKR {formatLkr(missingTotal)}
+                  {formatCurrency(missingTotal, currency)}
                 </p>
                 <p className="text-[12px]">
                   {missingItems.length}{" "}
@@ -478,11 +527,14 @@ export default function OrganizationEquipment() {
                 <p className="mt-0.5 text-[12px] text-[#61776a]">Select an item to add it to your list.</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {suggestedEquipment.map((suggestion) => {
-                    const added = items.some((item) => item.name === suggestion.name);
+                    const added = items.some(
+                      (item) =>
+                        item.name.toLowerCase() === suggestion.name.toLowerCase(),
+                    );
                     return (
                       <button
                         className="rounded-[8px] border border-[#91af9a] px-[10px] py-1 text-[11px] text-[#305f49] hover:bg-[#e1eee5] disabled:cursor-default disabled:bg-[#e1eee5]"
-                        disabled={added}
+                        disabled={added || saving}
                         key={suggestion.name}
                         onClick={() => addSuggestion(suggestion)}
                         type="button"
@@ -499,8 +551,11 @@ export default function OrganizationEquipment() {
       </main>
       {dialogOpen && (
         <AddEquipmentDialog
+          currency={currency}
+          isSaving={saving}
           onClose={() => setDialogOpen(false)}
           onSave={addEquipment}
+          saveError={error}
         />
       )}
       {notice && (

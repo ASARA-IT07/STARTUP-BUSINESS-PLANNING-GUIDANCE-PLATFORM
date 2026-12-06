@@ -18,10 +18,25 @@ import { RolesTable } from "./roles-table";
 import type { Role, TeamMember } from "./organization-types";
 
 export default function OrganizationOverview() {
-  const { members, setMembers, roles, setRoles } = useOrganizationData();
+  const {
+    members,
+    roles,
+    createTeamMember,
+    updateTeamMember,
+    deleteTeamMember,
+    createRole,
+    updateRole,
+    deleteRole,
+    assignRole: assignMemberToRole,
+    unassignRole,
+    saving,
+    error,
+  } = useOrganizationData();
   const [search, setSearch] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [roleDialogOpen, setRoleDialogOpen] = useState(false);
+  const [editingMember, setEditingMember] = useState<TeamMember | null>(null);
+  const [editingRole, setEditingRole] = useState<Role | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notice, setNotice] = useState("");
 
@@ -35,80 +50,65 @@ export default function OrganizationOverview() {
     return () => window.clearTimeout(timeout);
   }, [notice]);
 
-  function addMember(member: NewTeamMember) {
-    const newMember: TeamMember = {
-      ...member,
-      id: crypto.randomUUID(),
-      workload: 0,
-      roleCount: 0,
-    };
-    setMembers((current) => [...current, newMember]);
-    setNotice(`${member.name} was added to the team.`);
+  async function saveMember(member: NewTeamMember): Promise<boolean> {
+    const saved = editingMember
+      ? await updateTeamMember(editingMember.id, member)
+      : await createTeamMember(member);
+    if (saved) {
+      setNotice(
+        editingMember
+          ? `${member.name} was updated.`
+          : `${member.name} was added to the team.`,
+      );
+      setEditingMember(null);
+    }
+    return saved;
   }
 
-  function addRole(title: string, requiredSkills: string) {
-    const role: Role = {
-      id: crypto.randomUUID(),
-      title,
-      requiredSkills,
-      assignedTo: "Unassigned",
-      priority: "Medium",
-      match: "Gap",
-      matchTone: "warning",
-    };
-    setRoles((current) => [...current, role]);
-    setRoleDialogOpen(false);
-    setNotice(`${title} was added.`);
+  async function saveRole(input: {
+    title: string;
+    requiredSkills: string[];
+    priority: Role["priority"];
+  }): Promise<boolean> {
+    const saved = editingRole
+      ? await updateRole(editingRole.id, input)
+      : await createRole({ ...input, assignedMemberId: null });
+    if (saved) {
+      setNotice(
+        editingRole ? `${input.title} was updated.` : `${input.title} was added.`,
+      );
+      setRoleDialogOpen(false);
+      setEditingRole(null);
+    }
+    return saved;
   }
 
-  function assignRole(roleId: string, memberId: string) {
-    const member = members.find((item) => item.id === memberId);
-    if (!member) return;
-
+  async function assignRole(roleId: number, memberId: number | null) {
     const role = roles.find((item) => item.id === roleId);
-    if (!role) return;
+    const member = members.find((item) => item.id === memberId);
+    const saved =
+      memberId === null
+        ? await unassignRole(roleId)
+        : await assignMemberToRole(roleId, memberId);
+    if (saved && role) {
+      setNotice(
+        memberId === null
+          ? `${role.title} is now unassigned.`
+          : `${member?.name ?? "Team member"} was assigned to ${role.title}.`,
+      );
+    }
+  }
 
-    const previousMember = members.find(
-      (item) => item.name === role.assignedTo,
-    );
-    const requiredSkills = role.requiredSkills
-      .split(",")
-      .map((skill) => skill.trim().toLowerCase())
-      .filter(Boolean);
-    const matchedSkills = requiredSkills.filter((skill) =>
-      member.skills.some((memberSkill) => memberSkill.toLowerCase() === skill),
-    );
+  async function removeRole(role: Role) {
+    if (!window.confirm(`Delete the ${role.title} role?`)) return;
+    if (await deleteRole(role.id)) setNotice(`${role.title} was deleted.`);
+  }
 
-    setMembers((current) =>
-      current.map((item) => {
-        if (previousMember?.id === item.id && item.id !== member.id) {
-          return { ...item, roleCount: Math.max(0, item.roleCount - 1) };
-        }
-        if (item.id === member.id && item.id !== previousMember?.id) {
-          return { ...item, roleCount: item.roleCount + 1 };
-        }
-        return item;
-      }),
-    );
-    setRoles((current) =>
-      current.map((item) =>
-        item.id === roleId
-          ? {
-              ...item,
-              assignedTo: member.name,
-              match:
-                matchedSkills.length === requiredSkills.length
-                  ? "Good match"
-                  : "Partial match",
-              matchTone:
-                matchedSkills.length === requiredSkills.length
-                  ? "good"
-                  : "warning",
-            }
-          : item,
-      ),
-    );
-    setNotice(`${member.name} was assigned to ${role.title}.`);
+  async function removeMember(member: TeamMember) {
+    if (!window.confirm(`Remove ${member.name} from this organization?`)) return;
+    if (await deleteTeamMember(member.id)) {
+      setNotice(`${member.name} was removed. Their roles are now unassigned.`);
+    }
   }
 
   return (
@@ -128,23 +128,52 @@ export default function OrganizationOverview() {
         <div className="mx-auto max-w-[1192px]">
           <RolesTable
             members={members}
-            onAddMember={() => setModalOpen(true)}
-            onAddRole={() => setRoleDialogOpen(true)}
+            onAddMember={() => {
+              setEditingMember(null);
+              setModalOpen(true);
+            }}
+            onAddRole={() => {
+              setEditingRole(null);
+              setRoleDialogOpen(true);
+            }}
             onAssignRole={assignRole}
+            onDeleteMember={removeMember}
+            onDeleteRole={removeRole}
+            onEditMember={(member) => {
+              setEditingMember(member);
+              setModalOpen(true);
+            }}
+            onEditRole={(role) => {
+              setEditingRole(role);
+              setRoleDialogOpen(true);
+            }}
             roles={roles}
+            saving={saving}
             search={search}
           />
         </div>
       </main>
-      <AddTeamMemberDialog
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onSave={addMember}
-      />
+      {modalOpen && (
+        <AddTeamMemberDialog
+          isOpen
+          key={editingMember?.id ?? "new-member"}
+          onClose={() => setModalOpen(false)}
+          initialMember={editingMember}
+          isSaving={saving}
+          onSave={saveMember}
+          saveError={error}
+        />
+      )}
       {roleDialogOpen && (
         <AddRoleDialog
-          onClose={() => setRoleDialogOpen(false)}
-          onSave={addRole}
+          initialRole={editingRole}
+          isSaving={saving}
+          onClose={() => {
+            setRoleDialogOpen(false);
+            setEditingRole(null);
+          }}
+          onSave={saveRole}
+          saveError={error}
         />
       )}
       {notice && (
@@ -163,12 +192,27 @@ export default function OrganizationOverview() {
 function AddRoleDialog({
   onClose,
   onSave,
+  initialRole,
+  isSaving,
+  saveError,
 }: {
   onClose: () => void;
-  onSave: (title: string, requiredSkills: string) => void;
+  onSave: (input: {
+    title: string;
+    requiredSkills: string[];
+    priority: Role["priority"];
+  }) => Promise<boolean>;
+  initialRole: Role | null;
+  isSaving: boolean;
+  saveError: string | null;
 }) {
-  const [title, setTitle] = useState("");
-  const [requiredSkills, setRequiredSkills] = useState("");
+  const [title, setTitle] = useState(initialRole?.title ?? "");
+  const [requiredSkills, setRequiredSkills] = useState(
+    initialRole?.requiredSkills.join(", ") ?? "",
+  );
+  const [priority, setPriority] = useState<Role["priority"]>(
+    initialRole?.priority ?? "Medium",
+  );
   const [error, setError] = useState("");
   const dialogRef = useRef<HTMLElement>(null);
 
@@ -181,19 +225,20 @@ function AddRoleDialog({
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmedTitle = title.trim();
-    const trimmedSkills = requiredSkills
+    const skills = requiredSkills
       .split(",")
       .map((skill) => skill.trim())
-      .filter(Boolean)
-      .join(", ");
-    if (!trimmedTitle || !trimmedSkills) {
+      .filter(Boolean);
+    if (!trimmedTitle || skills.length === 0) {
       setError("Enter a role title and at least one required skill.");
       return;
     }
-    onSave(trimmedTitle, trimmedSkills);
+    if (await onSave({ title: trimmedTitle, requiredSkills: skills, priority })) {
+      onClose();
+    }
   }
 
   return (
@@ -212,7 +257,7 @@ function AddRoleDialog({
         tabIndex={-1}
       >
         <h2 className="text-lg font-bold text-[#305f49]" id="add-role-title">
-          Add role
+          {initialRole ? "Edit role" : "Add role"}
         </h2>
         <form className="mt-4 space-y-4" onSubmit={submit}>
           <label className="block text-sm font-semibold text-[#223f30]">
@@ -233,14 +278,29 @@ function AddRoleDialog({
               value={requiredSkills}
             />
           </label>
-          {error && (
+          <label className="block text-sm font-semibold text-[#223f30]">
+            Priority
+            <select
+              className="mt-1 h-10 w-full rounded-lg border border-[#cbd7d0] bg-white px-3 font-normal outline-none focus:border-[#4b7f5b] focus:ring-1 focus:ring-[#4b7f5b]"
+              onChange={(event) =>
+                setPriority(event.target.value as Role["priority"])
+              }
+              value={priority}
+            >
+              <option>Urgent</option>
+              <option>Medium</option>
+              <option>Low</option>
+            </select>
+          </label>
+          {(error || saveError) && (
             <p className="text-sm text-[#8b1d1d]" role="alert">
-              {error}
+              {error || saveError}
             </p>
           )}
           <div className="flex justify-end gap-3">
             <button
               className="h-10 rounded-lg border border-[#cbd7d0] px-4 text-sm font-semibold text-[#305f49] hover:bg-[#f5f8f6]"
+              disabled={isSaving}
               onClick={onClose}
               type="button"
             >
@@ -248,9 +308,10 @@ function AddRoleDialog({
             </button>
             <button
               className="h-10 rounded-lg bg-[#4b7f5b] px-4 text-sm font-semibold text-white hover:bg-[#3f704f]"
+              disabled={isSaving}
               type="submit"
             >
-              Save role
+              {isSaving ? "Saving…" : initialRole ? "Save changes" : "Save role"}
             </button>
           </div>
         </form>

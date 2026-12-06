@@ -1,89 +1,87 @@
 export type EquipmentPriority = "Urgent" | "Medium" | "Low";
 export type EquipmentStatus = "Missing" | "Owned";
+export type EquipmentCategory =
+  | "Sales"
+  | "Operations"
+  | "Marketing"
+  | "Finance";
 
 export type EquipmentItem = {
-  id: string;
+  id: number;
   name: string;
-  category: string;
+  category: EquipmentCategory;
   priority: EquipmentPriority;
   status: EquipmentStatus;
   quantity: number;
-  estimatedCost: number;
+  unitCost: number;
   notes: string;
 };
 
-export const initialEquipmentItems: EquipmentItem[] = [
+export const suggestedSetupEquipment = [
   {
-    id: "pos-tablet",
     name: "POS tablet",
     category: "Sales",
     priority: "Urgent",
     status: "Missing",
     quantity: 1,
-    estimatedCost: 60000,
+    unitCost: 60000,
     notes: "",
   },
   {
-    id: "display-shelves",
     name: "Display shelves",
     category: "Sales",
     priority: "Medium",
     status: "Missing",
     quantity: 1,
-    estimatedCost: 45000,
+    unitCost: 45000,
     notes: "",
   },
   {
-    id: "packing-table",
     name: "Packing table",
     category: "Operations",
     priority: "Low",
     status: "Missing",
     quantity: 1,
-    estimatedCost: 25000,
+    unitCost: 25000,
     notes: "",
   },
   {
-    id: "laptop",
     name: "Laptop",
     category: "Operations",
     priority: "Medium",
     status: "Owned",
     quantity: 1,
-    estimatedCost: 150000,
+    unitCost: 150000,
     notes: "",
   },
   {
-    id: "barcode-scanner",
     name: "Barcode scanner",
     category: "Sales",
     priority: "Low",
     status: "Owned",
     quantity: 1,
-    estimatedCost: 18000,
+    unitCost: 18000,
     notes: "",
   },
   {
-    id: "receipt-printer",
     name: "Receipt printer",
     category: "Sales",
     priority: "Medium",
     status: "Owned",
     quantity: 1,
-    estimatedCost: 32000,
+    unitCost: 32000,
     notes: "",
   },
   {
-    id: "shop-signage",
     name: "Shop signage",
     category: "Marketing",
     priority: "Low",
     status: "Owned",
     quantity: 1,
-    estimatedCost: 20000,
+    unitCost: 20000,
     notes: "",
   },
-];
+] as const;
 
 export const suggestedEquipment = [
   { name: "Cash drawer", category: "Sales" },
@@ -91,6 +89,10 @@ export const suggestedEquipment = [
   { name: "Shopping bags", category: "Sales" },
 ] as const;
 
-export function formatLkr(amount: number) {
-  return new Intl.NumberFormat("en-LK").format(amount);
+export function formatCurrency(amount: number, currency: string) {
+  return new Intl.NumberFormat("en-LK", {
+    style: "currency",
+    currency,
+    maximumFractionDigits: 2,
+  }).format(amount);
 }

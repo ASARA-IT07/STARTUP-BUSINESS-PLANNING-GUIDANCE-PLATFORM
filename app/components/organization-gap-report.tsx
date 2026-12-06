@@ -5,22 +5,13 @@ import { OrganizationHeader } from "./organization-header";
 import { OrganizationSidebar } from "./organization-sidebar";
 import { OrganizationTabs } from "./organization-tabs";
 import {
-  formatLkr,
-  type EquipmentItem,
+  formatCurrency,
 } from "./organization-equipment-data";
 import { useOrganizationData } from "./use-organization-data";
-import type { Role } from "./organization-types";
-
-type GapRow = {
-  id: string;
-  description: string;
-  type: "Role" | "Equipment";
-  priority: "Urgent" | "Medium" | "Low";
-  estimatedCost: number | null;
-};
 
 type ExportOptions = {
   unassignedRoles: boolean;
+  skillMismatches: boolean;
   missingEquipment: boolean;
   priorityRanking: boolean;
   costTotals: boolean;
@@ -32,34 +23,6 @@ const priorityClasses = {
   Low: "bg-[#e1eee5] text-[#305f49]",
 };
 
-function getGapRows(equipmentItems: EquipmentItem[], roles: Role[]): GapRow[] {
-  const unassignedRoles: GapRow[] = roles
-    .filter((role) => role.assignedTo === "Unassigned")
-    .map((role) => ({
-      id: `role-${role.id}`,
-      description: `No one is assigned to ${role.title}`,
-      type: "Role",
-      priority: role.priority,
-      estimatedCost: null,
-    }));
-  const missingEquipment: GapRow[] = equipmentItems
-    .filter((item) => item.status === "Missing")
-    .map((item) => ({
-      id: `equipment-${item.id}`,
-      description: `Missing equipment: ${item.name}`,
-      type: "Equipment",
-      priority: item.priority,
-      estimatedCost: item.estimatedCost * item.quantity,
-    }));
-  const rank = { Urgent: 0, Medium: 1, Low: 2 };
-  return [...unassignedRoles, ...missingEquipment].sort(
-    (first, second) =>
-      rank[first.priority] - rank[second.priority] ||
-      (first.type === second.type ? 0 : first.type === "Role" ? -1 : 1) ||
-      first.description.localeCompare(second.description),
-  );
-}
-
 function escapeCsv(value: string) {
   return `"${value.replaceAll('"', '""')}"`;
 }
@@ -69,21 +32,25 @@ function ExportDialog({
   onExport,
   gapCount,
   moneyNeeded,
+  currency,
 }: {
   onClose: () => void;
   onExport: (format: "PDF" | "CSV", options: ExportOptions) => void;
   gapCount: number;
   moneyNeeded: number;
+  currency: string;
 }) {
   const [format, setFormat] = useState<"PDF" | "CSV">("CSV");
   const [options, setOptions] = useState<ExportOptions>({
     unassignedRoles: true,
+    skillMismatches: true,
     missingEquipment: true,
     priorityRanking: true,
     costTotals: true,
   });
   const includeOptions: { key: keyof ExportOptions; label: string }[] = [
     { key: "unassignedRoles", label: "Unassigned roles" },
+    { key: "skillMismatches", label: "Skill mismatches" },
     { key: "missingEquipment", label: "Missing equipment" },
     { key: "priorityRanking", label: "Priority ranking" },
     { key: "costTotals", label: "Cost totals" },
@@ -120,7 +87,7 @@ function ExportDialog({
           Export gap report
         </h2>
         <p className="mt-1 border-b border-[#e5ebdf] pb-3 text-[11px] text-[#61776a]">
-          {gapCount} gaps · Total money needed LKR {formatLkr(moneyNeeded)}
+          {gapCount} gaps · Total money needed {formatCurrency(moneyNeeded, currency)}
         </p>
         <form onSubmit={submit}>
           <label className="mt-3 block text-[11px] font-semibold text-[#61776a]">
@@ -213,18 +180,19 @@ function SummaryCard({
 }
 
 export default function OrganizationGapReport() {
-  const { items, roles } = useOrganizationData();
+  const { items, roles, gaps, organization } = useOrganizationData();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
   const [printOptions, setPrintOptions] = useState<ExportOptions>({
     unassignedRoles: true,
+    skillMismatches: true,
     missingEquipment: true,
     priorityRanking: true,
     costTotals: true,
   });
-  const rows = getGapRows(items, roles);
+  const rows = gaps;
   const filteredRows = rows.filter((row) =>
     `${row.description} ${row.type} ${row.priority}`
       .toLowerCase()
@@ -233,6 +201,7 @@ export default function OrganizationGapReport() {
   const visibleRows = filteredRows.filter(
     (row) =>
       (row.type === "Role" && printOptions.unassignedRoles) ||
+      (row.type === "Skill mismatch" && printOptions.skillMismatches) ||
       (row.type === "Equipment" && printOptions.missingEquipment),
   );
   const unassignedRoleCount = roles.filter(
@@ -246,6 +215,7 @@ export default function OrganizationGapReport() {
     0,
   );
   const urgentCount = rows.filter((row) => row.priority === "Urgent").length;
+  const currency = organization?.currency ?? "LKR";
 
   function exportReport(format: "PDF" | "CSV", options: ExportOptions) {
     setDialogOpen(false);
@@ -258,6 +228,7 @@ export default function OrganizationGapReport() {
     const exportRows = filteredRows.filter(
       (row) =>
         (row.type === "Role" && options.unassignedRoles) ||
+        (row.type === "Skill mismatch" && options.skillMismatches) ||
         (row.type === "Equipment" && options.missingEquipment),
     );
     const headings = [
@@ -265,7 +236,7 @@ export default function OrganizationGapReport() {
       "Gap",
       "Type",
       ...(options.priorityRanking ? ["Priority"] : []),
-      ...(options.costTotals ? ["Estimated total (LKR)"] : []),
+      ...(options.costTotals ? [`Estimated total (${currency})`] : []),
     ];
     const exportTotal = exportRows.reduce(
       (sum, row) => sum + (row.estimatedCost ?? 0),
@@ -354,7 +325,7 @@ export default function OrganizationGapReport() {
               <SummaryCard
                 emphasis
                 title="Money needed"
-                value={`LKR ${formatLkr(totalMoney)}`}
+                value={formatCurrency(totalMoney, currency)}
                 detail="for missing tools and equipment"
               />
             </div>
@@ -401,7 +372,7 @@ export default function OrganizationGapReport() {
                           <td className="px-1 text-right text-[#405a4b]">
                             {row.estimatedCost === null
                               ? "N/A"
-                              : formatLkr(row.estimatedCost)}
+                              : formatCurrency(row.estimatedCost, currency)}
                           </td>
                         )}
                       </tr>
@@ -434,7 +405,7 @@ export default function OrganizationGapReport() {
                         className="px-1 text-right"
                         colSpan={1}
                       >
-                        {formatLkr(totalMoney)}
+                        {formatCurrency(totalMoney, currency)}
                       </td>
                     </tr>
                   )}
@@ -443,12 +414,13 @@ export default function OrganizationGapReport() {
             </div>
           </section>
           <p className="sr-only" aria-live="polite">
-            {rows.length} total gaps and LKR {formatLkr(totalMoney)} needed.
+            {rows.length} total gaps and {formatCurrency(totalMoney, currency)} needed.
           </p>
         </div>
       </main>
       {dialogOpen && (
         <ExportDialog
+          currency={currency}
           gapCount={rows.length}
           moneyNeeded={totalMoney}
           onClose={() => setDialogOpen(false)}

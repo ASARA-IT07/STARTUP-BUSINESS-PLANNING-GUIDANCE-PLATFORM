@@ -8,45 +8,52 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import type { EmploymentType, TeamMember } from "./organization-types";
 
 export type NewTeamMember = {
   name: string;
   contact: string;
   skills: string[];
   weeklyCapacity: number;
-  employmentType: string;
+  workload: number;
+  employmentType: TeamMember["employmentType"];
 };
 
 type AddTeamMemberDialogProps = {
   isOpen: boolean;
   onClose: () => void;
-  onSave: (member: NewTeamMember) => void;
+  initialMember?: TeamMember | null;
+  isSaving: boolean;
+  saveError: string | null;
+  onSave: (member: NewTeamMember) => Promise<boolean>;
 };
-
-const initialSkills = ["Accounting basics", "Customer service"];
 
 export function AddTeamMemberDialog({
   isOpen,
   onClose,
+  initialMember = null,
+  isSaving,
+  saveError,
   onSave,
 }: AddTeamMemberDialogProps) {
-  const [name, setName] = useState("");
-  const [contact, setContact] = useState("");
-  const [weeklyCapacity, setWeeklyCapacity] = useState("");
-  const [employmentType, setEmploymentType] = useState("Full-time");
-  const [skills, setSkills] = useState(initialSkills);
+  const [name, setName] = useState(initialMember?.name ?? "");
+  const [contact, setContact] = useState(initialMember?.contact ?? "");
+  const [weeklyCapacity, setWeeklyCapacity] = useState(
+    initialMember ? String(initialMember.weeklyCapacity) : "",
+  );
+  const [workload, setWorkload] = useState(
+    initialMember ? String(initialMember.workload) : "0",
+  );
+  const [employmentType, setEmploymentType] =
+    useState<EmploymentType>(initialMember?.employmentType ?? "Full-time");
+  const [skills, setSkills] = useState<string[]>(
+    initialMember ? [...initialMember.skills] : [],
+  );
   const [skillInput, setSkillInput] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const dialogRef = useRef<HTMLElement>(null);
 
   const close = useCallback(() => {
-    setName("");
-    setContact("");
-    setWeeklyCapacity("");
-    setEmploymentType("Full-time");
-    setSkills([...initialSkills]);
-    setSkillInput("");
-    setErrors({});
     onClose();
   }, [onClose]);
 
@@ -64,12 +71,13 @@ export function AddTeamMemberDialog({
 
   if (!isOpen) return null;
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextErrors: Record<string, string> = {};
     const trimmedName = name.trim();
     const trimmedContact = contact.trim();
     const capacity = Number(weeklyCapacity);
+    const enteredWorkload = Number(workload);
     const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedContact);
     const isPhone = /^\+?[\d\s().-]{7,}$/.test(trimmedContact);
 
@@ -85,18 +93,22 @@ export function AddTeamMemberDialog({
     ) {
       nextErrors.capacity = "Enter a capacity between 1 and 168 hours.";
     }
+    if (!Number.isInteger(enteredWorkload) || enteredWorkload < 0) {
+      nextErrors.workload = "Enter a non-negative whole-number workload.";
+    }
 
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
-    onSave({
+    const saved = await onSave({
       name: trimmedName,
       contact: trimmedContact,
       skills,
       weeklyCapacity: weeklyCapacity ? capacity : 40,
+      workload: enteredWorkload,
       employmentType,
     });
-    close();
+    if (saved) close();
   }
 
   return (
@@ -118,7 +130,7 @@ export function AddTeamMemberDialog({
           className="text-[21px] font-bold leading-[28px] text-[#305f49] sm:text-[23px]"
           id="add-member-title"
         >
-          Add team member
+          {initialMember ? "Edit team member" : "Add team member"}
         </h2>
         <form className="mt-[14px]" onSubmit={submit}>
           <div className="grid grid-cols-1 gap-x-4 gap-y-[10px] sm:grid-cols-2">
@@ -186,8 +198,6 @@ export function AddTeamMemberDialog({
               ))}
             </div>
             <input
-              aria-describedby={errors.capacity ? "member-capacity-error" : undefined}
-              aria-invalid={Boolean(errors.capacity)}
               aria-label="Add a skill"
               className="mt-[7px] h-[42px] w-full rounded-[7px] border border-[#cbd7d0] px-[11px] text-[15px] text-[#223f30] outline-none placeholder:text-[#777] focus:border-[#4b7f5b] focus:ring-1 focus:ring-[#4b7f5b]"
               onChange={(event) => setSkillInput(event.target.value)}
@@ -215,6 +225,8 @@ export function AddTeamMemberDialog({
             <label className="block text-[13px] font-semibold leading-5 text-[#223f30] sm:text-[15px]">
               Weekly capacity (hours)
               <input
+                aria-describedby={errors.capacity ? "member-capacity-error" : undefined}
+                aria-invalid={Boolean(errors.capacity)}
                 className="mt-[5px] h-[42px] w-full rounded-[7px] border border-[#cbd7d0] px-[11px] text-[15px] font-normal text-[#223f30] outline-none placeholder:text-[#777] focus:border-[#4b7f5b] focus:ring-1 focus:ring-[#4b7f5b]"
                 max={168}
                 min={1}
@@ -230,11 +242,30 @@ export function AddTeamMemberDialog({
               )}
             </label>
             <label className="block text-[13px] font-semibold leading-5 text-[#223f30] sm:text-[15px]">
+              Manual workload (%)
+              <input
+                aria-describedby={errors.workload ? "member-workload-error" : undefined}
+                aria-invalid={Boolean(errors.workload)}
+                className="mt-[5px] h-[42px] w-full rounded-[7px] border border-[#cbd7d0] px-[11px] text-[15px] font-normal text-[#223f30] outline-none focus:border-[#4b7f5b] focus:ring-1 focus:ring-[#4b7f5b]"
+                min={0}
+                onChange={(event) => setWorkload(event.target.value)}
+                type="number"
+                value={workload}
+              />
+              {errors.workload && (
+                <span className="mt-1 block text-xs text-[#8b1d1d]" id="member-workload-error">
+                  {errors.workload}
+                </span>
+              )}
+            </label>
+            <label className="block text-[13px] font-semibold leading-5 text-[#223f30] sm:text-[15px]">
               Employment type
               <div className="relative mt-[5px]">
                 <select
                   className="h-[42px] w-full appearance-none rounded-[7px] border border-[#cbd7d0] bg-white px-[14px] pr-8 text-[15px] font-normal text-[#305f49] outline-none focus:border-[#4b7f5b] focus:ring-1 focus:ring-[#4b7f5b]"
-                  onChange={(event) => setEmploymentType(event.target.value)}
+                  onChange={(event) =>
+                    setEmploymentType(event.target.value as EmploymentType)
+                  }
                   value={employmentType}
                 >
                   <option>Full-time</option>
@@ -252,9 +283,15 @@ export function AddTeamMemberDialog({
             </label>
           </div>
 
+          {saveError && (
+            <p className="mt-3 text-sm text-[#8b1d1d]" role="alert">
+              {saveError}
+            </p>
+          )}
           <div className="mt-[21px] flex justify-end gap-[12px]">
             <button
               className="h-[41px] rounded-[9px] border border-[#cbd7d0] bg-white px-[18px] text-[14px] font-semibold text-[#305f49] hover:bg-[#f5f8f6]"
+              disabled={isSaving}
               onClick={close}
               type="button"
             >
@@ -262,9 +299,10 @@ export function AddTeamMemberDialog({
             </button>
             <button
               className="h-[41px] rounded-[9px] bg-[#4a7d5c] px-[18px] text-[14px] font-semibold text-white hover:bg-[#3f704f]"
+              disabled={isSaving}
               type="submit"
             >
-              Save member
+              {isSaving ? "Saving…" : initialMember ? "Save changes" : "Save member"}
             </button>
           </div>
         </form>
