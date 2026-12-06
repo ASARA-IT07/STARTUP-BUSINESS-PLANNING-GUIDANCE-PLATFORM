@@ -1,0 +1,340 @@
+import {
+  BadRequestException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import type {
+  CreateEquipmentInput,
+  CreateOrganizationInput,
+  CreateRoleInput,
+  CreateTeamMemberInput,
+  UpdateEquipmentInput,
+  UpdateOrganizationInput,
+  UpdateRoleInput,
+  UpdateTeamMemberInput,
+} from './organization.dto.js';
+import {
+  ORGANIZATION_REPOSITORY,
+  type OrganizationRepository,
+} from './organization.repository.js';
+import type {
+  GapView,
+  OrganizationDashboard,
+  OrganizationRecord,
+  RolePriority,
+  RoleView,
+  TeamMemberView,
+} from './organization.types';
+
+const priorityRank: Record<RolePriority, number> = {
+  Urgent: 0,
+  Medium: 1,
+  Low: 2,
+};
+
+function normalized(value: string): string {
+  return value.trim().toLowerCase();
+}
+
+function requirePositiveId(value: number, label: string): void {
+  if (!Number.isSafeInteger(value) || value < 1) {
+    throw new BadRequestException(`${label} must be a positive integer.`);
+  }
+}
+
+@Injectable()
+export class OrganizationService {
+  constructor(
+    @Inject(ORGANIZATION_REPOSITORY)
+    private readonly repository: OrganizationRepository,
+  ) {}
+
+  listOrganizations(): Promise<OrganizationRecord[]> {
+    return this.repository.listOrganizations();
+  }
+
+  async getOrganization(id: number): Promise<OrganizationRecord> {
+    requirePositiveId(id, 'organizationId');
+    const organization = await this.repository.getOrganization(id);
+    if (!organization) throw new NotFoundException('Organization not found.');
+    return organization;
+  }
+
+  createOrganization(
+    input: CreateOrganizationInput,
+  ): Promise<OrganizationRecord> {
+    return this.repository.createOrganization(input);
+  }
+
+  async updateOrganization(
+    id: number,
+    input: UpdateOrganizationInput,
+  ): Promise<OrganizationRecord> {
+    requirePositiveId(id, 'organizationId');
+    const organization = await this.repository.updateOrganization(id, input);
+    if (!organization) throw new NotFoundException('Organization not found.');
+    return organization;
+  }
+
+  async getDashboard(organizationId: number): Promise<OrganizationDashboard> {
+    requirePositiveId(organizationId, 'organizationId');
+    const workspace = await this.repository.getWorkspace(organizationId);
+    if (!workspace) throw new NotFoundException('Organization not found.');
+
+    const roleCounts = new Map<number, number>();
+    for (const role of workspace.roles) {
+      if (role.assignedMemberId !== null) {
+        roleCounts.set(
+          role.assignedMemberId,
+          (roleCounts.get(role.assignedMemberId) ?? 0) + 1,
+        );
+      }
+    }
+
+    const members: TeamMemberView[] = workspace.members.map((member) => ({
+      ...member,
+      roleCount: roleCounts.get(member.id) ?? 0,
+    }));
+
+    const roles: RoleView[] = workspace.roles.map((role) => {
+      const required = new Set(role.requiredSkills.map(normalized));
+      const memberSkills = new Set(role.assignedMemberSkills.map(normalized));
+      const missingSkills = [...required]
+        .filter((skill) => !memberSkills.has(skill))
+        .map((skill) => role.requiredSkills.find((name) => normalized(name) === skill) ?? skill);
+      const unassigned = role.assignedMemberId === null;
+      const match = unassigned
+        ? 'Gap'
+        : missingSkills.length === 0
+          ? 'Good match'
+          : 'Partial match';
+      const matchTone = unassigned
+        ? role.priority === 'Urgent'
+          ? 'danger'
+          : role.priority === 'Medium'
+            ? 'warning'
+            : 'neutral'
+        : missingSkills.length === 0
+          ? 'good'
+          : 'warning';
+      return {
+        id: role.id,
+        title: role.title,
+        priority: role.priority,
+        assignedMemberId: role.assignedMemberId,
+        assignedTo: role.assignedMemberName ?? 'Unassigned',
+        requiredSkills: role.requiredSkills,
+        missingSkills,
+        match,
+        matchTone,
+      };
+    });
+
+    const gaps: GapView[] = [];
+    for (const role of roles) {
+      if (role.assignedMemberId === null) {
+        gaps.push({
+          id: `role-${role.id}`,
+          description: `No one is assigned to ${role.title}`,
+          type: 'Role',
+          priority: role.priority,
+          estimatedCost: null,
+        });
+      } else if (role.missingSkills.length > 0) {
+        gaps.push({
+          id: `skill-${role.id}`,
+          description: `${role.assignedTo} is missing ${role.missingSkills.join(', ')} for ${role.title}`,
+          type: 'Skill mismatch',
+          priority: role.priority,
+          estimatedCost: null,
+        });
+      }
+    }
+
+    const missingEquipment = workspace.equipmentItems.filter(
+      (item) => item.status === 'Missing',
+    );
+    for (const item of missingEquipment) {
+      gaps.push({
+        id: `equipment-${item.id}`,
+        description: `Missing equipment: ${item.name}`,
+        type: 'Equipment',
+        priority: item.priority,
+        estimatedCost: item.unitCost * item.quantity,
+      });
+    }
+    gaps.sort(
+      (first, second) =>
+        priorityRank[first.priority] - priorityRank[second.priority] ||
+        first.description.localeCompare(second.description),
+    );
+
+    const assignedRoles = roles.filter(
+      (role) => role.assignedMemberId !== null,
+    ).length;
+    const skillMismatches = roles.filter(
+      (role) => role.assignedMemberId !== null && role.missingSkills.length > 0,
+    ).length;
+    const missingEquipmentCost =
+      Math.round(
+        missingEquipment.reduce(
+          (total, item) => total + item.unitCost * item.quantity,
+          0,
+        ) * 100,
+      ) / 100;
+    const gapsByPriority: Record<RolePriority, number> = {
+      Urgent: 0,
+      Medium: 0,
+      Low: 0,
+    };
+    for (const gap of gaps) gapsByPriority[gap.priority] += 1;
+
+    return {
+      organization: workspace.organization,
+      members,
+      roles,
+      equipmentItems: workspace.equipmentItems,
+      gaps,
+      summary: {
+        teamMembers: members.length,
+        roles: roles.length,
+        assignedRoles,
+        unassignedRoles: roles.length - assignedRoles,
+        missingEquipment: missingEquipment.length,
+        missingEquipmentCost,
+        overloadedMembers: members.filter((member) => member.workload > 100)
+          .length,
+        skillMismatches,
+        gapsByPriority,
+      },
+    };
+  }
+
+  async createTeamMember(
+    organizationId: number,
+    input: CreateTeamMemberInput,
+  ): Promise<void> {
+    await this.getOrganization(organizationId);
+    await this.repository.createTeamMember(organizationId, input);
+  }
+
+  async updateTeamMember(
+    organizationId: number,
+    memberId: number,
+    input: UpdateTeamMemberInput,
+  ): Promise<void> {
+    requirePositiveId(memberId, 'memberId');
+    await this.getOrganization(organizationId);
+    if (!(await this.repository.updateTeamMember(organizationId, memberId, input))) {
+      throw new NotFoundException('Team member not found in this organization.');
+    }
+  }
+
+  async deleteTeamMember(
+    organizationId: number,
+    memberId: number,
+  ): Promise<void> {
+    requirePositiveId(memberId, 'memberId');
+    await this.getOrganization(organizationId);
+    if (!(await this.repository.deleteTeamMember(organizationId, memberId))) {
+      throw new NotFoundException('Team member not found in this organization.');
+    }
+  }
+
+  async createRole(
+    organizationId: number,
+    input: CreateRoleInput,
+  ): Promise<void> {
+    await this.getOrganization(organizationId);
+    await this.assertAssignedMemberBelongsToOrganization(
+      organizationId,
+      input.assignedMemberId,
+    );
+    await this.repository.createRole(organizationId, input);
+  }
+
+  async updateRole(
+    organizationId: number,
+    roleId: number,
+    input: UpdateRoleInput,
+  ): Promise<void> {
+    requirePositiveId(roleId, 'roleId');
+    await this.getOrganization(organizationId);
+    if (input.assignedMemberId !== undefined) {
+      await this.assertAssignedMemberBelongsToOrganization(
+        organizationId,
+        input.assignedMemberId,
+      );
+    }
+    if (!(await this.repository.updateRole(organizationId, roleId, input))) {
+      throw new NotFoundException('Role not found in this organization.');
+    }
+  }
+
+  async assignRole(
+    organizationId: number,
+    roleId: number,
+    memberId: number,
+  ): Promise<void> {
+    await this.updateRole(organizationId, roleId, {
+      assignedMemberId: memberId,
+    });
+  }
+
+  async unassignRole(organizationId: number, roleId: number): Promise<void> {
+    await this.updateRole(organizationId, roleId, { assignedMemberId: null });
+  }
+
+  async deleteRole(organizationId: number, roleId: number): Promise<void> {
+    requirePositiveId(roleId, 'roleId');
+    await this.getOrganization(organizationId);
+    if (!(await this.repository.deleteRole(organizationId, roleId))) {
+      throw new NotFoundException('Role not found in this organization.');
+    }
+  }
+
+  async createEquipment(
+    organizationId: number,
+    input: CreateEquipmentInput,
+  ): Promise<void> {
+    await this.getOrganization(organizationId);
+    await this.repository.createEquipment(organizationId, input);
+  }
+
+  async updateEquipment(
+    organizationId: number,
+    itemId: number,
+    input: UpdateEquipmentInput,
+  ): Promise<void> {
+    requirePositiveId(itemId, 'equipmentId');
+    await this.getOrganization(organizationId);
+    if (!(await this.repository.updateEquipment(organizationId, itemId, input))) {
+      throw new NotFoundException('Equipment item not found in this organization.');
+    }
+  }
+
+  async deleteEquipment(
+    organizationId: number,
+    itemId: number,
+  ): Promise<void> {
+    requirePositiveId(itemId, 'equipmentId');
+    await this.getOrganization(organizationId);
+    if (!(await this.repository.deleteEquipment(organizationId, itemId))) {
+      throw new NotFoundException('Equipment item not found in this organization.');
+    }
+  }
+
+  private async assertAssignedMemberBelongsToOrganization(
+    organizationId: number,
+    memberId: number | null,
+  ): Promise<void> {
+    if (memberId === null) return;
+    requirePositiveId(memberId, 'assignedMemberId');
+    if (!(await this.repository.hasTeamMember(organizationId, memberId))) {
+      throw new BadRequestException(
+        'assignedMemberId must identify a team member in this organization.',
+      );
+    }
+  }
+}

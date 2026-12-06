@@ -1,0 +1,370 @@
+import { BadRequestException } from '@nestjs/common';
+import type {
+  EmploymentType,
+  EquipmentCategory,
+  EquipmentStatus,
+  RolePriority,
+} from './organization.types';
+
+export interface CreateOrganizationInput {
+  name: string;
+  currency: string;
+}
+
+export interface UpdateOrganizationInput {
+  name?: string;
+  currency?: string;
+}
+
+export interface CreateTeamMemberInput {
+  name: string;
+  contact: string;
+  weeklyCapacity: number;
+  workload: number;
+  employmentType: EmploymentType;
+  skills: string[];
+}
+
+export interface UpdateTeamMemberInput {
+  name?: string;
+  contact?: string;
+  weeklyCapacity?: number;
+  workload?: number;
+  employmentType?: EmploymentType;
+  skills?: string[];
+}
+
+export interface CreateRoleInput {
+  title: string;
+  priority: RolePriority;
+  assignedMemberId: number | null;
+  requiredSkills: string[];
+}
+
+export interface UpdateRoleInput {
+  title?: string;
+  priority?: RolePriority;
+  assignedMemberId?: number | null;
+  requiredSkills?: string[];
+}
+
+export interface CreateEquipmentInput {
+  name: string;
+  category: EquipmentCategory;
+  priority: RolePriority;
+  status: EquipmentStatus;
+  quantity: number;
+  unitCost: number;
+  notes: string | null;
+}
+
+export interface UpdateEquipmentInput {
+  name?: string;
+  category?: EquipmentCategory;
+  priority?: RolePriority;
+  status?: EquipmentStatus;
+  quantity?: number;
+  unitCost?: number;
+  notes?: string | null;
+}
+
+type Body = Record<string, unknown>;
+
+const employmentTypes = ['Full-time', 'Part-time', 'Contract'] as const;
+const priorities = ['Urgent', 'Medium', 'Low'] as const;
+const equipmentCategories = ['Sales', 'Operations', 'Marketing', 'Finance'] as const;
+const equipmentStatuses = ['Missing', 'Owned'] as const;
+
+function bodyRecord(value: unknown): Body {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new BadRequestException('Request body must be a JSON object.');
+  }
+  return value as Body;
+}
+
+function has(body: Body, key: string): boolean {
+  return Object.prototype.hasOwnProperty.call(body, key);
+}
+
+function requiredString(body: Body, key: string): string {
+  const value = body[key];
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    throw new BadRequestException(`${key} is required.`);
+  }
+  return value.trim();
+}
+
+function optionalString(body: Body, key: string): string | undefined {
+  if (!has(body, key)) return undefined;
+  return requiredString(body, key);
+}
+
+function currencyCode(value: string): string {
+  const currency = value.trim().toUpperCase();
+  if (!/^[A-Z]{3}$/.test(currency)) {
+    throw new BadRequestException('currency must be a three-letter currency code.');
+  }
+  return currency;
+}
+
+function numberValue(body: Body, key: string): number {
+  const value = body[key];
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    throw new BadRequestException(`${key} must be a finite number.`);
+  }
+  return value;
+}
+
+function optionalNumber(body: Body, key: string): number | undefined {
+  return has(body, key) ? numberValue(body, key) : undefined;
+}
+
+function positiveId(value: unknown, key: string): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
+    throw new BadRequestException(`${key} must be a positive integer.`);
+  }
+  return value;
+}
+
+function skillNames(value: unknown, key: string): string[] {
+  if (!Array.isArray(value) || value.some((skill) => typeof skill !== 'string')) {
+    throw new BadRequestException(`${key} must be an array of skill names.`);
+  }
+  const unique = new Map<string, string>();
+  for (const rawSkill of value) {
+    const skill = rawSkill.trim();
+    if (!skill) throw new BadRequestException(`${key} cannot contain empty skills.`);
+    const normalized = skill.toLowerCase();
+    if (!unique.has(normalized)) unique.set(normalized, skill);
+  }
+  return [...unique.values()];
+}
+
+function optionalSkills(body: Body, key: string): string[] | undefined {
+  return has(body, key) ? skillNames(body[key], key) : undefined;
+}
+
+function enumValue<const T extends readonly string[]>(
+  body: Body,
+  key: string,
+  allowed: T,
+): T[number] {
+  const value = body[key];
+  if (typeof value !== 'string' || !allowed.includes(value)) {
+    throw new BadRequestException(`${key} must be one of: ${allowed.join(', ')}.`);
+  }
+  return value;
+}
+
+function optionalEnum<const T extends readonly string[]>(
+  body: Body,
+  key: string,
+  allowed: T,
+): T[number] | undefined {
+  return has(body, key) ? enumValue(body, key, allowed) : undefined;
+}
+
+function weeklyCapacity(value: number): number {
+  if (!Number.isInteger(value) || value < 1 || value > 168) {
+    throw new BadRequestException('weeklyCapacity must be an integer from 1 to 168.');
+  }
+  return value;
+}
+
+function workload(value: number): number {
+  if (!Number.isInteger(value) || value < 0) {
+    throw new BadRequestException('workload must be a non-negative integer.');
+  }
+  return value;
+}
+
+function quantity(value: number): number {
+  if (!Number.isInteger(value) || value < 1) {
+    throw new BadRequestException('quantity must be a positive integer.');
+  }
+  return value;
+}
+
+function unitCost(value: number): number {
+  if (
+    value < 0 ||
+    value > 9_999_999_999.99 ||
+    Math.abs(value * 100 - Math.round(value * 100)) > 1e-8
+  ) {
+    throw new BadRequestException(
+      'unitCost must be non-negative and have no more than two decimal places.',
+    );
+  }
+  return value;
+}
+
+function optionalNullableString(body: Body, key: string): string | null | undefined {
+  if (!has(body, key)) return undefined;
+  const value = body[key];
+  if (value === null) return null;
+  if (typeof value !== 'string') {
+    throw new BadRequestException(`${key} must be a string or null.`);
+  }
+  return value.trim() || null;
+}
+
+export function parseCreateOrganization(value: unknown): CreateOrganizationInput {
+  const body = bodyRecord(value);
+  return {
+    name: requiredString(body, 'name'),
+    currency: currencyCode(
+      has(body, 'currency') ? requiredString(body, 'currency') : 'LKR',
+    ),
+  };
+}
+
+export function parseUpdateOrganization(value: unknown): UpdateOrganizationInput {
+  const body = bodyRecord(value);
+  const name = optionalString(body, 'name');
+  const rawCurrency = optionalString(body, 'currency');
+  if (name === undefined && rawCurrency === undefined) {
+    throw new BadRequestException('Provide at least one organization field to update.');
+  }
+  return {
+    ...(name === undefined ? {} : { name }),
+    ...(rawCurrency === undefined ? {} : { currency: currencyCode(rawCurrency) }),
+  };
+}
+
+export function parseCreateTeamMember(value: unknown): CreateTeamMemberInput {
+  const body = bodyRecord(value);
+  const capacity = optionalNumber(body, 'weeklyCapacity') ?? 40;
+  const enteredWorkload = optionalNumber(body, 'workload') ?? 0;
+  const employmentType = enumValue(body, 'employmentType', employmentTypes);
+  return {
+    name: requiredString(body, 'name'),
+    contact: requiredString(body, 'contact'),
+    weeklyCapacity: weeklyCapacity(capacity),
+    workload: workload(enteredWorkload),
+    employmentType,
+    skills: has(body, 'skills') ? skillNames(body.skills, 'skills') : [],
+  };
+}
+
+export function parseUpdateTeamMember(value: unknown): UpdateTeamMemberInput {
+  const body = bodyRecord(value);
+  const name = optionalString(body, 'name');
+  const contact = optionalString(body, 'contact');
+  const capacity = optionalNumber(body, 'weeklyCapacity');
+  const enteredWorkload = optionalNumber(body, 'workload');
+  const employmentType = optionalEnum(body, 'employmentType', employmentTypes);
+  const skills = optionalSkills(body, 'skills');
+  if (
+    name === undefined &&
+    contact === undefined &&
+    capacity === undefined &&
+    enteredWorkload === undefined &&
+    employmentType === undefined &&
+    skills === undefined
+  ) {
+    throw new BadRequestException('Provide at least one team member field to update.');
+  }
+  return {
+    ...(name === undefined ? {} : { name }),
+    ...(contact === undefined ? {} : { contact }),
+    ...(capacity === undefined ? {} : { weeklyCapacity: weeklyCapacity(capacity) }),
+    ...(enteredWorkload === undefined ? {} : { workload: workload(enteredWorkload) }),
+    ...(employmentType === undefined ? {} : { employmentType }),
+    ...(skills === undefined ? {} : { skills }),
+  };
+}
+
+export function parseCreateRole(value: unknown): CreateRoleInput {
+  const body = bodyRecord(value);
+  const assignedMemberId =
+    body.assignedMemberId === undefined || body.assignedMemberId === null
+      ? null
+      : positiveId(body.assignedMemberId, 'assignedMemberId');
+  return {
+    title: requiredString(body, 'title'),
+    priority: has(body, 'priority')
+      ? enumValue(body, 'priority', priorities)
+      : 'Medium',
+    assignedMemberId,
+    requiredSkills: has(body, 'requiredSkills')
+      ? skillNames(body.requiredSkills, 'requiredSkills')
+      : [],
+  };
+}
+
+export function parseUpdateRole(value: unknown): UpdateRoleInput {
+  const body = bodyRecord(value);
+  const title = optionalString(body, 'title');
+  const priority = optionalEnum(body, 'priority', priorities);
+  const requiredSkills = optionalSkills(body, 'requiredSkills');
+  let assignedMemberId: number | null | undefined;
+  if (has(body, 'assignedMemberId')) {
+    assignedMemberId =
+      body.assignedMemberId === null
+        ? null
+        : positiveId(body.assignedMemberId, 'assignedMemberId');
+  }
+  if (
+    title === undefined &&
+    priority === undefined &&
+    requiredSkills === undefined &&
+    assignedMemberId === undefined
+  ) {
+    throw new BadRequestException('Provide at least one role field to update.');
+  }
+  return {
+    ...(title === undefined ? {} : { title }),
+    ...(priority === undefined ? {} : { priority }),
+    ...(requiredSkills === undefined ? {} : { requiredSkills }),
+    ...(assignedMemberId === undefined ? {} : { assignedMemberId }),
+  };
+}
+
+export function parseAssignRole(value: unknown): { teamMemberId: number } {
+  const body = bodyRecord(value);
+  return { teamMemberId: positiveId(body.teamMemberId, 'teamMemberId') };
+}
+
+export function parseCreateEquipment(value: unknown): CreateEquipmentInput {
+  const body = bodyRecord(value);
+  return {
+    name: requiredString(body, 'name'),
+    category: enumValue(body, 'category', equipmentCategories),
+    priority: enumValue(body, 'priority', priorities),
+    status: enumValue(body, 'status', equipmentStatuses),
+    quantity: quantity(has(body, 'quantity') ? numberValue(body, 'quantity') : 1),
+    unitCost: unitCost(has(body, 'unitCost') ? numberValue(body, 'unitCost') : 0),
+    notes: optionalNullableString(body, 'notes') ?? null,
+  };
+}
+
+export function parseUpdateEquipment(value: unknown): UpdateEquipmentInput {
+  const body = bodyRecord(value);
+  const name = optionalString(body, 'name');
+  const category = optionalEnum(body, 'category', equipmentCategories);
+  const priority = optionalEnum(body, 'priority', priorities);
+  const status = optionalEnum(body, 'status', equipmentStatuses);
+  const rawQuantity = optionalNumber(body, 'quantity');
+  const rawUnitCost = optionalNumber(body, 'unitCost');
+  const notes = optionalNullableString(body, 'notes');
+  if (
+    name === undefined &&
+    category === undefined &&
+    priority === undefined &&
+    status === undefined &&
+    rawQuantity === undefined &&
+    rawUnitCost === undefined &&
+    notes === undefined
+  ) {
+    throw new BadRequestException('Provide at least one equipment field to update.');
+  }
+  return {
+    ...(name === undefined ? {} : { name }),
+    ...(category === undefined ? {} : { category }),
+    ...(priority === undefined ? {} : { priority }),
+    ...(status === undefined ? {} : { status }),
+    ...(rawQuantity === undefined ? {} : { quantity: quantity(rawQuantity) }),
+    ...(rawUnitCost === undefined ? {} : { unitCost: unitCost(rawUnitCost) }),
+    ...(notes === undefined ? {} : { notes }),
+  };
+}

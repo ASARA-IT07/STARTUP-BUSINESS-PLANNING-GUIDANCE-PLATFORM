@@ -1,0 +1,123 @@
+// use prisma-8
+
+enum EmploymentType {
+  @@type("pg/text@1")
+
+  FullTime = "Full-time"
+  PartTime = "Part-time"
+  Contract = "Contract"
+}
+
+enum RolePriority {
+  @@type("pg/text@1")
+
+  Urgent = "Urgent"
+  Medium = "Medium"
+  Low    = "Low"
+}
+
+enum EquipmentCategory {
+  @@type("pg/text@1")
+
+  Sales      = "Sales"
+  Operations = "Operations"
+  Marketing  = "Marketing"
+  Finance    = "Finance"
+}
+
+enum EquipmentStatus {
+  @@type("pg/text@1")
+
+  Missing = "Missing"
+  Owned   = "Owned"
+}
+
+model Organization {
+  id            Int             @id @default(autoincrement())
+  name          String
+  currency      String          @default("LKR")
+  teamMembers   TeamMember[]
+  roles         Role[]
+  equipmentItems EquipmentItem[]
+  createdAt     DateTime        @default(now()) @onCreate(now())
+  updatedAt     temporal.UpdatedAt
+}
+
+model TeamMember {
+  id             Int                @id @default(autoincrement())
+  organizationId Int
+  name           String
+  contact        String
+  weeklyCapacity Int                @default(40)
+  workload       Int                @default(0)
+  employmentType EmploymentType
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  roles          Role[]
+  skills         TeamMemberSkill[]
+  createdAt      DateTime           @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+
+  @@unique([organizationId, id])
+}
+
+model Role {
+  id               Int                 @id @default(autoincrement())
+  organizationId   Int
+  title            String
+  priority         RolePriority
+  assignedMemberOrganizationId Int?
+  assignedMemberId Int?
+  organization     Organization        @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  assignedMember   TeamMember?         @relation(fields: [assignedMemberOrganizationId, assignedMemberId], references: [organizationId, id], onDelete: SetNull, onUpdate: Cascade)
+  requiredSkills   RoleRequiredSkill[]
+  createdAt        DateTime            @default(now()) @onCreate(now())
+  updatedAt        temporal.UpdatedAt
+
+  @@check(expression: sql`("assignedMemberId" IS NULL AND "assignedMemberOrganizationId" IS NULL) OR ("assignedMemberId" IS NOT NULL AND "assignedMemberOrganizationId" IS NOT NULL AND "assignedMemberOrganizationId" = "organizationId")`, name: "Role_assignment_same_organization")
+}
+
+model Skill {
+  id                Int                 @id @default(autoincrement())
+  name              String
+  normalizedName    String              @unique
+  teamMembers       TeamMemberSkill[]
+  requiredForRoles  RoleRequiredSkill[]
+
+  @@check(expression: sql`"normalizedName" = lower(btrim("name"))`, name: "Skill_normalized_name_lowercase")
+}
+
+model TeamMemberSkill {
+  teamMemberId Int
+  skillId      Int
+  teamMember   TeamMember @relation(fields: [teamMemberId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  skill        Skill      @relation(fields: [skillId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([teamMemberId, skillId])
+}
+
+model RoleRequiredSkill {
+  roleId  Int
+  skillId Int
+  role    Role  @relation(fields: [roleId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  skill   Skill @relation(fields: [skillId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([roleId, skillId])
+}
+
+model EquipmentItem {
+  id             Int               @id @default(autoincrement())
+  organizationId Int
+  name           String
+  category       EquipmentCategory
+  priority       RolePriority
+  status         EquipmentStatus
+  quantity       Int               @default(1)
+  unitCost       Decimal(precision: 12, scale: 2) @default(0)
+  notes          String?
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  createdAt      DateTime          @default(now()) @onCreate(now())
+  updatedAt      temporal.UpdatedAt
+
+  @@check(expression: sql`quantity > 0`, name: "EquipmentItem_quantity_positive")
+  @@check(expression: sql`"unitCost" >= 0`, name: "EquipmentItem_unit_cost_nonnegative")
+}
