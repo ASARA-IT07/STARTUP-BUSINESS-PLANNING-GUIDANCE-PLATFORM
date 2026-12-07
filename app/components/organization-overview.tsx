@@ -207,9 +207,10 @@ function AddRoleDialog({
   saveError: string | null;
 }) {
   const [title, setTitle] = useState(initialRole?.title ?? "");
-  const [requiredSkills, setRequiredSkills] = useState(
-    initialRole?.requiredSkills.join(", ") ?? "",
+  const [requiredSkills, setRequiredSkills] = useState<string[]>(
+    initialRole ? [...initialRole.requiredSkills] : [],
   );
+  const [skillInput, setSkillInput] = useState("");
   const [priority, setPriority] = useState<Role["priority"]>(
     initialRole?.priority ?? "Medium",
   );
@@ -228,10 +229,7 @@ function AddRoleDialog({
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const trimmedTitle = title.trim();
-    const skills = requiredSkills
-      .split(",")
-      .map((skill) => skill.trim())
-      .filter(Boolean);
+    const skills = mergeRequiredSkills(requiredSkills, skillInput);
     if (!trimmedTitle || skills.length === 0) {
       setError("Enter a role title and at least one required skill.");
       return;
@@ -269,15 +267,49 @@ function AddRoleDialog({
               value={title}
             />
           </label>
-          <label className="block text-sm font-semibold text-[#223f30]">
-            Required skills
+          <fieldset>
+            <legend className="block text-sm font-semibold text-[#223f30]">
+              Required skills
+            </legend>
+            <div className="mt-1 flex min-h-[27px] flex-wrap gap-[7px]">
+              {requiredSkills.map((skill, index) => (
+                <span
+                  className="inline-flex h-[27px] items-center gap-1 rounded-full bg-[#e1eee5] px-[11px] text-[13px] text-[#305f49]"
+                  key={`${skill}-${index}`}
+                >
+                  {skill}
+                  <button
+                    aria-label={`Remove ${skill}`}
+                    className="font-bold hover:text-[#8b1d1d]"
+                    onClick={() =>
+                      setRequiredSkills((current) =>
+                        current.filter((_, skillIndex) => skillIndex !== index),
+                      )
+                    }
+                    type="button"
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
             <input
-              className="mt-1 h-10 w-full rounded-lg border border-[#cbd7d0] px-3 font-normal outline-none focus:border-[#4b7f5b] focus:ring-1 focus:ring-[#4b7f5b]"
-              onChange={(event) => setRequiredSkills(event.target.value)}
-              placeholder="Separate skills with commas"
-              value={requiredSkills}
+              aria-label="Add a required skill"
+              className="mt-[7px] h-10 w-full rounded-lg border border-[#cbd7d0] px-3 font-normal outline-none focus:border-[#4b7f5b] focus:ring-1 focus:ring-[#4b7f5b]"
+              onChange={(event) => setSkillInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  setRequiredSkills((current) =>
+                    mergeRequiredSkills(current, skillInput),
+                  );
+                  setSkillInput("");
+                }
+              }}
+              placeholder="Add a skill and press Enter"
+              value={skillInput}
             />
-          </label>
+          </fieldset>
           <label className="block text-sm font-semibold text-[#223f30]">
             Priority
             <select
@@ -318,4 +350,18 @@ function AddRoleDialog({
       </section>
     </div>
   );
+}
+
+function mergeRequiredSkills(current: string[], input: string): string[] {
+  return input
+    .split(",")
+    .map((skill) => skill.trim())
+    .filter(Boolean)
+    .reduce(
+      (skills, skill) =>
+        skills.some((item) => item.toLowerCase() === skill.toLowerCase())
+          ? skills
+          : [...skills, skill],
+      current,
+    );
 }
