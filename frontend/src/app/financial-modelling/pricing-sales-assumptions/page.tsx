@@ -10,7 +10,7 @@ export default function PricingSalesAssumptionsPage() {
         <TopNavbar title="Financial Modelling" />
 
 <main className="flex-1 bg-[#EDF2EA] p-8">
-  <h1 className="text-4xl font-bold text-[#2E6B57]">
+  <h1 className="text-3xl font-bold text-[#2E6B57]">
     Pricing & Sales Projections
   </h1>
 
@@ -27,7 +27,7 @@ export default function PricingSalesAssumptionsPage() {
 
       <div className="rounded-3xl bg-white p-8 shadow-sm">
         <h3 className="mb-6 text-2xl font-bold text-[#1F4D3F]">
-          Configure Pricing & Sales
+          Configure your Pricing & Sales
         </h3>
 
         <div className="space-y-5 text-[#1F4D3F]">
