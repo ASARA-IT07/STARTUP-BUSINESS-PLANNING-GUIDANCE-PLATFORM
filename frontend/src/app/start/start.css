@@ -1,0 +1,16 @@
+/* Start page background blobs (only used by /start) */
+@keyframes blob-1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(150px, 100px) scale(1.15); }
+  66% { transform: translate(-100px, 50px) scale(0.9); }
+}
+
+@keyframes blob-2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-200px, -120px) scale(1.2); }
+}
+
+@keyframes blob-3 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(180px, -80px) scale(1.1); }
+}
