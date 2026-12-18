@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Edit2, Trash2 } from "lucide-react";
+import { ArrowUpRight, Edit2, Sparkles, Trash2 } from "lucide-react";
 import { PlanStatus } from "@/types/marketing";
 
 interface PlanStatusCardProps {
@@ -10,6 +10,7 @@ interface PlanStatusCardProps {
   totalSections: number;
   onEdit: () => void;
   onDelete: () => void;
+  onSeePlan: () => void;
 }
 
 export default function PlanStatusCard({
@@ -18,6 +19,7 @@ export default function PlanStatusCard({
   totalSections,
   onEdit,
   onDelete,
+  onSeePlan,
 }: PlanStatusCardProps) {
   const percent = Math.round((completedSections / totalSections) * 100);
 
@@ -104,6 +106,16 @@ export default function PlanStatusCard({
       <p className="text-[12px] text-[#64746d]">
         {completedSections} of {totalSections} sections completed ({percent}%)
       </p>
+
+      <button
+        type="button"
+        onClick={onSeePlan}
+        className="mt-4 inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#2F6B4F] px-4 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#245840] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2F6B4F] focus-visible:ring-offset-2"
+      >
+        <Sparkles size={15} />
+        See plan
+        <ArrowUpRight size={15} className="ml-auto" />
+      </button>
     </div>
   );
 }

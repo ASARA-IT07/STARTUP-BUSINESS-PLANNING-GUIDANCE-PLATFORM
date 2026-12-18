@@ -20,69 +20,46 @@ export default function VisionMissionSection({
   const MAX_CHARS = 500;
 
   return (
-    <div className="bg-white border border-[#dce5df] rounded-[10px] p-6 shadow-sm">
-      {/* Section Header */}
-      <div className="flex items-center gap-3 mb-5">
-        <div className="w-[26px] h-[26px] rounded-full bg-[#d4e6dc] flex items-center justify-center shrink-0">
-          <span className="text-[#176e51] font-bold text-[13px]">1</span>
-        </div>
-        <h2 className="text-[20px] font-bold text-[#193b30]">
-          Vision and Mission
-        </h2>
+    <section className="w-full">
+      <div className="mb-7">
+        <p className="text-[23px] font-bold leading-8 text-[#173d2c] sm:text-[24px]">Describe the future you want for your business and how you will get there.</p>
       </div>
 
-      {/* Grid of Text Areas */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Vision */}
-        <div className="flex flex-col gap-1.5">
-          <label className="text-[14px] font-bold text-[#293832]">
-            Vision <span className="text-red-500">*</span>
-          </label>
-          <p className="text-[13px] text-[#66756f]">
-            Where do you see your business in the future?
-          </p>
-          <div className="relative mt-1">
+      <div className="grid gap-6 md:grid-cols-2 md:gap-8">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="marketing-vision" className="text-[16px] font-bold text-[#20392d]">Vision</label>
+          <p className="text-[13px] leading-5 text-[#53665b]">Where do you see your business in the future?</p>
+          <div className="relative mt-1.5">
             <textarea
+              id="marketing-vision"
               disabled={readOnly}
               value={vision}
-              onChange={(e) => setVision(e.target.value.slice(0, MAX_CHARS))}
+              onChange={(event) => setVision(event.target.value.slice(0, MAX_CHARS))}
               placeholder="e.g. To become a trusted, customer-focused business serving customers across Sri Lanka."
               rows={4}
-              className="w-full bg-white border border-[#cbd7d0] rounded-md p-3 text-[14px] text-[#283630] focus:outline-none focus:ring-2 focus:ring-[#2F6B4F] focus:border-transparent transition-all disabled:bg-gray-50 disabled:text-gray-600 resize-none"
+              className="min-h-[132px] w-full resize-none rounded-xl border border-[#cbd7d0] bg-white p-4 text-[15px] leading-6 text-[#283630] outline-none transition focus:border-[#2f6b4f] focus:ring-2 focus:ring-[#dcecdf] disabled:bg-gray-50 disabled:text-gray-600"
             />
-            <div className="flex justify-end mt-1">
-              <span className="text-[12px] text-[#64746d]">
-                {vision.length}/{MAX_CHARS}
-              </span>
-            </div>
+            <div className="mt-1.5 flex justify-end"><span className="text-[11px] text-[#65766c]">{vision.length}/{MAX_CHARS}</span></div>
           </div>
         </div>
 
-        {/* Mission */}
-        <div className="flex flex-col gap-1.5">
-          <label className="text-[14px] font-bold text-[#293832]">
-            Mission <span className="text-red-500">*</span>
-          </label>
-          <p className="text-[13px] text-[#66756f]">
-            What will you do to achieve this vision?
-          </p>
-          <div className="relative mt-1">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="marketing-mission" className="text-[16px] font-bold text-[#20392d]">Mission</label>
+          <p className="text-[13px] leading-5 text-[#53665b]">What will you do to achieve this vision?</p>
+          <div className="relative mt-1.5">
             <textarea
+              id="marketing-mission"
               disabled={readOnly}
               value={mission}
-              onChange={(e) => setMission(e.target.value.slice(0, MAX_CHARS))}
+              onChange={(event) => setMission(event.target.value.slice(0, MAX_CHARS))}
               placeholder="e.g. Deliver reliable products and service while building lasting customer relationships."
               rows={4}
-              className="w-full bg-white border border-[#cbd7d0] rounded-md p-3 text-[14px] text-[#283630] focus:outline-none focus:ring-2 focus:ring-[#2F6B4F] focus:border-transparent transition-all disabled:bg-gray-50 disabled:text-gray-600 resize-none"
+              className="min-h-[132px] w-full resize-none rounded-xl border border-[#cbd7d0] bg-white p-4 text-[15px] leading-6 text-[#283630] outline-none transition focus:border-[#2f6b4f] focus:ring-2 focus:ring-[#dcecdf] disabled:bg-gray-50 disabled:text-gray-600"
             />
-            <div className="flex justify-end mt-1">
-              <span className="text-[12px] text-[#64746d]">
-                {mission.length}/{MAX_CHARS}
-              </span>
-            </div>
+            <div className="mt-1.5 flex justify-end"><span className="text-[11px] text-[#65766c]">{mission.length}/{MAX_CHARS}</span></div>
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }

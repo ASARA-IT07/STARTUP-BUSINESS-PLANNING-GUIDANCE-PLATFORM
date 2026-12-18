@@ -9,6 +9,8 @@ type TopNavbarProps = {
   onProfileClick?: () => void;
   onNotificationsClick?: () => void;
   className?: string;
+  titleClassName?: string;
+  subtitleClassName?: string;
 };
 
 export default function TopNavbar({
@@ -19,6 +21,8 @@ export default function TopNavbar({
   onProfileClick,
   onNotificationsClick,
   className = "",
+  titleClassName = "",
+  subtitleClassName = "",
 }: TopNavbarProps) {
 
   return (
@@ -26,11 +30,11 @@ export default function TopNavbar({
       className={`flex h-[88px] w-full shrink-0 items-center justify-between border-b-2 border-[#c3cfbf] bg-white px-8 shadow-[0_2px_6px_rgba(47,93,80,0.08)] ${className}`}
     >
       <div>
-        <h1 className="text-xl font-bold tracking-tight text-[#2a6355] leading-tight">
+        <h1 className={`${titleClassName || "text-xl font-bold tracking-tight"} leading-tight text-[#2a6355]`}>
           {title}
         </h1>
         {subtitle && (
-          <p className="text-[13px] text-[#5f7a6d] mt-0.5 leading-normal">
+          <p className={`${subtitleClassName || "text-[13px] text-[#5f7a6d]"} mt-0.5 leading-normal`}>
             {subtitle}
           </p>
         )}

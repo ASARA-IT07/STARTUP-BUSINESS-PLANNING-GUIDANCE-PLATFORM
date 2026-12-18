@@ -1,37 +1,64 @@
 "use client";
 
-import React, { useState } from "react";
-import { LayoutGrid, Search, ChevronDown } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { ChevronDown, MapPin, Search } from "lucide-react";
 import { ServiceProvider } from "@/types/marketing";
 import { SERVICE_PROVIDERS } from "@/data/marketingData";
+import { fetchServiceProviders } from "@/lib/marketingApi";
 
 interface ServiceProviderDirectoryProps {
   onSelectProvider: (provider: ServiceProvider) => void;
 }
+
+const CATEGORY_OPTIONS = [
+  "Any category",
+  "Graphic design",
+  "Content",
+  "Web development",
+  "Service",
+];
+
+const BUSINESS_TYPE_OPTIONS = ["Any", "Products", "Services"];
 
 export default function ServiceProviderDirectory({
   onSelectProvider,
 }: ServiceProviderDirectoryProps) {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("Any category");
-  const [selectedBizType, setSelectedBizType] = useState("Products");
+  const [selectedBizType, setSelectedBizType] = useState("Any");
+  const [remoteProviders, setRemoteProviders] = useState<ServiceProvider[] | null>(null);
 
-  // Filtering logic
-  const filteredProviders = SERVICE_PROVIDERS.filter((provider) => {
-    // Search query matching
+  useEffect(() => {
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      const result = await fetchServiceProviders({
+        search: searchQuery,
+        category: selectedCategory,
+        businessType: selectedBizType,
+      });
+      if (active) {
+        setRemoteProviders(result ? result.providers : null);
+      }
+    }, 150);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [searchQuery, selectedCategory, selectedBizType]);
+
+  const localFilteredProviders = SERVICE_PROVIDERS.filter((provider) => {
+    const query = searchQuery.trim().toLowerCase();
     const matchesSearch =
-      provider.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      provider.tagline.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      provider.categories.some((c) =>
-        c.toLowerCase().includes(searchQuery.toLowerCase())
-      );
+      !query ||
+      provider.name.toLowerCase().includes(query) ||
+      provider.tagline.toLowerCase().includes(query) ||
+      provider.about.toLowerCase().includes(query) ||
+      provider.categories.some((c) => c.toLowerCase().includes(query));
 
-    // Category filter
     const matchesCategory =
       selectedCategory === "Any category" ||
       provider.categories.includes(selectedCategory);
 
-    // Business type filter
     const matchesBizType =
       selectedBizType === "Any" ||
       provider.businessTypes.includes(selectedBizType);
@@ -39,144 +66,204 @@ export default function ServiceProviderDirectory({
     return matchesSearch && matchesCategory && matchesBizType;
   });
 
+  const filteredProviders = remoteProviders ?? localFilteredProviders;
+
+  const hasActiveFilters =
+    searchQuery.trim().length > 0 ||
+    selectedCategory !== "Any category" ||
+    selectedBizType !== "Any";
+
+  const resetFilters = () => {
+    setSearchQuery("");
+    setSelectedCategory("Any category");
+    setSelectedBizType("Any");
+  };
+
   return (
-    <div className="bg-white border border-[#dce5df] rounded-[10px] overflow-hidden shadow-sm flex flex-col h-full">
-      {/* Directory Header */}
-      <div className="p-4 border-b border-[#e9f0eb] flex items-center gap-3 shrink-0">
-        <div className="w-8 h-8 rounded-lg bg-[#e8f1eb] text-[#2F6B4F] flex items-center justify-center shrink-0">
-          <LayoutGrid size={18} />
-        </div>
-        <h3 className="text-[18px] font-bold text-[#193b30]">
-          Service provider directory
-        </h3>
-      </div>
-
-      {/* Search Bar */}
-      <div className="p-3 border-b border-[#e9f0eb] shrink-0">
-        <div className="relative">
-          <Search
-            size={14}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-          />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search providers…"
-            className="w-full pl-9 pr-3 py-1.5 bg-[#fbfdfc] border border-[#cbd7d0] rounded-md text-[13px] text-[#283630] placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-[#2F6B4F]"
-          />
-        </div>
-      </div>
-
-      {/* Filter Row */}
-      <div className="px-3 py-2.5 border-b border-[#e9f0eb] grid grid-cols-2 gap-2 bg-[#f9fbf9] shrink-0">
-        {/* Category */}
-        <div>
-          <label className="text-[10px] font-bold uppercase text-[#64746d] block mb-1">
-            CATEGORY
-          </label>
-          <div className="relative">
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full appearance-none bg-white border border-[#cbd7d0] rounded px-2.5 py-1 text-[12px] text-[#293832] pr-6 focus:outline-none focus:ring-1 focus:ring-[#2F6B4F]"
+    <div className="flex min-h-0 flex-1 flex-col bg-white">
+      {/* Search & Filter Controls */}
+      <div className="shrink-0 border-b border-[#e8eee9] bg-[#f8faf8] px-5 py-4 sm:px-7">
+        <div className="grid gap-3 md:grid-cols-[minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)]">
+          <div>
+            <label
+              htmlFor="provider-directory-search"
+              className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.13em] text-[#668076]"
             >
-              <option value="Any category">Any category</option>
-              <option value="Graphic design">Graphic design</option>
-              <option value="Content">Content</option>
-              <option value="Web development">Web development</option>
-              <option value="Service">Service</option>
-            </select>
-            <ChevronDown
-              size={12}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-            />
+              Search
+            </label>
+            <div className="relative">
+              <Search
+                size={15}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#77867c]"
+              />
+              <input
+                id="provider-directory-search"
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search by agency, skill, or service…"
+                className="h-10 w-full rounded-xl border border-[#cbd7d0] bg-white pl-10 pr-3 text-[13px] text-[#35483c] placeholder-[#89978e] outline-none transition focus:border-[#2f6b4f] focus:ring-2 focus:ring-[#dcecdf]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="provider-directory-category"
+              className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.13em] text-[#668076]"
+            >
+              Category
+            </label>
+            <div className="relative">
+              <select
+                id="provider-directory-category"
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="h-10 w-full appearance-none rounded-xl border border-[#cbd7d0] bg-white px-3.5 pr-9 text-[13px] text-[#35483c] outline-none transition focus:border-[#2f6b4f] focus:ring-2 focus:ring-[#dcecdf]"
+              >
+                {CATEGORY_OPTIONS.map((category) => (
+                  <option key={category} value={category}>
+                    {category}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                size={14}
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#77867c]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="provider-directory-business-type"
+              className="mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.13em] text-[#668076]"
+            >
+              Business type
+            </label>
+            <div className="relative">
+              <select
+                id="provider-directory-business-type"
+                value={selectedBizType}
+                onChange={(e) => setSelectedBizType(e.target.value)}
+                className="h-10 w-full appearance-none rounded-xl border border-[#cbd7d0] bg-white px-3.5 pr-9 text-[13px] text-[#35483c] outline-none transition focus:border-[#2f6b4f] focus:ring-2 focus:ring-[#dcecdf]"
+              >
+                {BUSINESS_TYPE_OPTIONS.map((bizType) => (
+                  <option key={bizType} value={bizType}>
+                    {bizType}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                size={14}
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#77867c]"
+              />
+            </div>
           </div>
         </div>
 
-        {/* Business Type */}
-        <div>
-          <label className="text-[10px] font-bold uppercase text-[#64746d] block mb-1">
-            BUSINESS TYPE
-          </label>
-          <div className="relative">
-            <select
-              value={selectedBizType}
-              onChange={(e) => setSelectedBizType(e.target.value)}
-              className="w-full appearance-none bg-white border border-[#cbd7d0] rounded px-2.5 py-1 text-[12px] text-[#293832] pr-6 focus:outline-none focus:ring-1 focus:ring-[#2F6B4F]"
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#708077]">
+          <span className="inline-flex items-center rounded-full bg-[#edf5ef] px-2.5 py-1 text-[11px] font-semibold text-[#41614c]">
+            Showing {filteredProviders.length} of {SERVICE_PROVIDERS.length} providers
+          </span>
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={resetFilters}
+              className="text-[12px] font-semibold text-[#2f6b4f] transition hover:text-[#24563f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6b4f] cursor-pointer"
             >
-              <option value="Products">Products</option>
-              <option value="Services">Services</option>
-              <option value="Any">Any</option>
-            </select>
-            <ChevronDown
-              size={12}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-            />
-          </div>
+              Clear filters
+            </button>
+          )}
         </div>
       </div>
 
-      {/* Providers List - scrolls separately with hidden scrollbar, exactly 3 cards visible */}
-      <div className="divide-y divide-[#eef4f0] flex-1 min-h-0 overflow-y-auto overscroll-contain no-scrollbar [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      {/* Spacious Provider Cards Grid */}
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7">
         {filteredProviders.length === 0 ? (
-          <div className="h-full flex items-center justify-center p-6 text-center text-[13px] text-gray-400">
-            No service providers match the current filters.
+          <div className="flex h-full min-h-[220px] flex-col items-center justify-center rounded-2xl border border-dashed border-[#dce7de] bg-[#f8faf8] p-8 text-center">
+            <p className="text-[14px] font-semibold text-[#203c30]">
+              No matching service providers
+            </p>
+            <p className="mt-1 text-[12px] text-[#708077]">
+              Try adjusting your search query or clearing the category filters.
+            </p>
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="mt-4 inline-flex h-9 items-center rounded-xl border border-[#d7e2da] bg-white px-4 text-[12px] font-semibold text-[#355a48] transition hover:bg-[#f0f6f1] cursor-pointer"
+              >
+                Reset filters
+              </button>
+            )}
           </div>
         ) : (
-          filteredProviders.map((provider) => (
-            <div
-              key={provider.id}
-              className="px-3.5 h-[78px] shrink-0 flex items-center justify-between gap-3 hover:bg-[#fafcfb] transition-colors"
-            >
-              <div className="flex items-center gap-3 min-w-0">
-                {/* Logo circle */}
-                <div
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-[13px] shrink-0"
-                  style={{ backgroundColor: provider.logoBg }}
-                >
-                  {provider.initials}
+          <div className="grid gap-4 md:grid-cols-2">
+            {filteredProviders.map((provider) => (
+              <article
+                key={provider.id}
+                className="flex flex-col justify-between gap-4 rounded-2xl border border-[#e1eae3] bg-[#fbfcfb] p-4 transition hover:border-[#b9d3be] hover:bg-white hover:shadow-[0_10px_28px_rgba(31,66,46,0.06)] sm:p-5"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span
+                        className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-[13px] font-bold text-white shadow-sm"
+                        style={{ backgroundColor: provider.logoBg }}
+                        aria-hidden="true"
+                      >
+                        {provider.initials}
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="truncate text-[15px] font-semibold text-[#203c30]">
+                          {provider.name}
+                        </h3>
+                        <p className="mt-0.5 truncate text-[12px] text-[#708077]">
+                          {provider.tagline}
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onSelectProvider(provider)}
+                      className="h-9 shrink-0 rounded-xl border border-[#d5e2d8] bg-white px-3.5 text-[12px] font-semibold text-[#355a48] transition hover:border-[#2f6b4f] hover:bg-[#2f6b4f] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6b4f] cursor-pointer"
+                    >
+                      View
+                    </button>
+                  </div>
+
+                  <p className="mt-3 line-clamp-2 text-[12px] leading-5 text-[#52665a]">
+                    {provider.about}
+                  </p>
                 </div>
 
-                {/* Info */}
-                <div className="min-w-0">
-                  <h4 className="text-[13px] font-bold text-[#193b30] truncate leading-tight">
-                    {provider.name}
-                  </h4>
-                  <p className="text-[11px] text-[#64746d] truncate leading-tight mt-0.5">
-                    {provider.tagline}
-                  </p>
-                  <div className="flex items-center gap-1 mt-1 flex-wrap">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#edf1ed] pt-3">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {provider.categories.slice(0, 3).map((cat) => (
                       <span
                         key={cat}
-                        className="bg-[#f2f2f7] text-[#64746d] text-[9px] px-1.5 py-0.5 rounded leading-none"
+                        className="rounded-full bg-[#edf5ef] px-2.5 py-1 text-[10px] font-semibold text-[#41614c]"
                       >
                         {cat}
                       </span>
                     ))}
                   </div>
+                  <span className="flex items-center gap-1 text-[11px] text-[#78877e]">
+                    <MapPin size={12} className="shrink-0 text-[#5f7a6d]" />
+                    {provider.contacts.location}
+                  </span>
                 </div>
-              </div>
-
-              {/* View Button */}
-              <button
-                type="button"
-                onClick={() => onSelectProvider(provider)}
-                className="border border-[#176e51] hover:bg-[#176e51] hover:text-white text-[#176e51] text-[12px] font-medium px-3 py-1 rounded transition-colors shrink-0 cursor-pointer"
-              >
-                View
-              </button>
-            </div>
-          ))
+              </article>
+            ))}
+          </div>
         )}
       </div>
 
       {/* Footer note */}
-      <div className="p-3 bg-[#fbfdfc] border-t border-[#eef4f0] shrink-0">
-        <p className="text-[11px] text-[#64746d] leading-tight">
-          Filters use your business type and selected service category to narrow suggestions.
-        </p>
+      <div className="shrink-0 border-t border-[#edf1ed] bg-[#fbfcfb] px-5 py-3 text-[11px] text-[#728178] sm:px-7">
+        Filters match providers by business type and service category. Select any provider to inspect services and contact details.
       </div>
     </div>
   );
