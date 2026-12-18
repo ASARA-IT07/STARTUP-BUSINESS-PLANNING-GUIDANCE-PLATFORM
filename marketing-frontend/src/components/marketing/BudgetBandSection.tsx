@@ -4,89 +4,81 @@ import React from "react";
 import { BudgetBand } from "@/types/marketing";
 
 interface BudgetBandSectionProps {
-  selectedBand: BudgetBand | null;
-  onSelectBand: (band: BudgetBand) => void;
-  readOnly?: boolean;
+  monthlyBudget: number;
+  onBudgetChange: (amount: number) => void;
+  hasSetBudget: boolean;
 }
 
-export default function BudgetBandSection({
-  selectedBand,
-  onSelectBand,
-  readOnly = false,
-}: BudgetBandSectionProps) {
-  const bands: { band: BudgetBand; label: string; range: string }[] = [
-    {
-      band: "Low",
-      label: "Low",
-      range: "Under LKR 25,000",
-    },
-    {
-      band: "Medium",
-      label: "Medium",
-      range: "LKR 25,000 to 100,000",
-    },
-    {
-      band: "High",
-      label: "High",
-      range: "Over LKR 100,000",
-    },
-  ];
+const BANDS: { band: BudgetBand; label: string; range: string }[] = [
+  { band: "Low", label: "Starter", range: "LKR 10,000–24,000" },
+  { band: "Medium", label: "Growing", range: "LKR 25,000–99,000" },
+  { band: "High", label: "Expanded", range: "LKR 100,000+" },
+];
+
+function getBudgetBand(amount: number): BudgetBand {
+  if (amount >= 100_000) return "High";
+  if (amount >= 25_000) return "Medium";
+  return "Low";
+}
+
+function formatBudget(amount: number) {
+  return `LKR ${amount.toLocaleString("en-LK")}${amount >= 100_000 ? "+" : ""}`;
+}
+
+export default function BudgetBandSection({ monthlyBudget, onBudgetChange, hasSetBudget }: BudgetBandSectionProps) {
+  const selectedBand = hasSetBudget ? getBudgetBand(monthlyBudget) : null;
 
   return (
-    <div className="bg-white border border-[#dce5df] rounded-[10px] p-6 shadow-sm">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-1">
-        <div className="w-[26px] h-[26px] rounded-full bg-[#d4e6dc] flex items-center justify-center shrink-0">
-          <span className="text-[#176e51] font-bold text-[13px]">3</span>
-        </div>
-        <h2 className="text-[20px] font-bold text-[#193b30]">
-          Marketing budget band
-        </h2>
+    <section className="w-full">
+      <div className="mb-2">
+        <p className="text-[23px] font-bold leading-8 text-[#173d2c] sm:text-[24px]">How much can your business comfortably afford to spend on marketing each month?</p>
       </div>
 
-      <p className="text-[13px] text-[#66756f] ml-9 mb-4">
-        Choose an approximate monthly budget for marketing activities.
-      </p>
+      <div className="rounded-2xl bg-[#f5f9f5] px-5 py-3 text-center sm:py-3">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#71877a]">Your monthly budget</p>
+        <p aria-live="polite" className="mt-2 text-[36px] font-bold tracking-[-0.035em] text-[#234b37] sm:text-[42px]">{formatBudget(monthlyBudget)}</p>
+      </div>
 
-      {/* Radio options grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {bands.map(({ band, label, range }) => {
-          const isSelected = selectedBand === band;
-          return (
-            <button
-              key={band}
-              type="button"
-              disabled={readOnly}
-              onClick={() => onSelectBand(band)}
-              className={`flex items-center gap-3.5 p-3.5 rounded-[9px] border text-left transition-all ${
-                isSelected
-                  ? "border-[#2F6B4F] bg-[#f2f7f4] ring-1 ring-[#2F6B4F]"
-                  : "border-[#d5e3d9] bg-white hover:border-[#b5cbbe]"
-              }`}
-            >
-              {/* Custom Radio Circle */}
+      <div className="mt-3 px-1">
+        <label htmlFor="monthly-marketing-budget" className="sr-only">Monthly marketing budget in Sri Lankan rupees</label>
+        <input
+          id="monthly-marketing-budget"
+          type="range"
+          min={10_000}
+          max={100_000}
+          step={1_000}
+          value={monthlyBudget}
+          onChange={(event) => onBudgetChange(Number(event.target.value))}
+          aria-valuetext={`${formatBudget(monthlyBudget)} per month`}
+          className="h-3 w-full cursor-pointer appearance-none rounded-full bg-[#dbe7dc] accent-[#2f6b4f] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#d7ead8]"
+        />
+        <div className="mt-2 flex justify-between text-[12px] font-medium text-[#78877e]">
+          <span>LKR 10,000</span><span>LKR 50,000</span><span>LKR 100,000+</span>
+        </div>
+      </div>
+
+      <div className="mt-3">
+        <p className="mb-2 text-[13px] font-semibold text-[#64746d]">Budget range</p>
+        <div className="grid gap-2.5 sm:grid-cols-3">
+          {BANDS.map(({ band, label, range }) => {
+            const isSelected = selectedBand === band;
+            return (
               <div
-                className={`w-[18px] h-[18px] rounded-full border flex items-center justify-center shrink-0 transition-colors ${
+                key={band}
+                aria-current={isSelected ? "true" : undefined}
+                className={`rounded-xl border px-3.5 py-2 transition-all ${
                   isSelected
-                    ? "border-[#2F6B4F] bg-[#2F6B4F]"
-                    : "border-[#9bb3a5] bg-white"
+                    ? "border-[#2f6b4f] bg-[#edf6ef] ring-2 ring-[#2f6b4f]/15 shadow-sm"
+                    : "border-[#e0e8e1] bg-white"
                 }`}
               >
-                {isSelected && <div className="w-2 h-2 rounded-full bg-white" />}
+                <span className="text-[12px] font-semibold text-[#294638]">{label}</span>
+                  <p className="mt-1 text-[12px] text-[#75847b]">{range}</p>
               </div>
-
-              <div>
-                <p className="font-bold text-[15px] text-[#193b30] leading-tight">
-                  {label}
-                </p>
-                <p className="text-[11px] text-[#64746d] mt-0.5">
-                  {range}
-                </p>
-              </div>
-            </button>
-          );
-        })}
+            );
+          })}
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

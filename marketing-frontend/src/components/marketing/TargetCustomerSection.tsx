@@ -2,7 +2,7 @@
 
 import React from "react";
 import { ChevronDown } from "lucide-react";
-import { PROBLEM_OPTIONS, PLATFORM_OPTIONS } from "@/data/marketingData";
+import { PROBLEM_OPTIONS } from "@/data/marketingData";
 
 interface TargetCustomerSectionProps {
   ageRange: string;
@@ -16,6 +16,30 @@ interface TargetCustomerSectionProps {
   selectedPlatforms: string[];
   togglePlatform: (platform: string) => void;
   readOnly?: boolean;
+}
+
+const selectClass = "h-11 w-full appearance-none rounded-lg border border-[#cbd7d0] bg-white px-3 pr-9 text-[14px] text-[#283630] outline-none transition focus:border-[#2f6b4f] focus:ring-2 focus:ring-[#dcecdf] disabled:bg-gray-50";
+
+function SelectField({ label, value, onChange, options, placeholder, readOnly }: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: string[];
+  placeholder: string;
+  readOnly: boolean;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-2 block text-[13px] font-medium text-[#35483c]">{label}</span>
+      <span className="relative block">
+        <select disabled={readOnly} value={value} onChange={(event) => onChange(event.target.value)} className={selectClass}>
+          <option value="">{placeholder}</option>
+          {options.map((option) => <option key={option} value={option}>{option}</option>)}
+        </select>
+        <ChevronDown size={15} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[#6b7e71]" />
+      </span>
+    </label>
+  );
 }
 
 export default function TargetCustomerSection({
@@ -32,101 +56,23 @@ export default function TargetCustomerSection({
   readOnly = false,
 }: TargetCustomerSectionProps) {
   return (
-    <div className="bg-white border border-[#dce5df] rounded-[10px] p-6 shadow-sm">
-      {/* Header */}
-      <div className="flex items-center gap-3 mb-5">
-        <div className="w-[26px] h-[26px] rounded-full bg-[#d4e6dc] flex items-center justify-center shrink-0">
-          <span className="text-[#176e51] font-bold text-[13px]">2</span>
-        </div>
-        <h2 className="text-[20px] font-bold text-[#193b30]">
-          Target customer profile
-        </h2>
+    <section className="w-full">
+      <div className="mb-5">
+        <p className="text-[23px] font-bold leading-8 text-[#173d2c] sm:text-[24px]">Tell us who you want to reach and what they need from your business.</p>
       </div>
 
-      {/* Row 1: Demographics */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        {/* Age Range */}
-        <div className="flex flex-col gap-1.5">
-          <label className="text-[14px] font-bold text-[#293832]">
-            Age range <span className="text-red-500">*</span>
-          </label>
-          <div className="relative">
-            <select
-              disabled={readOnly}
-              value={ageRange}
-              onChange={(e) => setAgeRange(e.target.value)}
-              className="w-full appearance-none bg-white border border-[#cbd7d0] rounded-md px-3 py-2 text-[14px] text-[#283630] pr-8 focus:outline-none focus:ring-2 focus:ring-[#2F6B4F] disabled:bg-gray-50"
-            >
-              <option value="18–30">18–30</option>
-              <option value="31–45">31–45</option>
-              <option value="46–60">46–60</option>
-              <option value="All ages">All ages</option>
-            </select>
-            <ChevronDown
-              size={14}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"
-            />
-          </div>
-        </div>
-
-        {/* Location */}
-        <div className="flex flex-col gap-1.5">
-          <label className="text-[14px] font-bold text-[#293832]">
-            Location <span className="text-red-500">*</span>
-          </label>
-          <div className="relative">
-            <select
-              disabled={readOnly}
-              value={location}
-              onChange={(e) => setLocation(e.target.value)}
-              className="w-full appearance-none bg-white border border-[#cbd7d0] rounded-md px-3 py-2 text-[14px] text-[#283630] pr-8 focus:outline-none focus:ring-2 focus:ring-[#2F6B4F] disabled:bg-gray-50"
-            >
-              <option value="Sri Lanka">Sri Lanka</option>
-              <option value="Western Province">Western Province</option>
-              <option value="Colombo District">Colombo District</option>
-              <option value="Island-wide Urban">Island-wide Urban</option>
-              <option value="Global / Export">Global / Export</option>
-            </select>
-            <ChevronDown
-              size={14}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"
-            />
-          </div>
-        </div>
-
-        {/* Income Level */}
-        <div className="flex flex-col gap-1.5">
-          <label className="text-[14px] font-bold text-[#293832]">
-            Income level <span className="text-red-500">*</span>
-          </label>
-          <div className="relative">
-            <select
-              disabled={readOnly}
-              value={incomeLevel}
-              onChange={(e) => setIncomeLevel(e.target.value)}
-              className="w-full appearance-none bg-white border border-[#cbd7d0] rounded-md px-3 py-2 text-[14px] text-[#283630] pr-8 focus:outline-none focus:ring-2 focus:ring-[#2F6B4F] disabled:bg-gray-50"
-            >
-              <option value="Any">Any</option>
-              <option value="Low to Middle">Low to Middle</option>
-              <option value="Middle income">Middle income</option>
-              <option value="Upper middle / High">Upper middle / High</option>
-            </select>
-            <ChevronDown
-              size={14}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none"
-            />
-          </div>
-        </div>
+      <div className="grid gap-4 sm:grid-cols-3">
+        <SelectField label="Age range" value={ageRange} onChange={setAgeRange} options={["18–30", "31–45", "46–60", "All ages"]} placeholder="Choose age range" readOnly={readOnly} />
+        <SelectField label="Location" value={location} onChange={setLocation} options={["Sri Lanka", "Western Province", "Colombo District", "Island-wide Urban", "Global / Export"]} placeholder="Choose location" readOnly={readOnly} />
+        <SelectField label="Income level" value={incomeLevel} onChange={setIncomeLevel} options={["Any", "Low to Middle", "Middle income", "Upper middle / High"]} placeholder="Choose income level" readOnly={readOnly} />
       </div>
 
-      {/* Row 2: Chips */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Main Problem */}
-        <div className="flex flex-col gap-2">
-          <label className="text-[14px] font-bold text-[#293832]">
-            Main problem or need <span className="text-red-500">*</span>
-          </label>
-          <div className="border border-[#cbd7d0] rounded-md p-3 min-h-[110px] flex flex-wrap gap-2 content-start bg-white">
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="rounded-xl border border-[#e4ebe5] bg-[#fbfcfb] p-3.5">
+          <div className="mb-3">
+            <h3 className="text-[14px] font-medium text-[#35483c]">What is the main problem or need your customers have?</h3>
+          </div>
+          <div className="flex flex-wrap gap-2">
             {PROBLEM_OPTIONS.map((problem) => {
               const isSelected = selectedProblems.includes(problem);
               return (
@@ -134,53 +80,47 @@ export default function TargetCustomerSection({
                   key={problem}
                   type="button"
                   disabled={readOnly}
+                  aria-pressed={isSelected}
                   onClick={() => toggleProblem(problem)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium transition-colors ${
+                  className={`inline-flex min-h-9 items-center rounded-full border px-3 py-1.5 text-[12px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6b4f] focus-visible:ring-offset-1 disabled:opacity-60 ${
                     isSelected
-                      ? "bg-[#e1eee6] text-[#285c43] border border-[#b2d4c1]"
-                      : "bg-white text-[#56655c] border border-[#c7d5cc] hover:bg-gray-50"
+                      ? "border-[#2f6b4f] bg-[#edf6ef] text-[#285c43]"
+                      : "border-[#d5e0d7] bg-white text-[#56655c] hover:border-[#9cb9a4]"
                   }`}
                 >
-                  <span>{problem}</span>
-                  <span className="font-bold text-[12px]">
-                    {isSelected ? "×" : "+"}
-                  </span>
+                  {problem}
                 </button>
               );
             })}
           </div>
         </div>
-
-        {/* Where do they spend time */}
-        <div className="flex flex-col gap-2">
-          <label className="text-[14px] font-bold text-[#293832]">
-            Where do they spend time? <span className="text-red-500">*</span>
-          </label>
-          <div className="border border-[#cbd7d0] rounded-md p-3 min-h-[110px] flex flex-wrap gap-2 content-start bg-white">
-            {PLATFORM_OPTIONS.map((platform) => {
+        <div className="rounded-xl border border-[#e4ebe5] bg-[#fbfcfb] p-3.5">
+          <div className="mb-3">
+            <h3 className="text-[14px] font-medium text-[#35483c]">Where do your customers spend time?</h3>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {["Facebook", "Instagram", "TikTok", "YouTube", "Google Search", "WhatsApp"].map((platform) => {
               const isSelected = selectedPlatforms.includes(platform);
               return (
                 <button
                   key={platform}
                   type="button"
                   disabled={readOnly}
+                  aria-pressed={isSelected}
                   onClick={() => togglePlatform(platform)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-medium transition-colors ${
+                  className={`inline-flex min-h-9 items-center rounded-full border px-3 py-1.5 text-[12px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6b4f] focus-visible:ring-offset-1 disabled:opacity-60 ${
                     isSelected
-                      ? "bg-[#e1eee6] text-[#285c43] border border-[#b2d4c1]"
-                      : "bg-white text-[#56655c] border border-[#c7d5cc] hover:bg-gray-50"
+                      ? "border-[#2f6b4f] bg-[#edf6ef] text-[#285c43]"
+                      : "border-[#d5e0d7] bg-white text-[#56655c] hover:border-[#9cb9a4]"
                   }`}
                 >
-                  <span>{platform}</span>
-                  <span className="font-bold text-[12px]">
-                    {isSelected ? "×" : "+"}
-                  </span>
+                  {platform}
                 </button>
               );
             })}
           </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 }
