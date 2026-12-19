@@ -10,6 +10,8 @@ const schema = z
     AUTH_MODE: z.enum(["dev"]),
     // Whether a Compliance Reviewer may see submitted evidence (D2).
     EVIDENCE_REVIEW: z.enum(["on", "off"]).default("off"),
+    // Where uploaded files are saved on this PC.
+    FILE_STORAGE_DIR: z.string().min(1).default("storage"),
     NODE_ENV: z.string().optional(),
   })
   .refine((env) => env.NODE_ENV !== "production", {

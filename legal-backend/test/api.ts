@@ -1,4 +1,6 @@
 import "reflect-metadata";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
@@ -47,6 +49,8 @@ export async function startApi(overrides: Partial<Env> = {}) {
       ...loadEnv(),
       DATABASE_URL: testDatabaseUrl("legal_test_api"),
       EVIDENCE_REVIEW: "off",
+      // Outside the project, so tests never mix with your own uploads.
+      FILE_STORAGE_DIR: join(tmpdir(), "nova-legal-test-files"),
       ...overrides,
     })
     .compile();
@@ -55,7 +59,7 @@ export async function startApi(overrides: Partial<Env> = {}) {
   await app.init();
 
   const call = (
-    method: "get" | "post" | "put" | "delete",
+    method: "get" | "post" | "put" | "patch" | "delete",
     path: string,
     token: string,
   ) => {

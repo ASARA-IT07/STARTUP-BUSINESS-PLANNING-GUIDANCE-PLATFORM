@@ -65,6 +65,11 @@ const BUSINESSES: { ownerId: string; business: BusinessSummary }[] = [
 
 @Injectable()
 export class MockBusinessContext extends BusinessContext {
+  nameOf(businessId: string): Promise<string> {
+    const found = BUSINESSES.find((b) => b.business.businessId === businessId);
+    return Promise.resolve(found?.business.name ?? "Unknown business");
+  }
+
   listOwnedBy(userId: string): Promise<BusinessSummary[]> {
     return Promise.resolve(
       BUSINESSES.filter((b) => b.ownerId === userId).map((b) => b.business),

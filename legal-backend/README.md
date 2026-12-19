@@ -1,6 +1,6 @@
 # Nova Legal backend
 
-NestJS server for the Legal module. It checks its database and Redis, publishes an API page, holds the database tables and demo data (B2), checks who is asking (B3), and runs the legal source workflow: write, review, publish, read (B4), and gives each business its checklist (B5).
+NestJS server for the Legal module. It checks its database and Redis, publishes an API page, holds the database tables and demo data (B2), checks who is asking (B3), and runs the legal source workflow: write, review, publish, read (B4), gives each business its checklist (B5), and stores and reviews evidence (B6a). Uploaded files are saved in `storage/`, which is not committed.
 
 ## Needs
 

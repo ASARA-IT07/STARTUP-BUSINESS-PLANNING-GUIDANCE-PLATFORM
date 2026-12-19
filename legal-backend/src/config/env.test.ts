@@ -13,6 +13,7 @@ describe("settings", () => {
       ...good,
       PORT: 4000,
       EVIDENCE_REVIEW: "off",
+      FILE_STORAGE_DIR: "storage",
     });
   });
 

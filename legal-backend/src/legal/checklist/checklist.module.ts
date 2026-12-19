@@ -8,5 +8,6 @@ import { ChecklistService } from "./checklist.service.js";
   imports: [AuditModule, BusinessModule],
   controllers: [ChecklistController],
   providers: [ChecklistService],
+  exports: [ChecklistService],
 })
 export class ChecklistModule {}

@@ -37,11 +37,13 @@ Last updated: 19 December 2026. Branch: `feature/legal-backend`.
 
 - B4 approved by Akila (20 December 2026): sources, review, knowledge base and audit log.
 
+- B5 approved by Akila (20 December 2026): requirements and checklist.
+
 ## In progress
-- B5 (requirements and checklist): built and checked, waiting for Akila's approval. Curator requirement endpoints, applicability rules, owner checklist, confirm and reopen.
+- B6a (files and evidence): built and checked, waiting for Akila's approval. Private storage, content checks, signed links, owner evidence, Compliance Reviewer side.
 
 ## Remaining
-- Frontend: done. Backend: B6 to B9.
+- Frontend: done. Backend: B6b to B9.
 
 ## Commits (overrides `CLAUDE.md` rule 10)
 Akila will make ONE commit after the whole frontend (F0 to F11) is finished. Do not ask for a commit after each phase. Never push.
@@ -169,6 +171,14 @@ The original brief is not in this folder, so only the evidence and source versio
 - B6: evidence must set the checklist statuses (Evidence required, Under review, Needs attention, Completed).
 - B7: statutory deadlines. Date rules are saved, but the business's registration date (`registeredOn`) is not in the D4 contract yet; ask the Business Profile owner.
 - Seen in B5: the tests print a `pg` deprecation warning about overlapping queries. It does not fail anything; check before upgrading to pg 9.
+
+## Notes from B6a
+- Agreed (20 December 2026): B6 is split. B6b adds the official source PDF and document templates, using the same file storage.
+- Evidence files are in `legal-backend/storage/` (not committed). Downloads use signed links that last 5 minutes; a server restart ends them.
+- There is **no virus scanning**: contents are checked against the file type only. Decide on a scanner before real users upload anything (B9).
+- D4 addition to agree: the reviewer's list needs `nameOf(businessId)` from the Business Profile module.
+- B7: a deadline and reminder from an expiry date, and a suggested action when evidence is returned.
+- B9: the frontend's `getFile` must fetch the link, then the file. Seeded demo evidence has no file contents.
 
 ## Open questions
 - D2: supervisor approval of evidence review (F4 is built with it switched off). See `stakeholder-questions.md`.
