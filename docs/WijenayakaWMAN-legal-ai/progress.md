@@ -1,0 +1,138 @@
+# Legal module progress
+
+Last updated: 19 December 2026. Branch: `feature/legal-frontend`.
+
+## Completed
+- F0: `legal-frontend/` created (Next.js 16, TypeScript, Tailwind 4, ESLint, Prettier), folder structure, placeholder `/legal` page.
+- F0 approved by Akila (19 December 2026).
+- F1 approved by Akila (19 December 2026).
+- F2: data types, service interfaces, demo data for two businesses, mock/http switch, TanStack Query, cache clearing, test page `/legal/dev/data`, 14 unit tests.
+- F2 approved by Akila (19 December 2026).
+- F3: overview, checklist (filters, search, print view) and requirement detail; confirm and reopen for requirements that need no evidence; 31 unit tests.
+- F3 approved by Akila (19 December 2026).
+- F4: evidence list, upload, detail, edit, replace with version history, delete; review behind a setting (off by default); 40 unit tests.
+- F4 approved by Akila (19 December 2026).
+- F5: action plan board, suggested actions, add, edit and delete, urgency reasons, export preview with PDF through the browser; 47 unit tests.
+- F5 approved by Akila (19 December 2026).
+- F6: deadlines list and calendar, the owner's own deadlines, evidence renewals, in-app reminders with a bell count; 56 unit tests.
+- F6 approved by Akila (19 December 2026).
+- F7: knowledge base home and search, source contents with version picker, provision reader, templates (also linked from Overview and matching requirements); 61 unit tests.
+- F7 approved by Akila (19 December 2026).
+- F8: assistant launcher, workspace, history, stand-in answers with citations, Not available, unavailable with retry, records facts, feedback; 71 unit tests.
+- F8 approved by Akila (19 December 2026).
+- F9: curator workspace (home, sources, source workspace, structure editor, requirement editor, templates, answer reports); 79 unit tests.
+- F9 approved by Akila (19 December 2026).
+- F10: reviewer workspace (home, source and template review, publish and archive, evidence review, audit log); 92 unit tests.
+- F10 approved by Akila (19 December 2026).
+- Before F11: templates can be archived; each piece of evidence is linked to one evidence rule.
+- F11: accessibility pass, browser tests for W1 to W7, `openapi.yaml`, user guide, developer guide, test report; 96 unit tests.
+- F1: team colours, shared components, Legal layout and tabs, role and business test switchers, gallery at `/legal/dev/components`.
+
+## In progress
+- F11 is waiting for Akila's approval.
+
+## Remaining
+- Frontend: nothing after F11 is approved. Backend: B1 to B9.
+
+## Commits (overrides `CLAUDE.md` rule 10)
+Akila will make ONE commit after the whole frontend (F0 to F11) is finished. Do not ask for a commit after each phase. Never push.
+
+## Agreed answers (19 December 2026)
+- No project-provided template; `create-next-app` is used.
+- F3: "Registration" is a checklist category with ordered steps.
+- F7: templates are shown as approved knowledge base content, linked to sources.
+- F8: "Assistant unavailable, try again" is separate from "Not available".
+- F11: Playwright runs on Chromium, Firefox and WebKit.
+- B8: LLM endpoints are rate-limited.
+- B1: one `LegalModule` contains the Legal backend modules.
+- F11 and B9: write the Legal user guide and developer documentation.
+- Templates and requirements need Reviewer approval, like sources.
+- Reviewer and Compliance Reviewer are separate roles; one account may hold both.
+- The assistant may state checklist facts, labelled "From your records". Legal claims still need a citation.
+- Reminders are in-app only. Withdraw moves a submitted item back to draft before review.
+- File uploads: PDF, JPG, PNG, DOCX, up to 10 MB.
+- Product name (D10 decided, replaces the "ASARA" default): **Nova**, set in `src/config/brand.ts`. `CLAUDE.md` and `blueprint.md` are updated.
+- F1: keep the team's exact colours, including `#739472` behind white text (contrast about 3.4:1, below 4.5:1). Revisit in the F11 accessibility pass.
+- The old Legal frontend is a reference only; its business profile page is never brought in.
+- If D2 is refused: evidence upload only, with no Submit or review statuses.
+
+## Statuses (accepted by Akila, 19 December 2026)
+The original brief is not in this folder, so only the evidence and source version names come from the blueprint workflows.
+
+| Set | Statuses |
+|---|---|
+| Checklist (7) | Not started, In progress, Evidence required, Under review, Needs attention, Completed, Not applicable |
+| Evidence (6) | Draft, Submitted, Under review, Accepted, Returned, Replaced |
+| Action (4) | To do, In progress, Completed, Cancelled |
+| Source version (W5) | Draft, Submitted, In review, Approved, Returned, Published, Superseded, Archived |
+
+## Notes from F2
+- `cacheComponents` and `partialPrefetching` are off (as in the shared `frontend/` app): data loads in the browser, and they conflicted with waiting for the selected business.
+- `vitest` 4 is used; version 5 needs newer Node type definitions than the team uses.
+- Services have read functions only. Write actions are added in the phase that uses them.
+
+## Notes from F3
+- Test pages are named `page.dev.tsx`, so production does not build them (real 404).
+- Demo confirmations are kept until the tab closes; "Reset demo data" is in Test settings.
+- A requirement ID that is not on the checklist shows "not found" inside the page (status 200).
+- After changing `next.config.ts`, delete `.next` and restart `npm run dev`.
+
+## Notes from F4
+- D2 is unanswered. Evidence review is **off** by default. To switch it on, put `NEXT_PUBLIC_EVIDENCE_REVIEW=on` in `legal-frontend/.env.local` and restart. In development, Test settings also has a toggle.
+- Review off: the owner confirms requirements that need evidence, and evidence statuses are hidden.
+- Review on: Submit and Withdraw appear, and completion waits for acceptance. Accept and Return are built in F10.
+- The backend must enforce the same setting.
+- Accepted evidence is locked; a renewal is added as new evidence. Only never-submitted evidence can be deleted.
+- Demo evidence details last until the tab closes; uploaded file contents are lost on reload.
+- The blueprint mentions "8 evidence rules in your brief", which is not in this folder. The eight rules tested in `services/mock/evidence.test.ts` are proposed.
+- Run tests from a folder path starting with a capital drive letter (`C:\`), or Vitest fails to load.
+- Not yet done: access logging of reviewer views (F10).
+
+## Notes from F5
+- Finishing, cancelling or deleting an action never changes a requirement.
+- Suggestions are worked out in the browser from unfinished requirements (and returned evidence when review is on). A cancelled action stops its suggestion; a deleted one lets it return.
+- Export uses the browser's print window ("Save as PDF"); no PDF library.
+
+## Notes from F6
+- Agreed choices: a statutory deadline shows Done only while its requirement is completed; yearly repeats are not generated; reminders have a date and no time.
+- Evidence expiry dates appear as internal "Renew" deadlines: any evidence when review is off, accepted evidence only when on. They change only through the evidence.
+- Reminders whose deadline, action or requirement is gone are not shown.
+
+## Notes from F7
+- Agreed choices: the version picker shows current and earlier published versions; demo template files are labelled `.txt` samples; the tab bar is unchanged.
+- A template matches a requirement through an explicit list (`requirementIds`), not just its source, so a page shows only forms meant for it.
+- "Guidance updated" flags (W6) wait for publishing (F9, F10, backend).
+
+## Notes from F8
+- The demo assistant matches words against published demo provisions. It is not an AI model; retrieval and the model arrive in B8 behind the same `assistant` service.
+- Agreed choices: non-legal questions get "Not available"; checklist facts show when asked about status or arriving from a requirement; conversations are archived, not deleted; the launcher also moves with arrow keys.
+- Answer reports are stored for the Curator screens (F9).
+- Not built: the backend citation check and uncertainty note (W7 step 8, B8), and rate limiting (B8).
+
+## Notes from F9
+- Agreed choices: requirements are reviewed with their source version as one submission; templates are submitted on their own; answer reports hide the business and its records; only the official PDF's file name is kept; one sample "Returned" version exists.
+- Text is not extracted from the PDF in the demo; the curator types the official text.
+- There is no sign-in yet, so the Curator role is checked by the page, not by the demo service. The backend must check it on every call.
+- Draft requirements are kept apart from published ones. Publishing them is built in F10.
+- Uploaded templates and sources are never shown to owners until published.
+
+## Notes from F10
+- Agreed choices: two demo people stand in for sign-in; nobody reviews their own source, template or evidence; no future effective date; unpublishing is Archived; publishing updates the checklist; evidence review stays off by default.
+- Templates have no separate Approve and Publish steps: approving one publishes it. A Reviewer can archive a published template.
+- A requirement is completed when every required evidence rule has accepted evidence and nothing else is waiting or returned.
+- New requirements are matched to the two demo businesses with simple demo facts.
+- Demo saves last until the tab closes. Switching the evidence review setting resets them, including the audit log.
+- Still to build in the backend: the role check on every call, and re-indexing for the assistant (W6).
+
+## Notes from F11
+- Akila kept the team green; its contrast is recorded in `test-report.md`.
+- A new required evidence rule does not reopen a completed requirement; it is flagged "Guidance updated".
+- Browser tests run a production build on port 3103 with evidence review on.
+- The contract's paths are proposed until the backend phases agree them.
+- The frontend is finished when the contract is approved; then Akila makes the one commit.
+
+- After F11: a normal production build ignores stored test values; only the browser tests' build reads them. 99 unit tests.
+
+## Open questions
+- D2: supervisor approval of evidence review (F4 is built with it switched off). See `stakeholder-questions.md`.
+- D4: teammate still unnamed. F2 uses the proposed `BusinessSummary` shape.

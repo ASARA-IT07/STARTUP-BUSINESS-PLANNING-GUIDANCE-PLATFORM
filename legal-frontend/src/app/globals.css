@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+/* Colours copied from the team frontends (D14): copied, never imported. */
+@theme {
+  --color-brand: #2f6b4f;
+  --color-brand-hover: #24563f;
+  --color-brand-deep: #1f4d36;
+  --color-brand-soft: #739472;
+  --color-brand-text: #436e58;
+  --color-heading: #2a6355;
+  --color-sidebar: #f4f4f2;
+  --color-line: #c3cfbf;
+  --color-line-soft: #dce7de;
+  --color-tint: #edf5ef;
+  --color-surface: #f8faf8;
+  --color-accent: #8aa893;
+  --color-accent-hover: #7c9b86;
+  --color-accent-border: #5b8461;
+  --color-accent-strong: #3f6b4a;
+  --color-ink: #1f4d3f;
+  --color-muted: #52665a;
+  --color-field: #f3f6f1;
+  --color-field-border: #d3dccd;
+  --color-danger: #b3261e;
+  --font-sans: Arial, Helvetica, sans-serif;
+}
+
+body {
+  background: #ffffff;
+  color: #27272a;
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 2px;
+}

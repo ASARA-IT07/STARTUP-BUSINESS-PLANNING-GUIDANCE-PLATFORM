@@ -1,0 +1,60 @@
+# Nova Legal: developer guide
+
+Covers `legal-frontend/`. The backend (`legal-backend/`) is not built yet.
+
+## Run it (Windows PowerShell)
+```powershell
+cd C:\Users\TUF\Asara\legal-frontend
+npm install
+npm run dev
+```
+Open `http://localhost:3000/legal`.
+
+## Check it
+Run these from a path with a capital drive letter (`C:\`), or Vitest fails to load.
+
+| Command | What it does |
+|---|---|
+| `npm run lint` | Code rules |
+| `npm run typecheck` | Types |
+| `npm test` | Unit tests, including the check that `openapi.yaml` is valid and complete |
+| `npm run build` | Production build |
+| `npx playwright install` | Downloads the test browsers, once |
+| `npm run test:e2e` | Browser tests; builds and starts its own server on port 3103 |
+
+To run the browser tests in an installed Edge: `$env:E2E_CHANNEL = "msedge"; npm run test:e2e -- --project=chromium`.
+
+## Settings (`.env.local`)
+| Name | Values | Meaning |
+|---|---|---|
+| `NEXT_PUBLIC_API_MODE` | `mock` (default), `http` | Where data comes from |
+| `NEXT_PUBLIC_EVIDENCE_REVIEW` | `on`, unset | Decision D2; off until approved |
+
+In development, **Test settings** also changes roles, person, business, demo answers and evidence review. It is not part of a production build, and a normal production build ignores the stored test values (`legal.dev.*`), so everyone is a Business owner there. To try other roles, use `npm run dev`. It is not security.
+
+The browser tests build with `NEXT_PUBLIC_TEST_BUILD=on`, which obeys those values, into `.next-test` (with `tsconfig.e2e.json`). Never set it for a real deployment.
+
+## Folders (`src/`)
+| Folder | Holds |
+|---|---|
+| `app/legal/` | One small file per address |
+| `features/` | Screens and their rules, by area |
+| `components/` | Shared interface pieces and the Legal layout |
+| `services/` | One interface per area, with `mock/` and `http/` versions |
+| `types/` | Data shapes |
+| `config/`, `context/` | Settings, navigation, signed-in roles and selected business |
+
+## Rules to keep
+- Pages never fetch. They use a hook in `features/*/queries.ts`, which calls a service.
+- Every business call takes `businessId`, and its cache key contains it.
+- A rule that protects data belongs in the service (mock now, backend later), not only in a page.
+- Legal content stays fictional and labelled until official sources are confirmed (D12).
+- Team styles are copied, never imported (D14).
+
+## Adding a service function
+1. Add it to the interface in `services/*.service.ts`.
+2. Implement it in `services/mock/` with a test, and add it to `services/http/index.ts`.
+3. Add it to `docs/WijenayakaWMAN-legal-ai/openapi.yaml` and `api-contract.md`. A unit test fails until the contract lists it.
+
+## For the backend
+`openapi.yaml` lists every call with its required role; its paths are proposed. `api-contract.md` explains the rules. The mock services in `services/mock/` are a working example of them. The mock does not check roles, so the backend must check the role and the business owner on every call.

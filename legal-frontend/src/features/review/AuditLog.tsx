@@ -1,0 +1,109 @@
+"use client";
+
+import { useState } from "react";
+import { DemoRibbon } from "@/components/legal/DemoRibbon";
+import { DataTable } from "@/components/ui/DataTable";
+import { Select } from "@/components/ui/fields";
+import { PageHeader } from "@/components/ui/layout";
+import { QueryState } from "@/components/ui/QueryState";
+import { EmptyState } from "@/components/ui/states";
+import { USERS } from "@/config/features";
+import { useAudit } from "@/features/review/queries";
+import { ROLE_LABELS } from "@/types/auth";
+import type { AuditEntry } from "@/types/review";
+
+const ALL = "All";
+const RECORDS: Record<AuditEntry["entityType"], string> = {
+  source_version: "Source version",
+  template: "Template",
+  evidence: "Evidence",
+  requirement: "Requirement",
+};
+const person = (id: string) => USERS.find((u) => u.value === id)?.label ?? id;
+
+function Log({ rows }: { rows: AuditEntry[] }) {
+  const [actor, setActor] = useState(ALL);
+  const [record, setRecord] = useState(ALL);
+  const [action, setAction] = useState(ALL);
+  const options = (values: string[], name: (value: string) => string) => [
+    { value: ALL, label: ALL },
+    ...[...new Set(values)].map((value) => ({ value, label: name(value) })),
+  ];
+  const shown = rows.filter(
+    (r) =>
+      (actor === ALL || r.actorId === actor) &&
+      (record === ALL || r.entityType === record) &&
+      (action === ALL || r.action === action),
+  );
+  return (
+    <>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <Select
+          label="Person"
+          value={actor}
+          options={options(
+            rows.map((r) => r.actorId),
+            person,
+          )}
+          onChange={(event) => setActor(event.target.value)}
+        />
+        <Select
+          label="Record"
+          value={record}
+          options={options(
+            rows.map((r) => r.entityType),
+            (v) => RECORDS[v as AuditEntry["entityType"]],
+          )}
+          onChange={(event) => setRecord(event.target.value)}
+        />
+        <Select
+          label="Action"
+          value={action}
+          options={options(
+            rows.map((r) => r.action),
+            String,
+          )}
+          onChange={(event) => setAction(event.target.value)}
+        />
+      </div>
+      {shown.length === 0 ? (
+        <EmptyState title="No entries" message="Nothing matches." />
+      ) : (
+        <DataTable
+          caption="Audit log"
+          rows={shown}
+          rowKey={(row) => row.id}
+          columns={[
+            {
+              header: "When",
+              render: (r) => new Date(r.createdAt).toLocaleString("en-GB"),
+            },
+            {
+              header: "Who",
+              render: (r) => `${person(r.actorId)} (${ROLE_LABELS[r.role]})`,
+            },
+            { header: "Action", render: (r) => r.action },
+            {
+              header: "Record",
+              render: (r) => `${RECORDS[r.entityType]}: ${r.label}`,
+            },
+          ]}
+        />
+      )}
+    </>
+  );
+}
+
+export function AuditLog() {
+  const audit = useAudit();
+  return (
+    <>
+      <PageHeader
+        title="Audit log"
+        description="Read only. Newest first."
+        actions={<DemoRibbon />}
+      />
+      <QueryState query={audit}>{(rows) => <Log rows={rows} />}</QueryState>
+    </>
+  );
+}
