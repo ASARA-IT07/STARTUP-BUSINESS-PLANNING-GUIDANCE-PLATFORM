@@ -9,6 +9,11 @@ const USERS = new Map<string, CurrentUser>([
   ["dev-other-owner", { userId: "demo-other-user", roles: ["OWNER"] }],
   ["dev-curator", { userId: "demo-curator", roles: ["CURATOR"] }],
   ["dev-reviewer", { userId: "demo-reviewer", roles: ["REVIEWER"] }],
+  // Holds both roles, to show that even they cannot approve their own work.
+  [
+    "dev-curator-reviewer",
+    { userId: "demo-both", roles: ["CURATOR", "REVIEWER"] },
+  ],
   [
     "dev-compliance",
     { userId: "demo-compliance", roles: ["COMPLIANCE_REVIEWER"] },

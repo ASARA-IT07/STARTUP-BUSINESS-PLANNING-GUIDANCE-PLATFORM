@@ -1,6 +1,6 @@
 # Nova Legal backend
 
-NestJS server for the Legal module. It checks its database and Redis, publishes an API page, holds the database tables and demo data (B2), and checks who is asking (B3).
+NestJS server for the Legal module. It checks its database and Redis, publishes an API page, holds the database tables and demo data (B2), checks who is asking (B3), and runs the legal source workflow: write, review, publish, read (B4).
 
 ## Needs
 
@@ -41,13 +41,14 @@ Tests use their own database, `legal_test`, which they delete and rebuild on eac
 
 Send `Authorization: Bearer <token>`. On the API page, press **Authorize** and type the token only. This is **not security**, and the server will not start with it when `NODE_ENV` is `production`.
 
-| Token             | Who                                               |
-| ----------------- | ------------------------------------------------- |
-| `dev-owner`       | Owns the businesses `demo-biz-a` and `demo-biz-b` |
-| `dev-other-owner` | Owns `demo-biz-c`                                 |
-| `dev-curator`     | Content curator                                   |
-| `dev-reviewer`    | Reviewer                                          |
-| `dev-compliance`  | Compliance reviewer                               |
+| Token                  | Who                                               |
+| ---------------------- | ------------------------------------------------- |
+| `dev-owner`            | Owns the businesses `demo-biz-a` and `demo-biz-b` |
+| `dev-other-owner`      | Owns `demo-biz-c`                                 |
+| `dev-curator`          | Content curator                                   |
+| `dev-reviewer`         | Reviewer                                          |
+| `dev-compliance`       | Compliance reviewer                               |
+| `dev-curator-reviewer` | Both roles, to try self-approval                  |
 
 ## Check it
 

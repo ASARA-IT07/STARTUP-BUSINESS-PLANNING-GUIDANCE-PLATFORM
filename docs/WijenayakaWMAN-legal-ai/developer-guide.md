@@ -81,5 +81,8 @@ The browser tests build with `NEXT_PUBLIC_TEST_BUILD=on`, which obeys those valu
 ## Backend access checks
 Every endpoint in `legal-backend` is checked, in order: signed in, role (`@Roles`), and business ownership (any address with `:businessId`). Only `@Public()` skips sign-in. A new endpoint needs `@Roles`, and must look up records by both `id` and `businessId`. Code: `src/legal/auth`, `src/legal/business`, `src/legal/evidence`.
 
+## Source workflow (backend)
+`Draft → Submitted → In review → Approved → Published → Superseded or Archived`, with `Returned` going back to be edited. Code: `src/legal/sources` (curator), `review`, `knowledge` (published only), `audit`. Change a version's state only through `changeVersion`, which refuses a state that has moved on, and write the history and audit entries in the same transaction.
+
 ## For the backend
 `openapi.yaml` lists every call with its required role; its paths are proposed. `api-contract.md` explains the rules. The mock services in `services/mock/` are a working example of them. The mock does not check roles, so the backend must check the role and the business owner on every call.

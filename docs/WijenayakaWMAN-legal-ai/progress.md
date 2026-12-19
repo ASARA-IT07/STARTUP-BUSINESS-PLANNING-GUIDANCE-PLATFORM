@@ -33,11 +33,13 @@ Last updated: 19 December 2026. Branch: `feature/legal-backend`.
 
 - B2 approved by Akila (19 December 2026): database schema, migration with rules, demo seed.
 
+- B3 approved by Akila (19 December 2026): sign-in and access checks.
+
 ## In progress
-- B3 (sign-in and access checks): built and checked, waiting for Akila's approval. Temporary stand-in sign-in, role and business ownership checks, evidence read rule, `/me` and business addresses.
+- B4 (sources and review): built and checked, waiting for Akila's approval. Curator, reviewer, knowledge base and audit log endpoints.
 
 ## Remaining
-- Frontend: done. Backend: B4 to B9.
+- Frontend: done. Backend: B5 to B9.
 
 ## Commits (overrides `CLAUDE.md` rule 10)
 Akila will make ONE commit after the whole frontend (F0 to F11) is finished. Do not ask for a commit after each phase. Never push.
@@ -150,6 +152,14 @@ The original brief is not in this folder, so only the evidence and source versio
 - No team login exists yet, so sign-in is a stand-in (`AUTH_MODE=dev`). It refuses to run when `NODE_ENV` is `production`. Deployment (B9) needs a real login.
 - Business data is a stand-in until the Business Profile module connects (D4).
 - The evidence read rule has no endpoint until B6, which must use it and log every view.
+
+## Notes from B4
+- Agreed (19 December 2026): the official PDF upload and document templates move to B6, with file storage.
+- B5 must add: requirements inside a version (curator and reviewer screens), and updating checklists and deadlines when a version is published or archived. Until then, publishing does not change any checklist.
+- B8 must add: indexing for the assistant, and the reported-answers queue.
+- New content is stored with `isDemo` true (D12).
+- The backend requires an enactment date; the frontend form allows it to be empty. To decide before B9.
+- B9: the frontend sends the source details with a PDF file, and calls the knowledge base without search limits; check both against the backend.
 
 ## Open questions
 - D2: supervisor approval of evidence review (F4 is built with it switched off). See `stakeholder-questions.md`.

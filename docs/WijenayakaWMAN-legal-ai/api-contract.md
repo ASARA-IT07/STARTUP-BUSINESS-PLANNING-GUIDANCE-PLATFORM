@@ -10,6 +10,8 @@ What the backend must provide. It grows with each frontend phase and becomes `op
 - Sign-in: `Authorization: Bearer <token>`. Missing or unknown gives 401; a role that is not allowed gives 403.
 - A business that is not yours gives 403, the same as one that does not exist. A record that is not in your own business gives 404.
 - `GET /me` returns `userId` and `roles`. All Legal addresses start with `/api/legal`.
+- A request that does not fit the record's state (for example editing a submitted version) gives 409. Wrong input gives 400.
+- Backend so far: curator sources, review, audit and published knowledge base. `createSource` takes JSON details only until file upload (B6). Any signed-in user may read the published knowledge base. `enactmentDate` is required.
 - Until the Business Profile module connects, the Legal backend serves stand-in `/businesses` and `/businesses/:id` itself.
 
 ## Data shapes

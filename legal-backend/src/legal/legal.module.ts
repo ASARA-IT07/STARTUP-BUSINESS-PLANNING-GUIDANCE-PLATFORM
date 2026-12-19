@@ -1,8 +1,21 @@
 import { Module } from "@nestjs/common";
 import { AuthModule } from "./auth/auth.module.js";
+import { AuditModule } from "./audit/audit.module.js";
 import { BusinessModule } from "./business/business.module.js";
+import { KnowledgeModule } from "./knowledge/knowledge.module.js";
+import { ReviewModule } from "./review/review.module.js";
+import { SourcesModule } from "./sources/sources.module.js";
 
 // The one module the team's application would import. Legal's own modules
 // (sources, requirements, evidence, ...) are added here.
-@Module({ imports: [AuthModule, BusinessModule] })
+@Module({
+  imports: [
+    AuthModule,
+    BusinessModule,
+    SourcesModule,
+    ReviewModule,
+    KnowledgeModule,
+    AuditModule,
+  ],
+})
 export class LegalModule {}
