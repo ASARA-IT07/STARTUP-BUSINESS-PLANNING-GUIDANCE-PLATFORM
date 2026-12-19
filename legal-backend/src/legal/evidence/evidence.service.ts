@@ -5,7 +5,6 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { createHash } from "node:crypto";
 import { ENV } from "../../config/config.module.js";
 import type { Env } from "../../config/env.js";
 import { PrismaService } from "../../database/prisma.service.js";
@@ -13,9 +12,10 @@ import type { EvidenceStatus, Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../audit/audit.service.js";
 import type { CurrentUser } from "../auth/current-user.js";
 import { ChecklistService } from "../checklist/checklist.service.js";
-import { checkFile, MIME, type UploadedFileData } from "../files/file-check.js";
+import type { UploadedFileData } from "../files/file-check.js";
 import { FileLinks } from "../files/file-links.js";
 import { FileStorage } from "../files/file-storage.js";
+import { withStoredFile } from "../files/stored-file.js";
 import { statusText } from "../sources/source.views.js";
 import type { EvidenceDetails } from "./evidence.schemas.js";
 import {
@@ -84,7 +84,7 @@ export class EvidenceService {
       throw new ConflictException("This requirement does not take evidence.");
     this.checkRule(requirement.evidenceRules, details.ruleId);
 
-    return this.withStoredFile(user, file, async (tx, fileId, name) => {
+    return this.upload(user, file, async (tx, fileId, name) => {
       const made = { createdBy: user.userId, isDemo: true, businessId };
       const evidence = await tx.evidence.create({
         data: {
@@ -132,7 +132,7 @@ export class EvidenceService {
     file: UploadedFileData | undefined,
   ) {
     const row = await this.find(this.db, businessId, evidenceId);
-    return this.withStoredFile(user, file, async (tx, fileId, name) => {
+    return this.upload(user, file, async (tx, fileId, name) => {
       await this.change(tx, businessId, evidenceId, CHANGEABLE, {
         status: "Draft",
       });
@@ -259,36 +259,14 @@ export class EvidenceService {
     return { createdBy: user.userId, isDemo: true };
   }
 
-  // Checks and saves the file, then runs the database work. If that fails, the
-  // saved file is removed again.
-  private async withStoredFile<T>(
+  private upload<T>(
     user: CurrentUser,
     file: UploadedFileData | undefined,
     work: (tx: Tx, fileId: string, name: string) => Promise<T>,
   ) {
-    const checked = checkFile(file, ["pdf", "jpg", "png", "docx"]);
-    if ("error" in checked) throw new BadRequestException(checked.error);
-    const data = file!.buffer;
-    const storageKey = await this.storage.save(data);
-    try {
-      return await this.db.$transaction(async (tx) => {
-        const stored = await tx.storedFile.create({
-          data: {
-            createdBy: user.userId,
-            isDemo: true,
-            storageKey,
-            originalName: checked.name,
-            mimeType: MIME[checked.type],
-            sizeBytes: data.length,
-            sha256: createHash("sha256").update(data).digest("hex"),
-          },
-        });
-        return work(tx, stored.id, checked.name);
-      });
-    } catch (error) {
-      await this.storage.delete(storageKey);
-      throw error;
-    }
+    const files = { db: this.db, storage: this.storage };
+    const types = ["pdf", "jpg", "png", "docx"] as const;
+    return withStoredFile(files, user.userId, file, [...types], work);
   }
 
   private async find(

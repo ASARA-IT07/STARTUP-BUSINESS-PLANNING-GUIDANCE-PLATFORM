@@ -16,6 +16,10 @@ What the backend must provide. It grows with each frontend phase and becomes `op
 - Evidence uploads are multipart: `requirementId`, `details` (JSON text) and `file`. Over 10 MB gives 413.
 - `evidence.getFile` and `review.getEvidenceFile` return `{ url, expiresAt }`; the link downloads the file for 5 minutes. Both are written to the audit log.
 - The Compliance Reviewer gets submitted versions only, and only history lines about submitting, opening and deciding.
+- `createSource` and `saveTemplate` are multipart: `details` (JSON text) and `file`. This replaces the JSON-only `createSource` of B4. A source needs a PDF; a template takes PDF, DOCX or TXT.
+- `knowledge.getTemplateFile` returns `{ url, expiresAt }`.
+- Not in `openapi.yaml`, because the frontend has no function for them yet: `PUT /curator/versions/:id/file` (upload or replace a draft's PDF), `GET /review/versions/:id/file` and `GET /review/templates/:id/file` (download links).
+- Submitting a source version without its PDF gives 400.
 - Until the Business Profile module connects, the Legal backend serves stand-in `/businesses` and `/businesses/:id` itself.
 
 ## Data shapes

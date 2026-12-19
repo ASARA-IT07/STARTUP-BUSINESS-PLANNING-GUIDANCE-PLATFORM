@@ -90,5 +90,8 @@ A requirement has one lasting row (`LegalRequirement`) and one wording per sourc
 ## Files and evidence (backend)
 File contents go through `FileStorage` (`src/legal/files`); the database keeps only a `StoredFile` row. Check every upload with `checkFile`, and hand out a download only as a `FileLinks` link, after checking who is asking. Evidence reads are limited by `canReadEvidence`. Only accepting evidence completes a requirement that needs it (when review is on).
 
+## Official PDFs and templates (backend)
+Uploads go through `withStoredFile` (`src/legal/files`). A file row can be shared (a new template version reuses its file), so remove one only with `forgetUnusedFile`. Each template row the API returns is one version (`src/legal/templates`).
+
 ## For the backend
 `openapi.yaml` lists every call with its required role; its paths are proposed. `api-contract.md` explains the rules. The mock services in `services/mock/` are a working example of them. The mock does not check roles, so the backend must check the role and the business owner on every call.

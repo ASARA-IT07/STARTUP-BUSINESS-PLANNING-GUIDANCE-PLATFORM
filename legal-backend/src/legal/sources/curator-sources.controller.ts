@@ -6,11 +6,15 @@ import {
   Param,
   Post,
   Put,
+  UploadedFile,
+  UseInterceptors,
 } from "@nestjs/common";
-import { ApiOperation, ApiTags } from "@nestjs/swagger";
+import { ApiBody, ApiConsumes, ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { CurrentUser } from "../auth/current-user.js";
 import { Roles, User } from "../auth/decorators.js";
 import { IdPipe, ZodBody, ZodPipe } from "../common/input.js";
+import type { UploadedFileData } from "../files/file-check.js";
+import { binaryField, readDetails, uploadFile } from "../files/upload.js";
 import { CuratorSourcesService } from "./curator-sources.service.js";
 import {
   provisionsSchema,
@@ -38,13 +42,35 @@ export class CuratorSourcesController {
   }
 
   @Post("sources")
-  @ZodBody(sourceSchema)
-  @ApiOperation({ summary: "New source, with version 1 as Draft" })
+  @UseInterceptors(uploadFile)
+  @ApiConsumes("multipart/form-data")
+  @ApiBody({
+    schema: {
+      type: "object",
+      properties: { details: { type: "string" }, file: binaryField },
+    },
+  })
+  @ApiOperation({ summary: "New source with its official PDF" })
   create(
     @User() user: CurrentUser,
-    @Body(new ZodPipe(sourceSchema)) details: SourceDetails,
+    @Body("details") details: string,
+    @UploadedFile() file?: UploadedFileData,
   ) {
-    return this.sources.create(user, details);
+    return this.sources.create(user, readDetails(sourceSchema, details), file);
+  }
+
+  @Put("versions/:versionId/file")
+  @HttpCode(204)
+  @UseInterceptors(uploadFile)
+  @ApiConsumes("multipart/form-data")
+  @ApiBody({ schema: { type: "object", properties: { file: binaryField } } })
+  @ApiOperation({ summary: "Upload or replace a draft's official PDF" })
+  saveFile(
+    @User() user: CurrentUser,
+    @Param("versionId", IdPipe) versionId: string,
+    @UploadedFile() file?: UploadedFileData,
+  ) {
+    return this.sources.saveFile(user, versionId, file);
   }
 
   @Put("sources/:sourceId")

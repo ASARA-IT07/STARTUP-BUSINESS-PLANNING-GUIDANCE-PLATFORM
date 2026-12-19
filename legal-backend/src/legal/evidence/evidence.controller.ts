@@ -1,5 +1,4 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
@@ -11,35 +10,16 @@ import {
   UploadedFile,
   UseInterceptors,
 } from "@nestjs/common";
-import { FileInterceptor } from "@nestjs/platform-express";
 import { ApiBody, ApiConsumes, ApiOperation, ApiTags } from "@nestjs/swagger";
 import type { CurrentUser } from "../auth/current-user.js";
 import { Roles, User } from "../auth/decorators.js";
 import { IdPipe, ZodBody, ZodPipe } from "../common/input.js";
-import { MAX_BYTES, type UploadedFileData } from "../files/file-check.js";
+import type { UploadedFileData } from "../files/file-check.js";
+import { binaryField, readDetails, uploadFile } from "../files/upload.js";
 import { detailsSchema, type EvidenceDetails } from "./evidence.schemas.js";
 import { EvidenceService } from "./evidence.service.js";
 
-// One file, held in memory until it has been checked.
-const upload = FileInterceptor("file", {
-  limits: { fileSize: MAX_BYTES, files: 1, fields: 4 },
-  // Otherwise names with non-English letters arrive garbled.
-  defParamCharset: "utf8",
-} as Parameters<typeof FileInterceptor>[1]);
-
 const text = { type: "string" };
-const binary = { type: "string", format: "binary" };
-
-// In a form upload the details travel as one JSON text field.
-function readDetails(json: string | undefined): EvidenceDetails {
-  let value: unknown;
-  try {
-    value = JSON.parse(json ?? "");
-  } catch {
-    throw new BadRequestException("details must be JSON.");
-  }
-  return new ZodPipe(detailsSchema).transform(value);
-}
 
 @ApiTags("evidence")
 @Roles("OWNER")
@@ -62,12 +42,12 @@ export class EvidenceController {
   }
 
   @Post()
-  @UseInterceptors(upload)
+  @UseInterceptors(uploadFile)
   @ApiConsumes("multipart/form-data")
   @ApiBody({
     schema: {
       type: "object",
-      properties: { requirementId: text, details: text, file: binary },
+      properties: { requirementId: text, details: text, file: binaryField },
     },
   })
   @ApiOperation({ summary: "Save a draft. Never completes a requirement." })
@@ -82,7 +62,7 @@ export class EvidenceController {
       user,
       businessId,
       requirementId,
-      readDetails(details),
+      readDetails(detailsSchema, details),
       file,
     );
   }
@@ -110,9 +90,9 @@ export class EvidenceController {
 
   @Post(":evidenceId/versions")
   @HttpCode(200)
-  @UseInterceptors(upload)
+  @UseInterceptors(uploadFile)
   @ApiConsumes("multipart/form-data")
-  @ApiBody({ schema: { type: "object", properties: { file: binary } } })
+  @ApiBody({ schema: { type: "object", properties: { file: binaryField } } })
   replaceFile(
     @User() user: CurrentUser,
     @Param("businessId") businessId: string,

@@ -121,6 +121,9 @@ describe("review", () => {
       log.body as { entityId: string; action: string; actorId: string }[]
     ).filter((e) => e.entityId === versionId);
     expect(mine.map((e) => e.action).reverse()).toEqual([
+      // Once when the source is created, once more by the publish helper.
+      "Official file uploaded",
+      "Official file uploaded",
       "Submitted",
       "Review started",
       "Approved",

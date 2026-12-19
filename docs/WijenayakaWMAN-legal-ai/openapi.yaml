@@ -1167,10 +1167,19 @@ paths:
         '200':
           description: Success
           content:
-            application/octet-stream:
+            application/json:
               schema:
-                type: string
-                format: binary
+                type: object
+                description: A download link that stops working after 5 minutes.
+                required:
+                  - url
+                  - expiresAt
+                properties:
+                  url:
+                    type: string
+                  expiresAt:
+                    type: string
+                    format: date-time
         '400':
           $ref: '#/components/responses/Refused'
         '401':

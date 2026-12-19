@@ -1,5 +1,6 @@
+import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { details, sections, startApi, type Api } from "./api.js";
+import { details, officialPdf, sections, startApi, type Api } from "./api.js";
 
 // Needs the containers: docker compose up -d --wait
 let api: Api;
@@ -36,10 +37,7 @@ describe("curator sources", () => {
   it("is closed to other roles", async () => {
     for (const token of ["dev-owner", api.reviewer, "dev-compliance"]) {
       await api.call("get", "/curator/sources", token).expect(403);
-      await api
-        .call("post", "/curator/sources", token)
-        .send(details)
-        .expect(403);
+      await api.create({}, token).expect(403);
     }
   });
 
@@ -48,12 +46,52 @@ describe("curator sources", () => {
       { title: " " },
       { effectiveDate: "2024-01-01" },
       { officialUrl: "javascript:alert(1)" },
-    ]) {
-      await api
+    ])
+      await api.create(wrong).expect(400);
+  });
+
+  it("needs a real PDF", async () => {
+    const send = () =>
+      api
         .call("post", "/curator/sources", api.curator)
-        .send({ ...details, ...wrong })
-        .expect(400);
-    }
+        .field("details", JSON.stringify(details));
+    await send().expect(400);
+    await send().attach("file", Buffer.from("MZ"), "a.pdf").expect(400);
+    await send().attach("file", Buffer.from("%PDF-"), "a.docx").expect(400);
+  });
+
+  it("will not submit an amendment until its PDF is uploaded", async () => {
+    const { sourceId, versionId } = await api.draft("Amend PDF (fictional)");
+    await api.publish(versionId);
+    const started = await api
+      .call("post", `/curator/sources/${sourceId}/versions`, api.curator)
+      .expect(201);
+    const next = (started.body as { versionId: string }).versionId;
+    const fileName = async () =>
+      (
+        (await api.call("get", `/curator/sources/${sourceId}`, api.curator))
+          .body as { source: { fileName: string | null } }
+      ).source.fileName;
+    const submit = () =>
+      api.call("post", `/curator/versions/${next}/submit`, api.curator);
+
+    expect(await fileName()).toBeNull();
+    await submit().expect(400);
+    await api.attach(next).expect(204);
+    // Replacing it is fine while it is a draft.
+    await api.attach(next).expect(204);
+    expect(await fileName()).toBe("official.pdf");
+    await submit().expect(204);
+    await api.attach(next).expect(409);
+    await api.attach(versionId).expect(409);
+
+    const link = await api
+      .call("get", `/review/versions/${next}/file`, api.reviewer)
+      .expect(200);
+    const file = await request(api.app.getHttpServer())
+      .get((link.body as { url: string }).url)
+      .expect(200);
+    expect(file.body).toEqual(officialPdf);
   });
 
   it("starts a demo draft and keeps section ids when edited", async () => {

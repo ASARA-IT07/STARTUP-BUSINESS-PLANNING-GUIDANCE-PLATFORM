@@ -45,6 +45,14 @@ describe("file check", () => {
     expect(checkFile(file("a.png", png), ["pdf"])).toHaveProperty("error");
   });
 
+  it("takes plain text only where asked, and never binary", () => {
+    const text = Buffer.from("Demo form: ______ නම");
+    expect(checkFile(file("a.txt", text), ["txt"])).toHaveProperty("type");
+    expect(checkFile(file("a.txt", text), all)).toHaveProperty("error");
+    for (const binary of [png, Buffer.from([0x41, 0, 0x42])])
+      expect(checkFile(file("a.txt", binary), ["txt"])).toHaveProperty("error");
+  });
+
   it("keeps only a harmless name", () => {
     expect(safeName('..\\..\\etc/pass"wd\n.pdf')).toBe("passwd.pdf");
     expect(safeName("")).toBe("file");

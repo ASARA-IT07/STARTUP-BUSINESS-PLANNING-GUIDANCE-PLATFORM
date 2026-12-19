@@ -9,6 +9,9 @@ import { PrismaService } from "../../database/prisma.service.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../audit/audit.service.js";
 import type { CurrentUser } from "../auth/current-user.js";
+import type { UploadedFileData } from "../files/file-check.js";
+import { FileStorage } from "../files/file-storage.js";
+import { forgetUnusedFile, withStoredFile } from "../files/stored-file.js";
 import { copyRequirements } from "../requirements/publication.js";
 import { draftViews } from "../requirements/requirement.views.js";
 import {
@@ -41,6 +44,7 @@ export class CuratorSourcesService {
   constructor(
     private readonly db: PrismaService,
     private readonly audit: AuditService,
+    private readonly storage: FileStorage,
   ) {}
 
   async list() {
@@ -79,8 +83,12 @@ export class CuratorSourcesService {
     };
   }
 
-  create(user: CurrentUser, details: SourceDetails) {
-    return this.db.$transaction(async (tx) => {
+  create(
+    user: CurrentUser,
+    details: SourceDetails,
+    file: UploadedFileData | undefined,
+  ) {
+    return this.upload(user, file, async (tx, fileId) => {
       // Everything is demo content until official sources are confirmed (D12).
       const made = { createdBy: user.userId, isDemo: true };
       const source = await tx.legalSource.create({
@@ -92,9 +100,11 @@ export class CuratorSourcesService {
           sourceId: source.id,
           versionNo: 1,
           effectiveFrom: source.effectiveDate,
+          fileId,
         },
       });
       await addHistory(tx, version.id, "Draft created");
+      await this.logFile(tx, user, version.id);
       return sourceView(tx, source);
     });
   }
@@ -139,6 +149,25 @@ export class CuratorSourcesService {
     );
   }
 
+  // Replaces the official PDF of a draft.
+  async saveFile(
+    user: CurrentUser,
+    versionId: string,
+    file: UploadedFileData | undefined,
+  ) {
+    const unused = await this.upload(user, file, async (tx, fileId, name) => {
+      await reviseVersion(tx, versionId, `Official file: ${name}`);
+      const { fileId: previous } = await findVersion(tx, versionId);
+      await tx.sourceVersion.update({
+        where: { id: versionId },
+        data: { fileId },
+      });
+      await this.logFile(tx, user, versionId);
+      return forgetUnusedFile(tx, previous);
+    });
+    if (unused) await this.storage.delete(unused);
+  }
+
   async submit(user: CurrentUser, versionId: string) {
     await this.db.$transaction(async (tx) => {
       await changeVersion(tx, versionId, [...EDITABLE], {
@@ -152,7 +181,9 @@ export class CuratorSourcesService {
       const miscited = await tx.requirementCitation.count({
         where: { provision: { versionId, kind: { not: "section" } } },
       });
+      const { fileId } = await findVersion(tx, versionId);
       const problem =
+        (fileId ? null : "Upload the official PDF before submitting.") ??
         (miscited
           ? "A requirement cites something that is not a section."
           : null) ??
@@ -258,6 +289,35 @@ export class CuratorSourcesService {
         throw new ConflictException("An unpublished version already exists.");
       throw error;
     }
+  }
+
+  private upload<T>(
+    user: CurrentUser,
+    file: UploadedFileData | undefined,
+    work: (
+      tx: Prisma.TransactionClient,
+      fileId: string,
+      name: string,
+    ) => Promise<T>,
+  ) {
+    const files = { db: this.db, storage: this.storage };
+    return withStoredFile(files, user.userId, file, ["pdf"], work);
+  }
+
+  private async logFile(
+    tx: Prisma.TransactionClient,
+    user: CurrentUser,
+    versionId: string,
+  ) {
+    const version = await findVersion(tx, versionId);
+    await this.audit.record(tx, {
+      actorId: user.userId,
+      role: "CURATOR",
+      action: "Official file uploaded",
+      entityType: "source_version",
+      entityId: versionId,
+      label: `${version.source.title}, version ${version.versionNo}`,
+    });
   }
 
   private async replaceProvisions(

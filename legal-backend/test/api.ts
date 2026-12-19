@@ -10,6 +10,8 @@ import { ENV } from "../src/config/config.module.js";
 import { loadEnv, type Env } from "../src/config/env.js";
 import { testDatabaseUrl } from "./global-setup.js";
 
+export const officialPdf = Buffer.from("%PDF-1.7\nfictional official text");
+
 // Fictional.
 export const details = {
   title: "Demo Trading Act (fictional)",
@@ -70,11 +72,21 @@ export async function startApi(overrides: Partial<Env> = {}) {
   const curator = "dev-curator";
   const reviewer = "dev-reviewer";
 
+  const create = (changes: object = {}, token = curator) =>
+    call("post", "/curator/sources", token)
+      .field("details", JSON.stringify({ ...details, ...changes }))
+      .attach("file", officialPdf, "official.pdf");
+
+  const attach = (versionId: string, token = curator) =>
+    call("put", `/curator/versions/${versionId}/file`, token).attach(
+      "file",
+      officialPdf,
+      "official.pdf",
+    );
+
   // A source with one part and one section, still a draft.
   async function draft(title: string, token = curator) {
-    const source = await call("post", "/curator/sources", token)
-      .send({ ...details, title })
-      .expect(201);
+    const source = await create({ title }, token).expect(201);
     const sourceId = (source.body as { id: string }).id;
     const found = await call("get", `/curator/sources/${sourceId}`, token);
     const versionId = (found.body as { versions: { id: string }[] }).versions[0]
@@ -86,6 +98,8 @@ export async function startApi(overrides: Partial<Env> = {}) {
   }
 
   async function publish(versionId: string) {
+    // An amendment starts without its PDF.
+    await attach(versionId).expect(204);
     await call("post", `/curator/versions/${versionId}/submit`, curator).expect(
       204,
     );
@@ -123,7 +137,17 @@ export async function startApi(overrides: Partial<Env> = {}) {
     return saved.body as SavedRequirement;
   }
 
-  return { app, call, draft, publish, requirement, curator, reviewer };
+  return {
+    app,
+    call,
+    create,
+    attach,
+    draft,
+    publish,
+    requirement,
+    curator,
+    reviewer,
+  };
 }
 
 export type Api = Awaited<ReturnType<typeof startApi>>;

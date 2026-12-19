@@ -19,6 +19,7 @@ export class KnowledgeService {
     const sources = await sourceViews(
       this.db,
       rows.map((r) => r.source),
+      rows.map((r) => r.id),
     );
     const versions = await this.publicVersions(rows);
     return sources.map((source, i) => ({ source, version: versions[i] }));
@@ -38,7 +39,7 @@ export class KnowledgeService {
     if (!source || !chosen) throw new NotFoundException();
     const versions = await this.publicVersions(published);
     return {
-      source: await sourceView(this.db, source),
+      source: await sourceView(this.db, source, chosen.id),
       version: versions[at],
       versions,
       provisions: await provisionViews(this.db, [chosen.id]),
@@ -73,6 +74,7 @@ export class KnowledgeService {
     const sources = await sourceViews(
       this.db,
       rows.map((r) => r.source),
+      rows.map((r) => r.id),
     );
     const provisions = await provisionViews(
       this.db,

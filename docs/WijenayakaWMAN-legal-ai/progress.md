@@ -39,11 +39,13 @@ Last updated: 19 December 2026. Branch: `feature/legal-backend`.
 
 - B5 approved by Akila (20 December 2026): requirements and checklist.
 
+- B6a approved by Akila (20 December 2026): private file storage, evidence and evidence review.
+
 ## In progress
-- B6a (files and evidence): built and checked, waiting for Akila's approval. Private storage, content checks, signed links, owner evidence, Compliance Reviewer side.
+- B6b (official PDF and templates): built and checked, waiting for Akila's approval.
 
 ## Remaining
-- Frontend: done. Backend: B6b to B9.
+- Frontend: done. Backend: B7 to B9.
 
 ## Commits (overrides `CLAUDE.md` rule 10)
 Akila will make ONE commit after the whole frontend (F0 to F11) is finished. Do not ask for a commit after each phase. Never push.
@@ -179,6 +181,11 @@ The original brief is not in this folder, so only the evidence and source versio
 - D4 addition to agree: the reviewer's list needs `nameOf(businessId)` from the Business Profile module.
 - B7: a deadline and reminder from an expiry date, and a suggested action when evidence is returned.
 - B9: the frontend's `getFile` must fetch the link, then the file. Seeded demo evidence has no file contents.
+
+## Notes from B6b
+- Agreed (20 December 2026): a source version cannot be submitted without its official PDF. An amendment starts without one.
+- B9 frontend additions: upload a PDF for an amendment; let a Reviewer open the official PDF and a submitted template; send the real files (the demo sends only names); `getTemplateFile` must fetch the link, then the file.
+- Seeded demo sources and templates have no file contents, so downloading them says "not found".
 
 ## Open questions
 - D2: supervisor approval of evidence review (F4 is built with it switched off). See `stakeholder-questions.md`.

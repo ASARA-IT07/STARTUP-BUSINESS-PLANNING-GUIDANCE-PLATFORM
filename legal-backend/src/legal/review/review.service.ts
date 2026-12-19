@@ -9,16 +9,19 @@ import type { Prisma, VersionStatus } from "../../generated/prisma/client.js";
 import { AuditService } from "../audit/audit.service.js";
 import type { CurrentUser } from "../auth/current-user.js";
 import { todayInSriLanka } from "../common/dates.js";
+import { FileLinks } from "../files/file-links.js";
+import { FileStorage } from "../files/file-storage.js";
 import { applyArchive, applyPublication } from "../requirements/publication.js";
 import { draftViews } from "../requirements/requirement.views.js";
 import {
   addHistory,
   provisionViews,
-  sourceViews,
+  sourceView,
   statusText,
   versionViews,
 } from "../sources/source.views.js";
 import { changeVersion, findVersion } from "../sources/version-change.js";
+import { templateParts, templateView } from "../templates/template.views.js";
 import type { PublishChoice } from "./review.schemas.js";
 
 type Version = Awaited<ReturnType<typeof findVersion>>;
@@ -37,6 +40,8 @@ export class ReviewService {
   constructor(
     private readonly db: PrismaService,
     private readonly audit: AuditService,
+    private readonly storage: FileStorage,
+    private readonly links: FileLinks,
   ) {}
 
   async queue(user: CurrentUser) {
@@ -51,10 +56,40 @@ export class ReviewService {
     return {
       waiting: queued.filter((q) => q.version.status !== "Published"),
       published: queued.filter((q) => q.version.status === "Published"),
-      // Templates arrive in B6.
-      templates: [],
-      publishedTemplates: [],
+      templates: await this.templates(user, "Submitted"),
+      publishedTemplates: await this.templates(user, "Published"),
     };
+  }
+
+  // A link to the official PDF, to compare with the typed text.
+  async fileLink(versionId: string) {
+    const version = await this.db.sourceVersion.findUnique({
+      where: { id: versionId },
+      include: { file: true },
+    });
+    // A reviewer never sees a draft. Seeded demo rows have no contents.
+    if (
+      !version?.file ||
+      version.status === "Draft" ||
+      !(await this.storage.read(version.file.storageKey))
+    )
+      throw new NotFoundException();
+    return this.links.create(version.file.id);
+  }
+
+  private async templates(
+    user: CurrentUser,
+    status: "Submitted" | "Published",
+  ) {
+    const rows = await this.db.templateVersion.findMany({
+      where: { status },
+      include: templateParts,
+      orderBy: { updatedAt: "asc" },
+    });
+    return rows.map((row) => ({
+      template: templateView(row),
+      own: row.submittedBy === user.userId,
+    }));
   }
 
   async detail(user: CurrentUser, versionId: string) {
@@ -179,9 +214,8 @@ export class ReviewService {
   }
 
   private async queued(user: CurrentUser, rows: Version[]) {
-    const sources = await sourceViews(
-      this.db,
-      rows.map((r) => r.source),
+    const sources = await Promise.all(
+      rows.map((r) => sourceView(this.db, r.source, r.id)),
     );
     const versions = await versionViews(this.db, rows);
     return rows.map((row, i) => ({

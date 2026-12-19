@@ -16,10 +16,16 @@ const stamps = (row: { createdAt: Date; updatedAt: Date }) => ({
 
 export const statusText = (status: string) => status.replaceAll("_", " ");
 
-export async function sourceViews(db: Db, rows: LegalSource[]) {
-  // The official file arrives in B6; only the seeded demo rows have one.
-  const files = await db.sourceVersion.findMany({
-    where: { sourceId: { in: rows.map((r) => r.id) }, fileId: { not: null } },
+// fileName is the official PDF of the given versions, or of the newest one.
+export async function sourceViews(
+  db: Db,
+  rows: LegalSource[],
+  versionIds?: string[],
+) {
+  const versions = await db.sourceVersion.findMany({
+    where: versionIds
+      ? { id: { in: versionIds } }
+      : { sourceId: { in: rows.map((r) => r.id) } },
     orderBy: { versionNo: "desc" },
     select: { sourceId: true, file: { select: { originalName: true } } },
   });
@@ -30,12 +36,13 @@ export async function sourceViews(db: Db, rows: LegalSource[]) {
     effectiveDate: isoDate(row.effectiveDate),
     lastReviewedAt: row.lastReviewedAt && isoDate(row.lastReviewedAt),
     fileName:
-      files.find((f) => f.sourceId === row.id)?.file?.originalName ?? null,
+      versions.find((v) => v.sourceId === row.id)?.file?.originalName ?? null,
   }));
 }
 
-export async function sourceView(db: Db, row: LegalSource) {
-  return (await sourceViews(db, [row]))[0];
+export async function sourceView(db: Db, row: LegalSource, versionId?: string) {
+  const ids = versionId ? [versionId] : undefined;
+  return (await sourceViews(db, [row], ids))[0];
 }
 
 export async function versionViews(db: Db, rows: SourceVersion[]) {

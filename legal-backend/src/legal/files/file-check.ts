@@ -8,14 +8,25 @@ export interface UploadedFileData {
   size: number;
 }
 
-export type FileType = "pdf" | "jpg" | "png" | "docx";
+export type FileType = "pdf" | "jpg" | "png" | "docx" | "txt";
 
 export const MIME: Record<FileType, string> = {
   pdf: "application/pdf",
   jpg: "image/jpeg",
   png: "image/png",
   docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  txt: "text/plain",
 };
+
+function isText(data: Buffer) {
+  if (data.includes(0)) return false;
+  try {
+    new TextDecoder("utf-8", { fatal: true }).decode(data);
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 const starts = (data: Buffer, ...bytes: number[]) =>
   bytes.every((byte, i) => data[i] === byte);
@@ -29,6 +40,7 @@ const LOOKS_LIKE: Record<FileType, (data: Buffer) => boolean> = {
     starts(d, 0x50, 0x4b, 0x03, 0x04) &&
     d.includes("[Content_Types].xml") &&
     d.includes("word/"),
+  txt: isText,
 };
 
 // Keeps only the last part of a name, without control characters.

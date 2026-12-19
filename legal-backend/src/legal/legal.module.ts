@@ -8,6 +8,7 @@ import { KnowledgeModule } from "./knowledge/knowledge.module.js";
 import { RequirementsModule } from "./requirements/requirements.module.js";
 import { ReviewModule } from "./review/review.module.js";
 import { SourcesModule } from "./sources/sources.module.js";
+import { TemplatesModule } from "./templates/templates.module.js";
 
 // The one module the team's application would import. Legal's own modules
 // (sources, requirements, evidence, ...) are added here.
@@ -20,6 +21,7 @@ import { SourcesModule } from "./sources/sources.module.js";
     RequirementsModule,
     ChecklistModule,
     EvidenceModule,
+    TemplatesModule,
     KnowledgeModule,
     AuditModule,
   ],

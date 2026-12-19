@@ -33,6 +33,12 @@ export class ReviewController {
     return this.review.detail(user, versionId);
   }
 
+  @Get("versions/:versionId/file")
+  @ApiOperation({ summary: "A link to the official PDF, for 5 minutes" })
+  file(@Param("versionId", IdPipe) versionId: string) {
+    return this.review.fileLink(versionId);
+  }
+
   @Post("versions/:versionId/start")
   @HttpCode(204)
   @ApiOperation({ summary: "Submitted becomes In review" })
