@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 
 export const ROLES = "OWNER,CURATOR,REVIEWER,COMPLIANCE_REVIEWER";
 
@@ -59,7 +59,9 @@ export const ALL_PAGES = [...OWNER_PAGES, ...STAFF_PAGES];
 export async function open(page: Page, path: string) {
   await page.goto(path);
   await page.locator("main").getByRole("heading").first().waitFor();
-  await page.locator('main [role="status"] .animate-pulse').waitFor({
-    state: "detached",
-  });
+  // There can be several placeholders at once, against a real server.
+  await expect(page.locator('main [role="status"] .animate-pulse')).toHaveCount(
+    0,
+    { timeout: 30_000 },
+  );
 }

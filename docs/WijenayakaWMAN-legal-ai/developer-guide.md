@@ -103,5 +103,8 @@ Real models are in `ai-models.ts` (Vercel AI SDK), chosen by `LLM_PROVIDER`. `re
 ## Connecting the two (B9a)
 In `legal-frontend/.env.local` set `NEXT_PUBLIC_API_MODE=http` and, if the server is elsewhere, `NEXT_PUBLIC_API_URL` (default `http://127.0.0.1:4000`). The real calls are in `src/services/http`. Sign-in is a stand-in: `client.ts` picks a test token from the role and person in Test settings. Keep `NEXT_PUBLIC_EVIDENCE_REVIEW` and the server's `EVIDENCE_REVIEW` the same.
 
+## Browser tests against the real server (B9b)
+With Docker Desktop running, in `legal-frontend`: `npm run test:e2e:real` (installed Edge: set `$env:E2E_CHANNEL = "msedge"` first). It rebuilds the database `legal_e2e` (`legal-backend/scripts/e2e-server.ts`), starts its own servers on ports 4103 and 3104 with the demo AI and evidence review on, and runs `e2e-real/workflows.spec.ts` one test at a time. Your database is not touched. Do not run it at the same time as `npm run test:e2e`: both build into `.next-test`.
+
 ## For the backend
 `openapi.yaml` lists every call with its required role; its paths are proposed. `api-contract.md` explains the rules. The mock services in `services/mock/` are a working example of them. The mock does not check roles, so the backend must check the role and the business owner on every call.

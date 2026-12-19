@@ -17,6 +17,8 @@ export default defineConfig({
     timeout: 240_000,
     reuseExistingServer: false,
     env: {
+      // Set here, so your .env.local cannot point these tests at a server.
+      NEXT_PUBLIC_API_MODE: "mock",
       NEXT_PUBLIC_TEST_BUILD: "on",
       NEXT_PUBLIC_EVIDENCE_REVIEW: "on",
       NEXT_TELEMETRY_DISABLED: "1",

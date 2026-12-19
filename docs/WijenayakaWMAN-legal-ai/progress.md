@@ -48,12 +48,13 @@ Last updated: 19 December 2026. Branch: `feature/legal-backend`.
 - B8a approved by Akila (20 December 2026): assistant with published-source search.
 
 - B8b approved by Akila (20 December 2026): Gemini and OpenAI, search by meaning, background indexing.
+- B9a approved by Akila (20 December 2026): the frontend is connected to the real server.
 
 ## In progress
-- B9a (frontend connected to the real server): built and checked, waiting for Akila's approval.
+- B9b (browser tests against the real server): built and checked, waiting for Akila's approval.
 
 ## Remaining
-- Frontend: done. Backend: B9b (Playwright against the real server) and B9c (security, Docker, guides).
+- Frontend: done. Backend: B9c (security, Docker, guides).
 
 ## Commits (overrides `CLAUDE.md` rule 10)
 Akila will make ONE commit after the whole frontend (F0 to F11) is finished. Do not ask for a commit after each phase. Never push.
@@ -222,6 +223,11 @@ The original brief is not in this folder, so only the evidence and source versio
 - Sign-in is still a stand-in, chosen in Test settings.
 - Found while clicking through the app against the real server, and fixed: a curator or reviewer without the Owner role could open no page, because the app asked for "my businesses" first and the server refused. Only owners ask now. The mock never refused, so no test had caught it.
 - `legal-frontend/.gitignore` ignores every `.env*`, so the frontend settings are described in `developer-guide.md` instead of an example file.
+
+## Notes from B9b
+- W1 to W7 and an owner-isolation check run against the real server in Edge (`npm run test:e2e:real`). No app bug was found; the fixes were in the tests.
+- Unlike the mock, the real review queue gives no link to your own submission.
+- The mock tests now set mock mode themselves, so `.env.local` cannot change it.
 
 ## Open questions
 - D2: supervisor approval of evidence review (F4 is built with it switched off). See `stakeholder-questions.md`.
