@@ -45,11 +45,13 @@ Last updated: 19 December 2026. Branch: `feature/legal-backend`.
 
 - B7 approved by Akila (20 December 2026): actions, deadlines and reminders.
 
+- B8a approved by Akila (20 December 2026): assistant with published-source search.
+
 ## In progress
-- B8a (assistant with a demo provider, no AI yet): built and checked, waiting for Akila's approval.
+- B8b (Gemini and OpenAI, search by meaning, background indexing): built and checked, waiting for Akila's approval.
 
 ## Remaining
-- Frontend: done. Backend: B8b and B9.
+- Frontend: done. Backend: B9.
 
 ## Commits (overrides `CLAUDE.md` rule 10)
 Akila will make ONE commit after the whole frontend (F0 to F11) is finished. Do not ask for a commit after each phase. Never push.
@@ -204,6 +206,14 @@ The original brief is not in this folder, so only the evidence and source versio
 - Answers come from a demo provider that quotes passages. Search matches words only, so it misses other wording.
 - B8b must also stop a model saying a business is compliant or that evidence is legally approved.
 - B9: the frontend must read the event stream of `ask` and `retry`.
+
+## Notes from B8b
+- `LLM_PROVIDER` chooses demo (default), gemini or openai. Only the question and published passages are sent. Tests always use the demo or fake models.
+- Checked with a real Gemini key on fictional text (`npm run assistant:check`, and one publish-and-ask run). The **OpenAI adapter was inspected, not run**: there is no key.
+- The similarity threshold (`ASSISTANT_MIN_SIMILARITY`, 0.65) was set from a few fictional questions. Tune it on real sources.
+- The seeded demo wording says nothing, so a real model rightly answers Not available to most questions about it.
+- The claim check is a word filter; it cannot catch every wording.
+- B9: show `searchPending` to Curators and Reviewers; decide whether the provider's terms allow real users' questions to be sent.
 
 ## Open questions
 - D2: supervisor approval of evidence review (F4 is built with it switched off). See `stakeholder-questions.md`.

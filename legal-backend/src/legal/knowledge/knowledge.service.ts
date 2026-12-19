@@ -109,6 +109,7 @@ export class KnowledgeService {
       reviewedBy: null,
       comment: null,
       history: [],
+      searchPending: false,
     }));
   }
 }

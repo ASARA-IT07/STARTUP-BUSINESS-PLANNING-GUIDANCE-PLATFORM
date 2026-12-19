@@ -15,11 +15,29 @@ const schema = z
     // How many questions one person may ask the assistant.
     ASSISTANT_PER_MINUTE: z.coerce.number().int().min(1).default(10),
     ASSISTANT_PER_DAY: z.coerce.number().int().min(1).default(100),
+    // Who writes the assistant's answers. "demo" sends nothing anywhere.
+    LLM_PROVIDER: z.enum(["demo", "gemini", "openai"]).default("demo"),
+    GEMINI_API_KEY: z.string().optional(),
+    GEMINI_MODEL: z.string().min(1).default("gemini-3.5-flash-lite"),
+    GEMINI_EMBEDDING_MODEL: z.string().min(1).default("gemini-embedding-001"),
+    OPENAI_API_KEY: z.string().optional(),
+    OPENAI_MODEL: z.string().min(1).default("gpt-6-luna"),
+    OPENAI_EMBEDDING_MODEL: z.string().min(1).default("text-embedding-3-small"),
+    // How alike a passage must be in meaning to count (0 to 1).
+    ASSISTANT_MIN_SIMILARITY: z.coerce.number().min(0).max(1).default(0.65),
     NODE_ENV: z.string().optional(),
   })
   .refine((env) => env.NODE_ENV !== "production", {
     path: ["AUTH_MODE"],
     message: "the stand-in sign-in cannot run in production",
+  })
+  .refine((env) => env.LLM_PROVIDER !== "gemini" || env.GEMINI_API_KEY, {
+    path: ["GEMINI_API_KEY"],
+    message: "needed for Gemini",
+  })
+  .refine((env) => env.LLM_PROVIDER !== "openai" || env.OPENAI_API_KEY, {
+    path: ["OPENAI_API_KEY"],
+    message: "needed for OpenAI",
   });
 
 export type Env = z.infer<typeof schema>;

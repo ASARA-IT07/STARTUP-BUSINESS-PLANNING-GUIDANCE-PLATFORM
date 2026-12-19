@@ -9,5 +9,7 @@ export default defineConfig({
     globalSetup: "test/global-setup.ts",
     // The database tests share one database.
     fileParallelism: false,
+    // Tests never call a real model, whatever your .env says.
+    env: { LLM_PROVIDER: "demo" },
   },
 });

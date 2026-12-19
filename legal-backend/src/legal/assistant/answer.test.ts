@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   checkCitations,
+  claimsTooMuch,
+  sentenceEnd,
   recordFacts,
   searchTerms,
   UNCERTAIN,
@@ -59,5 +61,29 @@ describe("record facts", () => {
     expect(recordFacts("Tell me more", entries, "3")).toEqual([
       'It is not yet known whether "Duty 3" applies to you.',
     ]);
+  });
+});
+
+describe("claims", () => {
+  it("catches verdicts about the business or its papers", () => {
+    for (const text of [
+      "Your business is compliant.",
+      "You are now in compliance with the Act.",
+      "This certificate is legally approved.",
+    ])
+      expect(claimsTooMuch(text)).toBe(true);
+  });
+
+  it("leaves ordinary wording alone", () => {
+    for (const text of [
+      "Records must be kept in compliance with section 2 [1].",
+      "A permit must be approved before trading [1].",
+    ])
+      expect(claimsTooMuch(text)).toBe(false);
+  });
+
+  it("finds where the last sentence ends", () => {
+    expect(sentenceEnd("One [1]. Two is not fin")).toBe(8);
+    expect(sentenceEnd("No end yet")).toBe(0);
   });
 });

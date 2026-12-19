@@ -1,6 +1,6 @@
 # Nova Legal backend
 
-NestJS server for the Legal module. It checks its database and Redis, publishes an API page, holds the database tables and demo data (B2), checks who is asking (B3), and runs the legal source workflow: write, review, publish, read (B4), gives each business its checklist (B5), stores and reviews evidence (B6a), holds official PDFs and approved templates (B6b), keeps each business's actions, deadlines and reminders (B7), and answers questions from published sources with a demo provider, not yet AI (B8a). Uploaded files are saved in `storage/`, which is not committed.
+NestJS server for the Legal module. It checks its database and Redis, publishes an API page, holds the database tables and demo data (B2), checks who is asking (B3), and runs the legal source workflow: write, review, publish, read (B4), gives each business its checklist (B5), stores and reviews evidence (B6a), holds official PDFs and approved templates (B6b), keeps each business's actions, deadlines and reminders (B7), and answers questions from published sources (B8a), with a demo provider by default or with Gemini or OpenAI (B8b). Uploaded files are saved in `storage/`, which is not committed.
 
 ## Needs
 
@@ -24,6 +24,17 @@ npm run dev
 | `http://localhost:4000/api/docs` | The API page (Swagger)                         |
 
 Stop the server with Ctrl+C, and the containers with `docker compose stop`. The database keeps its data.
+
+## The assistant's model
+
+By default `LLM_PROVIDER=demo`: no AI, nothing leaves your PC. To use Gemini, put these in `.env`, then restart:
+
+```
+LLM_PROVIDER=gemini
+GEMINI_API_KEY=your-own-key
+```
+
+Your questions and the published passages are then sent to Google. Never commit a key. `npm run assistant:check` tries the key with made-up text. For OpenAI use `openai` and `OPENAI_API_KEY`.
 
 ## Database
 

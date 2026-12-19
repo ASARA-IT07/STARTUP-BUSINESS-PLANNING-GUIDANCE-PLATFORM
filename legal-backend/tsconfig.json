@@ -13,5 +13,12 @@
     "rootDir": ".",
     "outDir": "dist"
   },
-  "include": ["src", "test", "prisma", "prisma.config.ts", "vitest.config.mts"]
+  "include": [
+    "src",
+    "scripts",
+    "test",
+    "prisma",
+    "prisma.config.ts",
+    "vitest.config.mts"
+  ]
 }

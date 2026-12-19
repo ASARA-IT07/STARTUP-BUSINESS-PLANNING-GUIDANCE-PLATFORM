@@ -97,7 +97,8 @@ Uploads go through `withStoredFile` (`src/legal/files`). A file row can be share
 Code: `src/legal/actions` and `src/legal/deadlines`. `DeadlinesService.sync` works out statutory deadlines and renewals on read and stores them, so reminders can point at them. Call `unlinkEvidence` before deleting evidence. `ReminderScheduler` runs at start and hourly and passes each due reminder to `Notifier` once.
 
 ## Assistant (backend)
-Code: `src/legal/assistant`. Publishing and archiving update `KnowledgeChunk` in the same transaction; `Indexer` catches up at start (restart after seeding). `retrieve` returns current published passages only, and with none the provider is not called. A provider implements `LlmProvider` and gets only the question and passages. `checkCitations` removes citations that match nothing.
+Code: `src/legal/assistant`. Publishing and archiving update `KnowledgeChunk` in the same transaction; `Indexer` catches up at start (restart after seeding). `retrieve` returns current published passages only, and with none the provider is not called. A provider implements `LlmProvider` and gets only the question and passages. `checkCitations` removes citations that match nothing, and `claimsTooMuch` withholds an answer that calls a business compliant.
+Real models are in `ai-models.ts` (Vercel AI SDK), chosen by `LLM_PROVIDER`. `retrieve` merges word search and pgvector search. `IndexQueue` (BullMQ) adds embeddings after publishing. Vectors are 768 long; changing the embedding model re-indexes at the next start.
 
 ## For the backend
 `openapi.yaml` lists every call with its required role; its paths are proposed. `api-contract.md` explains the rules. The mock services in `services/mock/` are a working example of them. The mock does not check roles, so the backend must check the role and the business owner on every call.

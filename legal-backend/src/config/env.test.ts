@@ -16,7 +16,19 @@ describe("settings", () => {
       FILE_STORAGE_DIR: "storage",
       ASSISTANT_PER_MINUTE: 10,
       ASSISTANT_PER_DAY: 100,
+      LLM_PROVIDER: "demo",
+      GEMINI_MODEL: "gemini-3.5-flash-lite",
+      GEMINI_EMBEDDING_MODEL: "gemini-embedding-001",
+      OPENAI_MODEL: "gpt-6-luna",
+      OPENAI_EMBEDDING_MODEL: "text-embedding-3-small",
+      ASSISTANT_MIN_SIMILARITY: 0.65,
     });
+  });
+
+  it("needs the chosen provider's key", () => {
+    expect(() => parseEnv({ ...good, LLM_PROVIDER: "gemini" })).toThrow(
+      "GEMINI_API_KEY",
+    );
   });
 
   it("refuses the stand-in sign-in in production", () => {

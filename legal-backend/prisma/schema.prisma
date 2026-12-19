@@ -191,6 +191,8 @@ model SourceVersion {
   publishedAt   DateTime?     @db.Timestamptz(3)
   comment       String?
   revision      Int           @default(1)
+  // Published, but its passages have no embeddings yet.
+  searchPending Boolean       @default(false)
 
   source     LegalSource           @relation(fields: [sourceId], references: [id], onDelete: Restrict)
   file       StoredFile?           @relation(fields: [fileId], references: [id], onDelete: Restrict)
@@ -580,7 +582,7 @@ model AnswerFeedback {
   @@index([status])
 }
 
-// The embedding column is added in B8, when the model (and so its size) is chosen.
+// A passage the assistant can search.
 model KnowledgeChunk {
   id          String   @id @default(uuid()) @db.Uuid
   createdAt   DateTime @default(now()) @db.Timestamptz(3)
@@ -588,6 +590,9 @@ model KnowledgeChunk {
   provisionId String   @db.Uuid
   text        String
   isCurrent   Boolean  @default(true)
+  // Written and read with raw SQL.
+  embedding      Unsupported("vector(768)")?
+  embeddingModel String?
 
   provision Provision         @relation(fields: [provisionId, versionId], references: [id, versionId], onDelete: Cascade)
   citations MessageCitation[]

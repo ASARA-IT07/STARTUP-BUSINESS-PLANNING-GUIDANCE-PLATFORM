@@ -24,6 +24,7 @@ What the backend must provide. It grows with each frontend phase and becomes `op
 - Statutory deadlines count from the business's optional `registeredOn` date (D4, to be agreed). Without it there are none.
 - `review.listAudit` shows evidence and action entries without titles or file names.
 - `assistant.ask` and `retry` answer with server-sent events: `start` `{conversationId}`, `text` `{text}` (the whole answer so far) and `done` (the saved Message). Use `done` as the final text: the citation check may change it. Refusals are ordinary errors before the stream. Too many questions gives 429.
+- A source version has `searchPending`: true from publishing until the assistant can search it by meaning (W6.6). It is always false with the demo provider and in the public knowledge base.
 - Until the Business Profile module connects, the Legal backend serves stand-in `/businesses` and `/businesses/:id` itself.
 
 ## Data shapes

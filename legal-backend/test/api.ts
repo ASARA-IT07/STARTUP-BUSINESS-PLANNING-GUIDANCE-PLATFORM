@@ -44,8 +44,12 @@ export const sections = (text: string) => [
 ];
 
 // The whole server against the API test database, with short ways to call it.
-export async function startApi(overrides: Partial<Env> = {}) {
-  const module = await Test.createTestingModule({ imports: [AppModule] })
+// `fakes` stand in for parts of the server, such as the model.
+export async function startApi(
+  overrides: Partial<Env> = {},
+  fakes: [object, unknown][] = [],
+) {
+  const builder = Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(ENV)
     .useValue({
       ...loadEnv(),
@@ -57,8 +61,10 @@ export async function startApi(overrides: Partial<Env> = {}) {
       // Outside the project, so tests never mix with your own uploads.
       FILE_STORAGE_DIR: join(tmpdir(), "nova-legal-test-files"),
       ...overrides,
-    })
-    .compile();
+    });
+  for (const [token, value] of fakes)
+    builder.overrideProvider(token as never).useValue(value);
+  const module = await builder.compile();
   const app: INestApplication = module.createNestApplication();
   setUpApp(app);
   await app.init();

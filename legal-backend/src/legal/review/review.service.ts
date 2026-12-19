@@ -7,6 +7,8 @@ import {
 import { PrismaService } from "../../database/prisma.service.js";
 import type { Prisma, VersionStatus } from "../../generated/prisma/client.js";
 import { AuditService } from "../audit/audit.service.js";
+import { Embedder } from "../assistant/embedder.js";
+import { IndexQueue } from "../assistant/index-queue.js";
 import { indexVersion, retirePassages } from "../assistant/indexing.js";
 import type { CurrentUser } from "../auth/current-user.js";
 import { todayInSriLanka } from "../common/dates.js";
@@ -43,6 +45,8 @@ export class ReviewService {
     private readonly audit: AuditService,
     private readonly storage: FileStorage,
     private readonly links: FileLinks,
+    private readonly embedder: Embedder,
+    private readonly indexing: IndexQueue,
   ) {}
 
   async queue(user: CurrentUser) {
@@ -189,7 +193,11 @@ export class ReviewService {
       await this.decide(tx, user, version, ["Approved"], {
         status: "Published",
         action: "Published",
-        data: { effectiveFrom: from, publishedAt: new Date() },
+        data: {
+          effectiveFrom: from,
+          publishedAt: new Date(),
+          searchPending: !!this.embedder.model,
+        },
       });
       await tx.legalSource.update({
         where: { id: version.sourceId },
@@ -200,6 +208,8 @@ export class ReviewService {
       if (old) await retirePassages(tx, old.id);
       await indexVersion(tx, versionId);
     });
+    // After the transaction, so the job cannot run before the passages exist.
+    await this.indexing.add(versionId);
   }
 
   async archive(user: CurrentUser, versionId: string, reason: string) {

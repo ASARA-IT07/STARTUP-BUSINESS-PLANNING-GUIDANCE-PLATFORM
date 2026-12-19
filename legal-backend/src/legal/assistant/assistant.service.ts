@@ -11,9 +11,13 @@ import type { CurrentUser } from "../auth/current-user.js";
 import { ChecklistService } from "../checklist/checklist.service.js";
 import {
   checkCitations,
+  claimsTooMuch,
+  NO_ANSWER,
   NOT_AVAILABLE,
   recordFacts,
+  sentenceEnd,
   UNAVAILABLE,
+  WITHHELD,
 } from "./answer.js";
 import type { Question } from "./assistant.schemas.js";
 import {
@@ -21,7 +25,8 @@ import {
   messageParts,
   messageView,
 } from "./assistant.views.js";
-import { LlmProvider } from "./llm-provider.js";
+import { Embedder } from "./embedder.js";
+import { LlmProvider, quotePassages } from "./llm-provider.js";
 import { RateLimit } from "./rate-limit.js";
 import { retrieve, type Passage } from "./retrieval.js";
 
@@ -36,6 +41,7 @@ export class AssistantService implements OnApplicationBootstrap {
     private readonly checklist: ChecklistService,
     private readonly provider: LlmProvider,
     private readonly limit: RateLimit,
+    private readonly embedder: Embedder,
   ) {}
 
   // An answer cut off by a restart would otherwise stay "streaming" for ever.
@@ -193,7 +199,9 @@ export class AssistantService implements OnApplicationBootstrap {
     try {
       await this.write(user, reply, question, onText);
     } catch (error) {
-      this.log.error(`Could not answer message ${reply.id}`, error);
+      // The reason only: a provider's error object can hold what was sent.
+      const reason = error instanceof Error ? error.message : String(error);
+      this.log.error(`Could not answer message ${reply.id}: ${reason}`);
       await this.db.message.update({
         where: { id: reply.id },
         data: { status: "failed", content: UNAVAILABLE },
@@ -220,18 +228,19 @@ export class AssistantService implements OnApplicationBootstrap {
       chosen && /\bthis\b/i.test(question)
         ? chosen.requirement.citations.map((c) => c.provisionId)
         : [];
-    const passages = await retrieve(this.db, question, cited);
+    const passages = await retrieve(this.db, this.embedder, question, cited);
     const facts = recordFacts(question, entries, requirementId);
 
     // With no passage the model is never called (REQ-ASST-3).
     let text = "";
     let sources: number[] = [];
+    let used = passages;
     if (passages.length) {
-      for await (const piece of this.provider.answer(question, passages)) {
-        text += piece;
-        onText(text);
-      }
-      ({ text, cited: sources } = checkCitations(text, passages.length));
+      const written = await this.generate(question, passages, onText);
+      // The model found no answer in them.
+      if (written === null) used = [];
+      else
+        ({ text, cited: sources } = checkCitations(written, passages.length));
     }
 
     await this.db.message.update({
@@ -242,10 +251,35 @@ export class AssistantService implements OnApplicationBootstrap {
         facts,
         modelUsed: passages.length ? this.provider.name : null,
         citations: {
-          create: this.citations(user, businessId, passages, sources),
+          create: this.citations(user, businessId, used, sources),
         },
       },
     });
+  }
+
+  // Sends finished sentences only, so a forbidden claim is stopped before it
+  // is shown. null means the model found no answer.
+  private async generate(
+    question: string,
+    passages: Passage[],
+    onText: (text: string) => void,
+  ) {
+    let text = "";
+    let sent = 0;
+    for await (const piece of this.provider.answer(question, passages)) {
+      text += piece;
+      if (claimsTooMuch(text))
+        return `${quotePassages(passages)}\n\n${WITHHELD}`;
+      const end = sentenceEnd(text);
+      if (end > sent && !text.includes(NO_ANSWER)) {
+        sent = end;
+        onText(text.slice(0, end));
+      }
+    }
+    if (text.includes(NO_ANSWER)) return null;
+    if (!text.trim()) throw new Error("The model returned nothing.");
+    onText(text);
+    return text;
   }
 
   // An answer that cited nothing still shows what it was given (REQ-ASST-4).

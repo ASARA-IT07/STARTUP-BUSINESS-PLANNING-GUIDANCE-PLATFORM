@@ -38,6 +38,28 @@ export function checkCitations(text: string, passageCount: number) {
   };
 }
 
+// Phrases the assistant must never use about the business or its papers. A
+// word check cannot catch every wording; the instructions to the model also
+// forbid them.
+const CLAIMS = [
+  /\b(you|you're|your [a-z]+|the business|this business)\b[^.!?\n]{0,60}\b(compliant|in compliance)\b/i,
+  /\blegally (approved|accepted|verified)\b/i,
+];
+export const claimsTooMuch = (text: string) =>
+  CLAIMS.some((claim) => claim.test(text));
+
+export const WITHHELD =
+  "Note: the written answer was withheld, so here is what the sources say.";
+// What a model replies when the passages do not answer.
+export const NO_ANSWER = "NOT_AVAILABLE";
+
+// Where the last finished sentence or line ends.
+export function sentenceEnd(text: string) {
+  let end = 0;
+  for (const match of text.matchAll(/[.!?\]](?=\s)|\n/g)) end = match.index + 1;
+  return end;
+}
+
 export interface RecordEntry {
   item: { status: string; applicability: string };
   requirement: { id: string; title: string };

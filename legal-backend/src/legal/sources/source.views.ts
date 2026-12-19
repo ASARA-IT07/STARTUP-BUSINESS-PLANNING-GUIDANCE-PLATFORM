@@ -67,6 +67,8 @@ export async function versionViews(db: Db, rows: SourceVersion[]) {
     publishedAt: row.publishedAt && row.publishedAt.toISOString(),
     comment: row.comment,
     revision: row.revision,
+    // Published, but not yet searchable by the assistant (W6.6).
+    searchPending: row.searchPending,
     history: history
       .filter((h) => h.targetId === row.id)
       .map((h) => ({ id: h.id, at: h.at.toISOString(), text: h.text })),
