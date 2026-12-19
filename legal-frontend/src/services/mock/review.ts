@@ -284,6 +284,9 @@ export function createMockReview(context: Context): ReviewService {
           rules: entryOf(row).requirement.evidenceRules,
         };
       }),
+    // The demo keeps file names only.
+    getVersionFile: async () => null,
+    getTemplateFile: async () => null,
     getEvidenceFile: async (evidenceId, versionId) => {
       const row = reviewable(evidenceId);
       return context.getFile(row.businessId, row.id, versionId);

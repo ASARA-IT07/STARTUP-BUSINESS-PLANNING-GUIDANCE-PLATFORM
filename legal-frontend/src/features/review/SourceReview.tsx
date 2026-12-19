@@ -18,6 +18,8 @@ import { CommentDialog } from "@/features/review/CommentDialog";
 import { diffProvisions } from "@/features/review/diff";
 import { useReviewAction, useVersionReview } from "@/features/review/queries";
 import { todayIso } from "@/lib/dates";
+import { FileButton } from "@/components/legal/FileButton";
+import { SearchPending } from "@/components/legal/SearchPending";
 import { services } from "@/services";
 import { NotFoundError } from "@/services/errors";
 import type { PublishChoice, VersionReview } from "@/types/review";
@@ -189,6 +191,7 @@ function Review({ review }: { review: VersionReview }) {
           </Button>
         )}
       </div>
+      <SearchPending version={version} />
       {status === "Approved" && !own && (
         <PublishForm
           pending={action.pending}
@@ -211,8 +214,15 @@ function Review({ review }: { review: VersionReview }) {
           ]}
         />
         <p className="mt-2 text-xs text-muted">
-          The demo keeps only the file name. Compare with your own copy.
+          Compare the wording below with the official file.
         </p>
+        {source.fileName && (
+          <FileButton
+            label="Open official PDF"
+            name={source.fileName}
+            load={() => services.review.getVersionFile(version.id)}
+          />
+        )}
       </Card>
       <Changes review={review} />
       <Card title="Wording">

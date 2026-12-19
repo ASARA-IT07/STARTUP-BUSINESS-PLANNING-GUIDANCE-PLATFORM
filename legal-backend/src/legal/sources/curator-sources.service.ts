@@ -35,7 +35,7 @@ import {
 
 const columns = (details: SourceDetails) => ({
   ...details,
-  enactmentDate: new Date(details.enactmentDate),
+  enactmentDate: details.enactmentDate ? new Date(details.enactmentDate) : null,
   effectiveDate: new Date(details.effectiveDate),
 });
 

@@ -13,9 +13,11 @@ import type { SourceForm, TemplateForm } from "@/features/curator/rules";
 export interface CuratorService {
   listSources(): Promise<CuratorSource[]>;
   getSource(sourceId: string): Promise<CuratorSourceDetail>;
-  createSource(details: SourceForm, fileName: string): Promise<LegalSource>;
+  createSource(details: SourceForm, file: File): Promise<LegalSource>;
   // Only while the source has never been published.
   updateSource(sourceId: string, details: SourceForm): Promise<LegalSource>;
+  // The official PDF of a draft. An amendment starts without one.
+  uploadVersionFile(versionId: string, file: File): Promise<void>;
   saveProvisions(versionId: string, provisions: Provision[]): Promise<void>;
   saveRequirement(
     versionId: string,
@@ -33,7 +35,8 @@ export interface CuratorService {
   saveTemplate(
     templateId: string | null,
     details: TemplateForm,
-    fileName: string,
+    // null keeps the file it already has.
+    file: File | null,
   ): Promise<DocumentTemplate>;
   newTemplateVersion(templateId: string): Promise<DocumentTemplate>;
   submitTemplate(templateId: string): Promise<void>;

@@ -165,7 +165,7 @@ model LegalSource {
   officialRef    String
   category       String
   officialUrl    String
-  enactmentDate  DateTime   @db.Date
+  enactmentDate  DateTime?  @db.Date
   effectiveDate  DateTime   @db.Date
   lastReviewedAt DateTime?  @db.Date
 

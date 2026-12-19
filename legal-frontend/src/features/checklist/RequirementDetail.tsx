@@ -240,7 +240,7 @@ function Detail({ entry }: { entry: ChecklistEntry }) {
                 items={item.history.map((h) => ({
                   id: h.id,
                   title: h.text,
-                  detail: h.at,
+                  detail: h.at.slice(0, 10),
                 }))}
               />
             </Card>

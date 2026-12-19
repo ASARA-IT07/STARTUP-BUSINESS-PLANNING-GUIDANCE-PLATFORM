@@ -100,5 +100,8 @@ Code: `src/legal/actions` and `src/legal/deadlines`. `DeadlinesService.sync` wor
 Code: `src/legal/assistant`. Publishing and archiving update `KnowledgeChunk` in the same transaction; `Indexer` catches up at start (restart after seeding). `retrieve` returns current published passages only, and with none the provider is not called. A provider implements `LlmProvider` and gets only the question and passages. `checkCitations` removes citations that match nothing, and `claimsTooMuch` withholds an answer that calls a business compliant.
 Real models are in `ai-models.ts` (Vercel AI SDK), chosen by `LLM_PROVIDER`. `retrieve` merges word search and pgvector search. `IndexQueue` (BullMQ) adds embeddings after publishing. Vectors are 768 long; changing the embedding model re-indexes at the next start.
 
+## Connecting the two (B9a)
+In `legal-frontend/.env.local` set `NEXT_PUBLIC_API_MODE=http` and, if the server is elsewhere, `NEXT_PUBLIC_API_URL` (default `http://127.0.0.1:4000`). The real calls are in `src/services/http`. Sign-in is a stand-in: `client.ts` picks a test token from the role and person in Test settings. Keep `NEXT_PUBLIC_EVIDENCE_REVIEW` and the server's `EVIDENCE_REVIEW` the same.
+
 ## For the backend
 `openapi.yaml` lists every call with its required role; its paths are proposed. `api-contract.md` explains the rules. The mock services in `services/mock/` are a working example of them. The mock does not check roles, so the backend must check the role and the business owner on every call.

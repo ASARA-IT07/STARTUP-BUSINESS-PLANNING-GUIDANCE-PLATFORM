@@ -12,6 +12,7 @@ import { QueryState } from "@/components/ui/QueryState";
 import { LINK } from "@/features/curator/parts";
 import { CommentDialog } from "@/features/review/CommentDialog";
 import { useReviewAction, useSourceQueue } from "@/features/review/queries";
+import { FileButton } from "@/components/legal/FileButton";
 import { services } from "@/services";
 import type { QueuedVersion, SourceQueue as Queue } from "@/types/review";
 import type { DocumentTemplate } from "@/types/template";
@@ -86,6 +87,11 @@ function Templates({ rows }: { rows: Queue["templates"] }) {
                 >
                   Return
                 </Button>
+                <FileButton
+                  label="Open file"
+                  name={template.fileName}
+                  load={() => services.review.getTemplateFile(template.id)}
+                />
               </div>
             </li>
           ))}

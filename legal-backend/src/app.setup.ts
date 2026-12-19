@@ -1,11 +1,17 @@
 import type { INestApplication } from "@nestjs/common";
 import type { NestExpressApplication } from "@nestjs/platform-express";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
+import { ENV } from "./config/config.module.js";
+import type { Env } from "./config/env.js";
 
 // Shared by the server and the tests, so both see the same addresses.
 export function setUpApp(app: INestApplication) {
   app.setGlobalPrefix("api/legal", { exclude: ["health"] });
   app.enableShutdownHooks();
+  // The frontend runs on another port. Only its addresses are allowed, and no
+  // cookies are used: every call carries its own token.
+  const origins = app.get<Env>(ENV).FRONTEND_ORIGINS.split(",");
+  app.enableCors({ origin: origins.map((o) => o.trim()) });
   // A long law is bigger than the 100 KB default.
   (app as NestExpressApplication).useBodyParser("json", { limit: "2mb" });
   const config = new DocumentBuilder()

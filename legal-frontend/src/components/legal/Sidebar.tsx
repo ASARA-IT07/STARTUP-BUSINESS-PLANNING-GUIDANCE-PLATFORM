@@ -80,8 +80,12 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       <p className="py-8 text-center text-[30px] font-bold text-brand">
         {BRAND_NAME}
       </p>
-      <BusinessCard name={business.name} />
-      <div className="mx-8 my-4 border-t border-gray-200" />
+      {business.businessId && (
+        <>
+          <BusinessCard name={business.name} />
+          <div className="mx-8 my-4 border-t border-gray-200" />
+        </>
+      )}
       <nav aria-label="Workspace" className="flex-1 overflow-y-auto px-8">
         <h2 className="mb-2 text-xl font-bold text-gray-500">WORKSPACE</h2>
         <div className="flex flex-col gap-1">

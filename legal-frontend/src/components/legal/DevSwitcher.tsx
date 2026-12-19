@@ -73,7 +73,7 @@ export function DevSwitcher() {
             }}
           />
         </div>
-        <div className="w-60">
+        <div className="w-60" hidden={businesses.length === 0}>
           <Select
             label="Business"
             value={business.businessId}

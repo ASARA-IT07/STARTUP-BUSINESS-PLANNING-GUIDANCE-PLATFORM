@@ -32,7 +32,7 @@ export async function sourceViews(
   return rows.map((row) => ({
     ...row,
     ...stamps(row),
-    enactmentDate: isoDate(row.enactmentDate),
+    enactmentDate: row.enactmentDate ? isoDate(row.enactmentDate) : "",
     effectiveDate: isoDate(row.effectiveDate),
     lastReviewedAt: row.lastReviewedAt && isoDate(row.lastReviewedAt),
     fileName:

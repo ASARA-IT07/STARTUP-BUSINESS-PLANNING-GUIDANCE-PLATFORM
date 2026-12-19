@@ -96,7 +96,7 @@ export function SourceFields({
 export function NewSource() {
   const router = useRouter();
   const action = useCuratorAction();
-  const [fileName, setFileName] = useState("");
+  const [file, setFile] = useState<File | null>(null);
   const [problem, setProblem] = useState<string>();
   return (
     <>
@@ -106,24 +106,24 @@ export function NewSource() {
         <FileDropzone
           label="Official file"
           accept=".pdf"
-          hint="PDF. The demo keeps the name only and extracts no text."
-          fileName={fileName}
+          hint="PDF. No text is read from it: type the official text yourself."
+          fileName={file?.name ?? ""}
           error={problem}
-          onFile={(file) => {
-            const error = officialFileError(file.name);
+          onFile={(chosen) => {
+            const error = officialFileError(chosen.name);
             setProblem(error ?? undefined);
-            setFileName(error ? "" : file.name);
+            setFile(error ? null : chosen);
           }}
         />
         <SourceFields
           pending={action.pending}
           onSave={(values) => {
-            if (!fileName) {
+            if (!file) {
               setProblem("Upload the official PDF.");
               return;
             }
             action.run(
-              () => services.curator.createSource(values, fileName),
+              () => services.curator.createSource(values, file),
               "Source created",
               (source) => router.push(`/legal/curator/sources/${source.id}`),
             );

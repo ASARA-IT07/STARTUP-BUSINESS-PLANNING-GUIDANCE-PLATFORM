@@ -3,6 +3,7 @@
 import { Button } from "@/components/ui/Button";
 import { useToast } from "@/components/ui/Toast";
 import { useBusiness } from "@/context/BusinessContext";
+import { saveFile } from "@/lib/save-file";
 import { services } from "@/services";
 import type { DocumentTemplate } from "@/types/template";
 
@@ -12,12 +13,7 @@ export function TemplateList({ templates }: { templates: DocumentTemplate[] }) {
   const download = async (template: DocumentTemplate) => {
     try {
       const file = await services.knowledge.getTemplateFile(template.id, type);
-      const url = URL.createObjectURL(file);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = template.fileName;
-      link.click();
-      URL.revokeObjectURL(url);
+      saveFile(file, template.fileName);
     } catch (error) {
       toast((error as Error).message);
     }

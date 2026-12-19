@@ -11,14 +11,16 @@ What the backend must provide. It grows with each frontend phase and becomes `op
 - A business that is not yours gives 403, the same as one that does not exist. A record that is not in your own business gives 404.
 - `GET /me` returns `userId` and `roles`. All Legal addresses start with `/api/legal`.
 - A request that does not fit the record's state (for example editing a submitted version) gives 409. Wrong input gives 400.
-- Backend so far: curator sources, review, audit and published knowledge base. `createSource` takes JSON details only until file upload (B6). Any signed-in user may read the published knowledge base. `enactmentDate` is required.
+- Any signed-in user may read the published knowledge base.
 - The checklist is worked out from the live profile each time it is read; publishing does not add items by itself. `confirm` and `reopen` return the updated entry.
 - Evidence uploads are multipart: `requirementId`, `details` (JSON text) and `file`. Over 10 MB gives 413.
 - `evidence.getFile` and `review.getEvidenceFile` return `{ url, expiresAt }`; the link downloads the file for 5 minutes. Both are written to the audit log.
 - The Compliance Reviewer gets submitted versions only, and only history lines about submitting, opening and deciding.
 - `createSource` and `saveTemplate` are multipart: `details` (JSON text) and `file`. This replaces the JSON-only `createSource` of B4. A source needs a PDF; a template takes PDF, DOCX or TXT.
 - `knowledge.getTemplateFile` returns `{ url, expiresAt }`.
-- Not in `openapi.yaml`, because the frontend has no function for them yet: `PUT /curator/versions/:id/file` (upload or replace a draft's PDF), `GET /review/versions/:id/file` and `GET /review/templates/:id/file` (download links).
+- `curator.uploadVersionFile` uploads or replaces a draft's PDF; `review.getVersionFile` and `review.getTemplateFile` return download links.
+- `saveTemplate` without a file keeps the one it has. `enactmentDate` may be empty.
+- The server accepts browser calls only from `FRONTEND_ORIGINS`.
 - Submitting a source version without its PDF gives 400.
 - Statutory and renewal deadlines and automatic reminders are brought up to date when the owner reads deadlines or reminders. Changing a statutory deadline or a renewal gives 409.
 - Statutory deadlines count from the business's optional `registeredOn` date (D4, to be agreed). Without it there are none.

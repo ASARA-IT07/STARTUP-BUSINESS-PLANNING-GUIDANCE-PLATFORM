@@ -27,6 +27,8 @@ const input = (provisionId: string) => ({
   provisionIds: [provisionId],
 });
 
+const named = (name: string) => new File(["demo"], name);
+
 describe("curator", () => {
   it("locks a submitted version until it is withdrawn", async () => {
     const { curator } = fresh();
@@ -86,7 +88,7 @@ describe("curator", () => {
   it("keeps new drafts away from owners and the assistant", async () => {
     const services = fresh();
     const { curator, knowledge } = services;
-    const made = await curator.createSource(source, "signs.pdf");
+    const made = await curator.createSource(source, named("signs.pdf"));
     const [version] = (await curator.getSource(made.id)).versions;
     await expect(curator.submitVersion(version.id)).rejects.toThrow("section");
     const { provisions } = await curator.getSource("src-draft");
@@ -103,9 +105,11 @@ describe("curator", () => {
 
   it("checks files, fields and citations", async () => {
     const { curator } = fresh();
-    await expect(curator.createSource(source, "a.docx")).rejects.toThrow("PDF");
+    await expect(curator.createSource(source, named("a.docx"))).rejects.toThrow(
+      "PDF",
+    );
     await expect(
-      curator.createSource({ ...source, authority: "" }, "a.pdf"),
+      curator.createSource({ ...source, authority: "" }, named("a.pdf")),
     ).rejects.toThrow("authority");
     await expect(
       curator.saveRequirement("ver-draft-1", null, input("prov-reg-1")),
@@ -130,9 +134,9 @@ describe("curator", () => {
     const next = await curator.newTemplateVersion("tpl-register");
     expect(next).toMatchObject({ versionNo: 2, status: "Draft" });
     await curator.submitTemplate(next.id);
-    await expect(curator.saveTemplate(next.id, next, "x.txt")).rejects.toThrow(
-      "locked",
-    );
+    await expect(
+      curator.saveTemplate(next.id, next, named("x.txt")),
+    ).rejects.toThrow("locked");
     const shown = await knowledge.listTemplates("Services");
     expect(shown.map((t) => t.id)).toEqual(["tpl-register"]);
   });

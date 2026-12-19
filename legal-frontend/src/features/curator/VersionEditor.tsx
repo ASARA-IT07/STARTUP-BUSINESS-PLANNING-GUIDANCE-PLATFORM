@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
+import { FileDropzone } from "@/components/ui/FileDropzone";
 import { Select, TextArea, TextField } from "@/components/ui/fields";
 import { PageHeader } from "@/components/ui/layout";
 import { ConfirmDialog } from "@/components/ui/overlays";
@@ -15,7 +16,7 @@ import {
   ReturnedNote,
 } from "@/features/curator/parts";
 import { useCuratorAction, useCuratorSource } from "@/features/curator/queries";
-import { canEdit } from "@/features/curator/rules";
+import { canEdit, officialFileError } from "@/features/curator/rules";
 import { provisionName } from "@/features/knowledge/reading";
 import { services } from "@/services";
 import { NotFoundError } from "@/services/errors";
@@ -177,6 +178,45 @@ function Structure({
   );
 }
 
+function OfficialFile({
+  version,
+  fileName,
+  action,
+}: {
+  version: SourceVersion;
+  fileName: string | null;
+  action: ReturnType<typeof useCuratorAction>;
+}) {
+  const [problem, setProblem] = useState<string>();
+  return (
+    <Card title="Official file">
+      {canEdit(version.status) ? (
+        <FileDropzone
+          label="Official PDF"
+          accept=".pdf"
+          hint="Needed before you submit."
+          fileName={fileName ?? ""}
+          error={problem}
+          onFile={(file) => {
+            const error = officialFileError(file.name);
+            setProblem(error ?? undefined);
+            if (!error)
+              action.run(
+                () => services.curator.uploadVersionFile(version.id, file),
+                "File uploaded",
+              );
+          }}
+        />
+      ) : (
+        <p className="text-sm break-all">{fileName ?? "None"}</p>
+      )}
+      <p className="mt-2 text-xs text-muted">
+        No text is read from the file. Type the official text below.
+      </p>
+    </Card>
+  );
+}
+
 function Editor({
   detail,
   version,
@@ -214,13 +254,11 @@ function Editor({
           </p>
         )}
       </div>
-      <Card title="Official file">
-        <p className="text-sm break-all">{source.fileName ?? "None"}</p>
-        <p className="text-xs text-muted">
-          Extracted text is not available in the demo. Type the official text
-          below.
-        </p>
-      </Card>
+      <OfficialFile
+        version={version}
+        fileName={source.fileName}
+        action={action}
+      />
       <Structure
         key={`${version.id}-${version.status}`}
         version={version}

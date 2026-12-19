@@ -19,6 +19,8 @@ export function useReminders() {
   return useQuery({
     queryKey: queryKeys.business(businessId, "reminders"),
     queryFn: () => services.deadlines.listReminders(businessId),
+    // The top bar asks on every page, also for users without a business.
+    enabled: businessId !== "",
   });
 }
 

@@ -22,11 +22,12 @@ export const sourceSchema = z
       z.literal(""),
       z.url({ protocol: /^https?$/, error: "Enter a full web address." }),
     ]),
-    enactmentDate: z.iso.date("Choose the enactment date."),
+    // May be left empty.
+    enactmentDate: z.union([z.literal(""), z.iso.date("Use a real date.")]),
     effectiveDate: z.iso.date("Choose the effective date."),
     category: required("a category"),
   })
-  .refine((v) => v.effectiveDate >= v.enactmentDate, {
+  .refine((v) => !v.enactmentDate || v.effectiveDate >= v.enactmentDate, {
     path: ["effectiveDate"],
     message: "Effective date cannot be before the enactment date.",
   });

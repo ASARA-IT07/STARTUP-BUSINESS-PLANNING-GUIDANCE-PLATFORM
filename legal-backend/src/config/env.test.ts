@@ -22,6 +22,7 @@ describe("settings", () => {
       OPENAI_MODEL: "gpt-6-luna",
       OPENAI_EMBEDDING_MODEL: "text-embedding-3-small",
       ASSISTANT_MIN_SIMILARITY: 0.65,
+      FRONTEND_ORIGINS: "http://localhost:3000,http://127.0.0.1:3000",
     });
   });
 

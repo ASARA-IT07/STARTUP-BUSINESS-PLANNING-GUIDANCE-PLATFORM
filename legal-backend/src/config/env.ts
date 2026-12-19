@@ -25,6 +25,10 @@ const schema = z
     OPENAI_EMBEDDING_MODEL: z.string().min(1).default("text-embedding-3-small"),
     // How alike a passage must be in meaning to count (0 to 1).
     ASSISTANT_MIN_SIMILARITY: z.coerce.number().min(0).max(1).default(0.65),
+    // Web addresses whose pages may call this server, separated by commas.
+    FRONTEND_ORIGINS: z
+      .string()
+      .default("http://localhost:3000,http://127.0.0.1:3000"),
     NODE_ENV: z.string().optional(),
   })
   .refine((env) => env.NODE_ENV !== "production", {

@@ -52,6 +52,20 @@ function get(path: string, token?: string) {
 const probe = "/test/businesses/demo-biz-a/evidence";
 
 describe("sign-in", () => {
+  it("lets only the frontend's address call from a browser", async () => {
+    const from = (origin: string) =>
+      request(app.getHttpServer()).options("/api/legal/me").set({
+        Origin: origin,
+        "Access-Control-Request-Method": "GET",
+      });
+    const ours = await from("http://localhost:3000");
+    expect(ours.headers["access-control-allow-origin"]).toBe(
+      "http://localhost:3000",
+    );
+    const other = await from("http://evil.example");
+    expect(other.headers["access-control-allow-origin"]).toBeUndefined();
+  });
+
   it("answers 401 without a token or with an unknown one", async () => {
     await get("/me").expect(401);
     await get("/me", "someone").expect(401);

@@ -80,7 +80,10 @@ function Review({ detail }: { detail: Detail }) {
             { label: "Issued", value: evidence.issueDate || "–" },
             { label: "Expires", value: evidence.expiryDate ?? "–" },
             { label: "Description", value: evidence.description || "–" },
-            { label: "Submitted", value: version.submittedAt ?? "–" },
+            {
+              label: "Submitted",
+              value: version.submittedAt?.slice(0, 10) ?? "–",
+            },
           ]}
         />
       </Card>

@@ -111,8 +111,9 @@ export function Workspace({
       />
       <Disclaimer />
       <p className="text-sm text-muted">
-        This demo assistant matches words against published demo sources. It is
-        not an AI model yet.
+        {process.env.NEXT_PUBLIC_API_MODE === "http"
+          ? "Answers come from published sources. Check the source before you act."
+          : "This demo assistant matches words against published demo sources. It is not an AI model yet."}
       </p>
       <div className="lg:hidden">
         <Button

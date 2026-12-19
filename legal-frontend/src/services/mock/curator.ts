@@ -144,8 +144,9 @@ export function createMockCurator(context: Context): CuratorService {
           requirements: drafts().filter((d) => ids.has(d.versionId)),
         };
       }),
-    createSource: (details, fileName) =>
+    createSource: (details, file) =>
       respond(() => {
+        const fileName = file.name;
         const problem = officialFileError(fileName);
         if (problem) throw new Error(problem);
         const source: LegalSource = {
@@ -169,6 +170,14 @@ export function createMockCurator(context: Context): CuratorService {
         version.effectiveFrom = source.effectiveDate;
         revise(version, "Details edited");
         return source;
+      }),
+    uploadVersionFile: (versionId, file) =>
+      respond(() => {
+        const version = editable(versionId);
+        const problem = officialFileError(file.name);
+        if (problem) throw new Error(problem);
+        found(sources(), version.sourceId).fileName = file.name;
+        revise(version, "Official file uploaded");
       }),
     saveProvisions: (versionId, next) =>
       respond(() => {
@@ -361,9 +370,13 @@ export function createMockCurator(context: Context): CuratorService {
         [],
       ),
     listTemplates: () => respond(templates, []),
-    saveTemplate: (templateId, details, fileName) =>
+    saveTemplate: (templateId, details, file) =>
       respond(() => {
         const value = clean(templateSchema.safeParse(details));
+        const fileName =
+          file?.name ??
+          templates().find((t) => t.id === templateId)?.fileName ??
+          "";
         const problem = templateFileError(fileName);
         if (problem) throw new Error(problem);
         found(sources(), value.sourceId);

@@ -70,7 +70,7 @@ function Rows({ rows }: { rows: Evidence[] }) {
     {
       header: "Updated",
       sortValue: (row) => row.updatedAt,
-      render: (row) => row.updatedAt,
+      render: (row) => row.updatedAt.slice(0, 10),
     },
   ];
   if (reviewOn) {

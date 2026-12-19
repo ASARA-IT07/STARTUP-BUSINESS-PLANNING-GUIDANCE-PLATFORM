@@ -47,11 +47,13 @@ Last updated: 19 December 2026. Branch: `feature/legal-backend`.
 
 - B8a approved by Akila (20 December 2026): assistant with published-source search.
 
+- B8b approved by Akila (20 December 2026): Gemini and OpenAI, search by meaning, background indexing.
+
 ## In progress
-- B8b (Gemini and OpenAI, search by meaning, background indexing): built and checked, waiting for Akila's approval.
+- B9a (frontend connected to the real server): built and checked, waiting for Akila's approval.
 
 ## Remaining
-- Frontend: done. Backend: B9.
+- Frontend: done. Backend: B9b (Playwright against the real server) and B9c (security, Docker, guides).
 
 ## Commits (overrides `CLAUDE.md` rule 10)
 Akila will make ONE commit after the whole frontend (F0 to F11) is finished. Do not ask for a commit after each phase. Never push.
@@ -214,6 +216,12 @@ The original brief is not in this folder, so only the evidence and source versio
 - The seeded demo wording says nothing, so a real model rightly answers Not available to most questions about it.
 - The claim check is a word filter; it cannot catch every wording.
 - B9: show `searchPending` to Curators and Reviewers; decide whether the provider's terms allow real users' questions to be sent.
+
+## Notes from B9a
+- Agreed (20 December 2026): B9 is split into B9a, B9b and B9c. The enactment date is optional. No dashboard summary address is built. The demo is a Docker package on one PC, not a public website, until there is a real login (to check with the supervisor: the blueprint says "deployed demo").
+- Sign-in is still a stand-in, chosen in Test settings.
+- Found while clicking through the app against the real server, and fixed: a curator or reviewer without the Owner role could open no page, because the app asked for "my businesses" first and the server refused. Only owners ask now. The mock never refused, so no test had caught it.
+- `legal-frontend/.gitignore` ignores every `.env*`, so the frontend settings are described in `developer-guide.md` instead of an example file.
 
 ## Open questions
 - D2: supervisor approval of evidence review (F4 is built with it switched off). See `stakeholder-questions.md`.

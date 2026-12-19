@@ -7,6 +7,7 @@ import {
   ErrorState,
   LoadingSkeleton,
 } from "@/components/ui/states";
+import { useAuth } from "@/context/AuthContext";
 import { createSessionStore } from "@/context/session-store";
 import { services } from "@/services";
 import { clearLegalCache, queryKeys } from "@/services/query-keys";
@@ -19,6 +20,25 @@ interface BusinessState {
 }
 
 const BusinessContext = createContext<BusinessState | null>(null);
+
+// Curators and reviewers have no business of their own. Owner pages are closed
+// to them, so nothing is ever read with this empty id.
+const NO_BUSINESS: BusinessSummary = {
+  businessId: "",
+  name: "",
+  type: "Other",
+  location: "",
+  stage: "",
+  classification: {
+    sells: null,
+    revenueModel: null,
+    employeeCount: null,
+    handlesFood: null,
+    handlesAlcohol: null,
+    importsExports: null,
+    handlesCustomerData: null,
+  },
+};
 const useStoredBusinessId = createSessionStore(
   "legal.dev.business",
   "demo-biz-a",
@@ -27,19 +47,23 @@ const useStoredBusinessId = createSessionStore(
 export function BusinessProvider({ children }: { children: React.ReactNode }) {
   const [businessId, setBusinessId] = useStoredBusinessId();
   const client = useQueryClient();
+  const owner = useAuth().hasAnyRole(["OWNER"]);
   const { data, error, refetch } = useQuery({
     queryKey: queryKeys.businesses,
     queryFn: () => services.business.listBusinesses(),
     // Another module owns this, so ask again instead of trusting an old copy.
     staleTime: 0,
+    // The server only answers this for owners.
+    enabled: owner,
   });
 
-  if (error)
+  if (owner && error)
     return (
       <ErrorState message={error.message} onRetry={() => void refetch()} />
     );
-  if (!data) return <LoadingSkeleton />;
-  if (data.length === 0) {
+  if (owner && !data) return <LoadingSkeleton />;
+  const businesses = owner && data ? data : [];
+  if (owner && businesses.length === 0) {
     return (
       <EmptyState
         title="No business yet"
@@ -49,14 +73,16 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
   }
 
   const business =
-    data.find((item) => item.businessId === businessId) ?? data[0];
+    businesses.find((item) => item.businessId === businessId) ??
+    businesses[0] ??
+    NO_BUSINESS;
   const selectBusiness = (next: string) => {
     clearLegalCache(client);
     setBusinessId(next);
   };
 
   return (
-    <BusinessContext value={{ business, businesses: data, selectBusiness }}>
+    <BusinessContext value={{ business, businesses, selectBusiness }}>
       {children}
     </BusinessContext>
   );

@@ -37,7 +37,8 @@ function TemplateForm({
   const sources = useCuratorSources();
   const requirements = useRequirementOptions();
   const action = useCuratorAction();
-  const [fileName, setFileName] = useState(template?.fileName ?? "");
+  const [file, setFile] = useState<File | null>(null);
+  const fileName = file?.name ?? template?.fileName ?? "";
   const [problem, setProblem] = useState<string>();
   const { register, handleSubmit, formState } = useForm({
     resolver: zodResolver(templateSchema),
@@ -64,11 +65,7 @@ function TemplateForm({
         }
         action.run(
           () =>
-            services.curator.saveTemplate(
-              template?.id ?? null,
-              values,
-              fileName,
-            ),
+            services.curator.saveTemplate(template?.id ?? null, values, file),
           "Template saved",
           onDone,
         );
@@ -77,13 +74,13 @@ function TemplateForm({
       <FileDropzone
         label="Template file"
         accept=".pdf,.docx,.txt"
-        hint="PDF, DOCX or TXT. The demo keeps the name only."
+        hint="PDF, DOCX or TXT."
         fileName={fileName}
         error={problem}
-        onFile={(file) => {
-          const error = templateFileError(file.name);
+        onFile={(chosen) => {
+          const error = templateFileError(chosen.name);
           setProblem(error ?? undefined);
-          if (!error) setFileName(file.name);
+          if (!error) setFile(chosen);
         }}
       />
       <TextField

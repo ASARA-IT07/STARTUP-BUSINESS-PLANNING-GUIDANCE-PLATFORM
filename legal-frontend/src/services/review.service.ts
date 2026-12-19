@@ -10,6 +10,9 @@ import type {
 export interface ReviewService {
   listSourceQueue(): Promise<SourceQueue>;
   getVersionReview(versionId: string): Promise<VersionReview>;
+  // null when the file itself is not available.
+  getVersionFile(versionId: string): Promise<Blob | null>;
+  getTemplateFile(templateId: string): Promise<Blob | null>;
   startReview(versionId: string): Promise<void>;
   approveVersion(versionId: string): Promise<void>;
   returnVersion(versionId: string, comment: string): Promise<void>;

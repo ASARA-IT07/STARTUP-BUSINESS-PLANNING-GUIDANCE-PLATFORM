@@ -23,6 +23,7 @@ import { useCuratorAction, useCuratorSource } from "@/features/curator/queries";
 import { canEdit, isOpenVersion } from "@/features/curator/rules";
 import { SourceFields } from "@/features/curator/SourceForm";
 import { provisionName } from "@/features/knowledge/reading";
+import { SearchPending } from "@/components/legal/SearchPending";
 import { services } from "@/services";
 import { NotFoundError } from "@/services/errors";
 import type { CuratorSourceDetail } from "@/types/curator";
@@ -51,6 +52,7 @@ function Workspace({ detail }: { detail: CuratorSourceDetail }) {
           </>
         }
       />
+      <SearchPending version={latest} />
       <FilterChips
         label="Sections of this source"
         options={TABS}
@@ -167,7 +169,7 @@ function Workspace({ detail }: { detail: CuratorSourceDetail }) {
               [...v.history].reverse().map((h) => ({
                 id: h.id,
                 title: `Version ${v.versionNo}: ${h.text}`,
-                detail: h.at,
+                detail: h.at.slice(0, 10),
               })),
             )}
           />

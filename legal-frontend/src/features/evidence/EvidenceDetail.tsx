@@ -242,7 +242,7 @@ function Detail({ evidence }: { evidence: Evidence }) {
                       <span className="block break-all">{v.fileName}</span>
                       <span className="block text-xs text-muted">
                         {Math.max(1, Math.round(v.sizeBytes / 1024))} KB,
-                        uploaded {v.uploadedAt}
+                        uploaded {v.uploadedAt.slice(0, 10)}
                       </span>
                     </button>
                   </li>
@@ -254,7 +254,7 @@ function Detail({ evidence }: { evidence: Evidence }) {
                 items={evidence.history.map((h) => ({
                   id: h.id,
                   title: h.text,
-                  detail: h.at,
+                  detail: h.at.slice(0, 10),
                 }))}
               />
             </Card>

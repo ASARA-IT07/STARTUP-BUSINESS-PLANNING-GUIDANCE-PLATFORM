@@ -26,6 +26,8 @@ export interface SourceVersion extends Entity {
   // The reviewer's words when a version is returned.
   comment: string | null;
   revision: number;
+  // Published, but the assistant cannot yet search it by meaning.
+  searchPending?: boolean;
   history: { id: string; at: string; text: string }[];
 }
 

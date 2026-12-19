@@ -129,6 +129,15 @@ test("a role without access is told so", async ({ page }) => {
   }
 });
 
+test("staff without a business can open their pages", async ({ page }) => {
+  await signIn(page, "a", "CURATOR");
+  await open(page, "/legal/curator");
+  await expect(
+    page.getByText("You don't have access to this page"),
+  ).toHaveCount(0);
+  await expect(page.getByText("Current Business")).toHaveCount(0);
+});
+
 test("the development test switches are not in this build", async ({
   page,
 }) => {
