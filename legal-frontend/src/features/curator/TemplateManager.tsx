@@ -12,7 +12,6 @@ import { Checkbox, Select, TextField } from "@/components/ui/fields";
 import { PageHeader } from "@/components/ui/layout";
 import { ConfirmDialog, Modal } from "@/components/ui/overlays";
 import { QueryState } from "@/components/ui/QueryState";
-import { useBusiness } from "@/context/BusinessContext";
 import {
   useCuratorAction,
   useCuratorSources,
@@ -25,6 +24,7 @@ import {
   templateSchema,
 } from "@/features/curator/rules";
 import { services } from "@/services";
+import { BUSINESS_TYPES } from "@/types/business";
 import type { DocumentTemplate } from "@/types/template";
 
 function TemplateForm({
@@ -34,7 +34,6 @@ function TemplateForm({
   template?: DocumentTemplate;
   onDone: () => void;
 }) {
-  const { businesses } = useBusiness();
   const sources = useCuratorSources();
   const requirements = useRequirementOptions();
   const action = useCuratorAction();
@@ -108,7 +107,7 @@ function TemplateForm({
         <legend className="text-sm font-semibold text-heading">
           Business types
         </legend>
-        {[...new Set(businesses.map((b) => b.type))].map((type) => (
+        {BUSINESS_TYPES.map((type) => (
           <Checkbox
             key={type}
             label={type}

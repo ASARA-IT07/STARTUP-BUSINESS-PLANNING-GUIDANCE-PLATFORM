@@ -26,13 +26,14 @@ Last updated: 19 December 2026. Branch: `feature/legal-frontend`.
 - F10 approved by Akila (19 December 2026).
 - Before F11: templates can be archived; each piece of evidence is linked to one evidence rule.
 - F11: accessibility pass, browser tests for W1 to W7, `openapi.yaml`, user guide, developer guide, test report; 96 unit tests.
+- F11 approved by Akila (19 December 2026). The frontend (F0 to F11) is complete.
 - F1: team colours, shared components, Legal layout and tabs, role and business test switchers, gallery at `/legal/dev/components`.
 
 ## In progress
-- F11 is waiting for Akila's approval.
+- Nothing: the frontend is finished.
 
 ## Remaining
-- Frontend: nothing after F11 is approved. Backend: B1 to B9.
+- Frontend: done. Backend: B1 to B9.
 
 ## Commits (overrides `CLAUDE.md` rule 10)
 Akila will make ONE commit after the whole frontend (F0 to F11) is finished. Do not ask for a commit after each phase. Never push.
@@ -135,4 +136,6 @@ The original brief is not in this folder, so only the evidence and source versio
 
 ## Open questions
 - D2: supervisor approval of evidence review (F4 is built with it switched off). See `stakeholder-questions.md`.
-- D4: teammate still unnamed. F2 uses the proposed `BusinessSummary` shape.
+- D4: agreed in principle, field names to be confirmed with a sample JSON (19 December 2026). Akila asked me to assume the Business Profile owner agreed; their name is not recorded. Also to confirm: the values of the business type list.
+- D4 change checked: lint, format, type check, build, 102 unit tests and 15 browser tests in Edge passed. Firefox and WebKit were not re-run.
+- B1 (backend setup) is planned but not started. C: has about 1 GB free, which blocks installing Docker Desktop.

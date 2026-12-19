@@ -17,7 +17,11 @@ paths:
       tags:
         - business
       x-role: OWNER
-      description: Comes from the teammates' modules (D4, not yet agreed).
+      servers:
+        - url: /api
+      description: >-
+        Served by the Business Profile module (D4: agreed in principle, field names to be
+        confirmed with a sample JSON).
       responses:
         '200':
           description: Success
@@ -29,6 +33,34 @@ paths:
                   $ref: '#/components/schemas/BusinessSummary'
         '400':
           $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}:
+    get:
+      operationId: business.getBusiness
+      tags:
+        - business
+      x-role: OWNER
+      servers:
+        - url: /api
+      description: Owner only. Served by the Business Profile module (D4).
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BusinessSummary'
         '401':
           $ref: '#/components/responses/SignedOut'
         '403':
@@ -2534,6 +2566,7 @@ components:
         - type
         - location
         - stage
+        - classification
       properties:
         businessId:
           type: string
@@ -2541,10 +2574,31 @@ components:
           type: string
         type:
           type: string
+          description: Fixed list; these values are placeholders until the sample JSON.
+          enum: [Food retail, Services, Other]
         location:
           type: string
         stage:
           type: string
+        classification:
+          type: object
+          required: [sells, revenueModel, employeeCount, handlesFood, handlesAlcohol, importsExports, handlesCustomerData]
+          properties:
+            sells:
+              type: [string, 'null']
+              enum: [products, services, both, null]
+            revenueModel:
+              type: [string, 'null']
+            employeeCount:
+              type: [integer, 'null']
+            handlesFood:
+              type: [boolean, 'null']
+            handlesAlcohol:
+              type: [boolean, 'null']
+            importsExports:
+              type: [boolean, 'null']
+            handlesCustomerData:
+              type: [boolean, 'null']
     Citation:
       type: object
       required:

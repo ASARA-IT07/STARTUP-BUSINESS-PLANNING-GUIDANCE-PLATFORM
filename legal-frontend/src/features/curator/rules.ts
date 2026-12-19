@@ -9,8 +9,20 @@ export const SOURCE_TYPES: LegalSource["type"][] = [
   "Circular",
   "Guidance",
 ];
-// Proposed until the business facts from teammates are agreed (D4).
-export const FACTS = ["sells", "businessType", "location", "stage"];
+// Field names to be confirmed with the teammate's sample JSON (D4).
+// Yes/no facts are tested with "yes" or "no".
+export const FACTS = [
+  "businessType",
+  "location",
+  "stage",
+  "sells",
+  "revenueModel",
+  "employeeCount",
+  "handlesFood",
+  "handlesAlcohol",
+  "importsExports",
+  "handlesCustomerData",
+];
 export const ANCHOR_FACTS = ["registeredOn"];
 
 export const canEdit = (status: string) =>

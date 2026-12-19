@@ -1,6 +1,6 @@
 import { isApplicable, needsEvidence } from "@/features/checklist/summary";
 import { currentUser, isAssistantDown, isReviewOn } from "@/config/features";
-import { publishRequirements } from "@/features/review/publish";
+import { businessFacts, publishRequirements } from "@/features/review/publish";
 import { AUDIT_KEY, createLog } from "@/services/mock/audit-store";
 import { createMockReview } from "@/services/mock/review";
 import { saveEvidence } from "@/services/mock/evidence-store";
@@ -40,11 +40,6 @@ import type { SourceVersion } from "@/types/source";
 
 const REQUIREMENTS_KEY = "legal.demo.requirements";
 const ITEMS_KEY = "legal.demo.checklist-rows";
-// Business facts the demo rules read, beyond the shared business summary.
-const EXTRA_FACTS: Record<string, Record<string, string>> = {
-  "demo-biz-a": { sells: "food" },
-};
-
 export function createMockServices(
   now: () => Date = () => new Date(todayIso()),
   reviewOn: () => boolean = isReviewOn,
@@ -122,12 +117,7 @@ export function createMockServices(
       requirements: data.requirements,
       checklist: data.checklist,
       businesses: DEMO_BUSINESSES,
-      facts: (b) => ({
-        businessType: b.type,
-        location: b.location,
-        stage: b.stage,
-        ...EXTRA_FACTS[b.businessId],
-      }),
+      facts: businessFacts,
       today: todayIso(now()),
     });
     saveRows(REQUIREMENTS_KEY, data.requirements);
@@ -266,6 +256,10 @@ export function createMockServices(
     business: {
       // Not affected by the test scenarios: every page needs a business to load.
       listBusinesses: async () => structuredClone(DEMO_BUSINESSES),
+      getBusiness: async (businessId) =>
+        structuredClone(
+          required(DEMO_BUSINESSES.find((b) => b.businessId === businessId)),
+        ),
     },
     requirements: {
       listChecklist: (businessId) => respond(() => entries(businessId), []),

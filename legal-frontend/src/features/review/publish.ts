@@ -11,6 +11,22 @@ import type { Provision } from "@/types/source";
 
 export type Facts = Record<string, string>;
 
+// The facts rules can test. An unanswered one is left out, never guessed.
+export function businessFacts({
+  type,
+  location,
+  stage,
+  classification,
+}: BusinessSummary): Facts {
+  const facts: Facts = { businessType: type, location, stage };
+  for (const [fact, value] of Object.entries(classification)) {
+    if (value === null || value === "") continue;
+    facts[fact] =
+      typeof value === "boolean" ? (value ? "yes" : "no") : String(value);
+  }
+  return facts;
+}
+
 // A mismatch settles it; otherwise any missing fact leaves it unknown.
 export function applicability(
   rule: ApplicabilityRule,

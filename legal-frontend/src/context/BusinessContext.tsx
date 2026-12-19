@@ -30,6 +30,8 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
   const { data, error, refetch } = useQuery({
     queryKey: queryKeys.businesses,
     queryFn: () => services.business.listBusinesses(),
+    // Another module owns this, so ask again instead of trusting an old copy.
+    staleTime: 0,
   });
 
   if (error)

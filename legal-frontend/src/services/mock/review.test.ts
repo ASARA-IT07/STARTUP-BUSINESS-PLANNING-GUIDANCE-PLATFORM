@@ -230,10 +230,12 @@ describe("evidence review", () => {
 
 describe("review helpers", () => {
   it("works out applicability", () => {
-    const rule = { allOf: [{ fact: "sells", equals: "food" }] };
-    expect(applicability(rule, { sells: "Food" }).result).toBe("applies");
+    const rule = { allOf: [{ fact: "handlesFood", equals: "yes" }] };
+    expect(applicability(rule, { handlesFood: "Yes" }).result).toBe("applies");
     expect(applicability(rule, {}).result).toBe("unknown");
-    expect(applicability(rule, { sells: "x" }).result).toBe("not_applicable");
+    expect(applicability(rule, { handlesFood: "no" }).result).toBe(
+      "not_applicable",
+    );
   });
 
   it("finds added, changed and removed entries", async () => {

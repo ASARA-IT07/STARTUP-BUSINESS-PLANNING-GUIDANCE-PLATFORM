@@ -13,8 +13,26 @@ What the backend must provide. It grows with each frontend phase and becomes `op
 ### Role
 `OWNER`, `CURATOR`, `REVIEWER`, `COMPLIANCE_REVIEWER`. A user may hold several.
 
-### BusinessSummary (read only, from teammates; proposed until D4 is agreed)
-`businessId`, `name`, `type`, `location`, `stage` (all text).
+### BusinessSummary (D4: agreed in principle, field names to be confirmed with a sample JSON)
+Owned by the Business Profile module. Legal only reads it.
+
+| Field | Value |
+|---|---|
+| `businessId` | text, never changes |
+| `name` | text |
+| `type` | from a fixed list; the values are placeholders (`Food retail`, `Services`, `Other`) until the sample JSON |
+| `location`, `stage` | text |
+| `classification` | object, below |
+
+`classification`: `sells` (`products`, `services` or `both`), `revenueModel` (text), `employeeCount` (number), `handlesFood`, `handlesAlcohol`, `importsExports`, `handlesCustomerData` (yes/no). Any of them may be empty (`null`). A rule that needs an empty one gives "Applicability unknown".
+
+| Endpoint | Who |
+|---|---|
+| `GET /businesses` | The signed-in user's own businesses |
+| `GET /businesses/:id` | The owner of that business only |
+
+Legal never saves a copy to use later: the backend reads the profile when it needs it and checks ownership from that answer.
+
 ### Common fields
 Every record: `id`, `createdAt`, `updatedAt`, `createdBy`, `isDemo`. Business-owned records add `businessId`. Dates are ISO text.
 Citation: `sourceId`, `versionId`, `provisionId`, `label`.
@@ -40,6 +58,7 @@ Added in F3: `LegalRequirement.stepOrder` (number or null) and `ChecklistItem.hi
 | Function | Returns | Rule |
 |---|---|---|
 | `business.listBusinesses()` | BusinessSummary[] | Only the signed-in user's |
+| `business.getBusiness(businessId)` | BusinessSummary | Owner only; not found otherwise |
 | `requirements.listChecklist(businessId)` | ChecklistEntry[] | |
 | `requirements.getChecklistEntry(businessId, requirementId)` | ChecklistEntry | Not found for another business |
 | `requirements.confirmRequirement(businessId, requirementId)` | ChecklistEntry | Owner only; applies, needs no evidence, not yet completed; adds history |

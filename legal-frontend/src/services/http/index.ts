@@ -25,7 +25,7 @@ export const httpServices: Services = {
     listReports: notBuilt,
     resolveReport: notBuilt,
   },
-  business: { listBusinesses: notBuilt },
+  business: { listBusinesses: notBuilt, getBusiness: notBuilt },
   review: {
     listSourceQueue: notBuilt,
     getVersionReview: notBuilt,

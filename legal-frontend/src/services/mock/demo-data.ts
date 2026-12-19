@@ -25,6 +25,15 @@ export const DEMO_BUSINESSES: BusinessSummary[] = [
     type: "Food retail",
     location: "Demo City",
     stage: "Starting",
+    classification: {
+      sells: "products",
+      revenueModel: "Direct sales",
+      employeeCount: 3,
+      handlesFood: true,
+      handlesAlcohol: false,
+      importsExports: false,
+      handlesCustomerData: true,
+    },
   },
   {
     businessId: B,
@@ -32,6 +41,16 @@ export const DEMO_BUSINESSES: BusinessSummary[] = [
     type: "Services",
     location: "Sample Town",
     stage: "Operating",
+    // Some answers are left empty on purpose, to show "Applicability unknown".
+    classification: {
+      sells: "services",
+      revenueModel: null,
+      employeeCount: null,
+      handlesFood: null,
+      handlesAlcohol: null,
+      importsExports: false,
+      handlesCustomerData: true,
+    },
   },
 ];
 
@@ -241,7 +260,9 @@ export function createDemoData(today: Date, reviewOn = true) {
       "Licences",
       premises,
       {
-        applicabilityRule: { allOf: [{ fact: "sells", equals: "exports" }] },
+        applicabilityRule: {
+          allOf: [{ fact: "importsExports", equals: "yes" }],
+        },
       },
     ),
     requirement("req-return", "File the demo yearly return", "Tax", yearly, {
@@ -257,12 +278,12 @@ export function createDemoData(today: Date, reviewOn = true) {
       "Licences",
       premises,
       {
-        applicabilityRule: { allOf: [{ fact: "sells", equals: "food" }] },
+        applicabilityRule: { allOf: [{ fact: "handlesFood", equals: "yes" }] },
         evidenceRules: proof("ev-premises"),
       },
     ),
   ];
-  // Facts the rules read. These will come from teammates' modules.
+  // The date statutory deadlines count from. Not part of the D4 contract yet.
   const registeredOn = registeredOnDates(today);
 
   const item = (
