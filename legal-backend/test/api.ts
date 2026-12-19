@@ -51,6 +51,9 @@ export async function startApi(overrides: Partial<Env> = {}) {
       ...loadEnv(),
       DATABASE_URL: testDatabaseUrl("legal_test_api"),
       EVIDENCE_REVIEW: "off",
+      // High, so only the rate limit test meets the limit.
+      ASSISTANT_PER_MINUTE: 1000,
+      ASSISTANT_PER_DAY: 100000,
       // Outside the project, so tests never mix with your own uploads.
       FILE_STORAGE_DIR: join(tmpdir(), "nova-legal-test-files"),
       ...overrides,

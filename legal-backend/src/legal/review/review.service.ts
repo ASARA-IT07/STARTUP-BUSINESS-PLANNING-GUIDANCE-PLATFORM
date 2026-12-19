@@ -7,6 +7,7 @@ import {
 import { PrismaService } from "../../database/prisma.service.js";
 import type { Prisma, VersionStatus } from "../../generated/prisma/client.js";
 import { AuditService } from "../audit/audit.service.js";
+import { indexVersion, retirePassages } from "../assistant/indexing.js";
 import type { CurrentUser } from "../auth/current-user.js";
 import { todayInSriLanka } from "../common/dates.js";
 import { FileLinks } from "../files/file-links.js";
@@ -195,7 +196,9 @@ export class ReviewService {
         data: { lastReviewedAt: new Date(todayInSriLanka()) },
       });
       await applyPublication(tx, versionId, old?.id ?? null);
-      // Statutory deadlines arrive in B7, indexing in B8.
+      // The assistant moves to the new wording in the same step.
+      if (old) await retirePassages(tx, old.id);
+      await indexVersion(tx, versionId);
     });
   }
 
@@ -210,6 +213,7 @@ export class ReviewService {
         data: { comment: reason },
       });
       await applyArchive(tx, versionId);
+      await retirePassages(tx, versionId);
     });
   }
 

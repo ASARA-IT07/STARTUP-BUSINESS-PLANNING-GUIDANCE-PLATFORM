@@ -43,11 +43,13 @@ Last updated: 19 December 2026. Branch: `feature/legal-backend`.
 
 - B6b approved by Akila (20 December 2026): official source PDFs and document templates.
 
+- B7 approved by Akila (20 December 2026): actions, deadlines and reminders.
+
 ## In progress
-- B7 (actions, deadlines and reminders): built and checked, waiting for Akila's approval.
+- B8a (assistant with a demo provider, no AI yet): built and checked, waiting for Akila's approval.
 
 ## Remaining
-- Frontend: done. Backend: B8 and B9.
+- Frontend: done. Backend: B8b and B9.
 
 ## Commits (overrides `CLAUDE.md` rule 10)
 Akila will make ONE commit after the whole frontend (F0 to F11) is finished. Do not ask for a commit after each phase. Never push.
@@ -195,6 +197,13 @@ The original brief is not in this folder, so only the evidence and source versio
 - A renewal gets an automatic reminder 30 days before the expiry date, or today if that has passed.
 - Due reminders are only written to the server log; a team notification service can replace `Notifier`.
 - The blueprint's `GET /legal/businesses/{id}/summary` is in no backend phase. To be placed.
+
+## Notes from B8a
+- Agreed (20 December 2026): B8 is split. B8b adds Gemini and OpenAI behind `LlmProvider`, embeddings, LangChain splitting and a Redis indexing job, with the "not yet searchable" flag (W6.6).
+- Agreed: 10 questions a minute and 100 a day for each person.
+- Answers come from a demo provider that quotes passages. Search matches words only, so it misses other wording.
+- B8b must also stop a model saying a business is compliant or that evidence is legally approved.
+- B9: the frontend must read the event stream of `ask` and `retry`.
 
 ## Open questions
 - D2: supervisor approval of evidence review (F4 is built with it switched off). See `stakeholder-questions.md`.

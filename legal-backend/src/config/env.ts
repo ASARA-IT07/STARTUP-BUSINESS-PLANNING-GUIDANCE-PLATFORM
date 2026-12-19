@@ -12,6 +12,9 @@ const schema = z
     EVIDENCE_REVIEW: z.enum(["on", "off"]).default("off"),
     // Where uploaded files are saved on this PC.
     FILE_STORAGE_DIR: z.string().min(1).default("storage"),
+    // How many questions one person may ask the assistant.
+    ASSISTANT_PER_MINUTE: z.coerce.number().int().min(1).default(10),
+    ASSISTANT_PER_DAY: z.coerce.number().int().min(1).default(100),
     NODE_ENV: z.string().optional(),
   })
   .refine((env) => env.NODE_ENV !== "production", {

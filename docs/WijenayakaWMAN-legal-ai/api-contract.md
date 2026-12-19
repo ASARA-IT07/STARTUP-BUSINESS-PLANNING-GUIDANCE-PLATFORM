@@ -23,6 +23,7 @@ What the backend must provide. It grows with each frontend phase and becomes `op
 - Statutory and renewal deadlines and automatic reminders are brought up to date when the owner reads deadlines or reminders. Changing a statutory deadline or a renewal gives 409.
 - Statutory deadlines count from the business's optional `registeredOn` date (D4, to be agreed). Without it there are none.
 - `review.listAudit` shows evidence and action entries without titles or file names.
+- `assistant.ask` and `retry` answer with server-sent events: `start` `{conversationId}`, `text` `{text}` (the whole answer so far) and `done` (the saved Message). Use `done` as the final text: the citation check may change it. Refusals are ordinary errors before the stream. Too many questions gives 429.
 - Until the Business Profile module connects, the Legal backend serves stand-in `/businesses` and `/businesses/:id` itself.
 
 ## Data shapes

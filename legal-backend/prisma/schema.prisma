@@ -576,6 +576,7 @@ model AnswerFeedback {
 
   message Message @relation(fields: [messageId, businessId], references: [id, businessId], onDelete: Cascade)
 
+  @@unique([messageId])
   @@index([status])
 }
 
