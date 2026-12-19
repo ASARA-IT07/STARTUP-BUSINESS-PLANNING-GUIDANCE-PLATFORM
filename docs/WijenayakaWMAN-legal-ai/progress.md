@@ -49,12 +49,13 @@ Last updated: 19 December 2026. Branch: `feature/legal-backend`.
 
 - B8b approved by Akila (20 December 2026): Gemini and OpenAI, search by meaning, background indexing.
 - B9a approved by Akila (20 December 2026): the frontend is connected to the real server.
+- B9b approved by Akila (20 December 2026): W1 to W7 run against the real server.
 
 ## In progress
-- B9b (browser tests against the real server): built and checked, waiting for Akila's approval.
+- B9c (security check, Docker demo, final guides): built and checked, waiting for Akila's approval.
 
 ## Remaining
-- Frontend: done. Backend: B9c (security, Docker, guides).
+- Frontend: done. Backend: nothing after B9c. Open items are under Open questions and in `security-checklist.md`.
 
 ## Commits (overrides `CLAUDE.md` rule 10)
 Akila will make ONE commit after the whole frontend (F0 to F11) is finished. Do not ask for a commit after each phase. Never push.
@@ -228,6 +229,14 @@ The original brief is not in this folder, so only the evidence and source versio
 - W1 to W7 and an owner-isolation check run against the real server in Edge (`npm run test:e2e:real`). No app bug was found; the fixes were in the tests.
 - Unlike the mock, the real review queue gives no link to your own submission.
 - The mock tests now set mock mode themselves, so `.env.local` cannot change it.
+
+## Notes from B9c
+- Asked for in one go (20 December 2026), with a labelled "Demo sign-in" in the Docker demo only.
+- `npm audit` reports 0 after forcing `effect` ~3.22.1 and `minimatch` ^11.0.19 in the backend.
+- Found in the demo and fixed: after switching to another person, the sidebar still showed the last owner's business name until a reload. The server had refused their data; only the list of businesses was not cleared.
+- Found by the real-server tests and fixed: a very quick first answer in a new conversation could show without its source links until a reload.
+- The demo runs on this PC only. The blueprint says "deployed demo": still to check with the supervisor.
+- Security gaps before any real use are listed in `security-checklist.md`; the main one is the stand-in sign-in.
 
 ## Open questions
 - D2: supervisor approval of evidence review (F4 is built with it switched off). See `stakeholder-questions.md`.

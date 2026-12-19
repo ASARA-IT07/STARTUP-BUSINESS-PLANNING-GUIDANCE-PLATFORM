@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { AssistantLauncher } from "@/components/legal/AssistantLauncher";
+import { DemoSignIn } from "@/components/legal/DemoSignIn";
 import { DevSwitcher } from "@/components/legal/DevSwitcher";
 import { RoleGate } from "@/components/legal/RoleGate";
 import { Sidebar } from "@/components/legal/Sidebar";
@@ -11,6 +12,7 @@ import { TopNavbar } from "@/components/legal/TopNavbar";
 import { Drawer } from "@/components/ui/overlays";
 import { ToastProvider } from "@/components/ui/Toast";
 import { BRAND_NAME } from "@/config/brand";
+import { DEMO_SIGN_IN } from "@/config/features";
 import { rolesFor } from "@/config/navigation";
 import { AuthProvider } from "@/context/AuthContext";
 import { BusinessProvider, useBusiness } from "@/context/BusinessContext";
@@ -51,6 +53,7 @@ function Frame({ children }: { children: React.ReactNode }) {
         <div className="print:hidden">
           <TopNavbar onMenuClick={() => setMenuOpen(true)} />
         </div>
+        {DEMO_SIGN_IN && <DemoSignIn />}
         {process.env.NODE_ENV !== "production" && <DevSwitcher />}
         <TabNav />
         <main

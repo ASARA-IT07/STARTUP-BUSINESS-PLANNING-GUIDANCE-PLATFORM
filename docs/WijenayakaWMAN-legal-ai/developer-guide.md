@@ -1,6 +1,6 @@
 # Nova Legal: developer guide
 
-Covers `legal-frontend/`. For the backend, see [`legal-backend/README.md`](../../legal-backend/README.md); it has no Legal addresses yet.
+Covers `legal-frontend/` and how it works with `legal-backend/`. To set up and run the backend, see [`legal-backend/README.md`](../../legal-backend/README.md). Security: [`security-checklist.md`](security-checklist.md).
 
 ## Database (main links)
 Described in `legal-backend/prisma/schema.prisma`. Users and businesses are not stored, only their ids.
@@ -106,5 +106,9 @@ In `legal-frontend/.env.local` set `NEXT_PUBLIC_API_MODE=http` and, if the serve
 ## Browser tests against the real server (B9b)
 With Docker Desktop running, in `legal-frontend`: `npm run test:e2e:real` (installed Edge: set `$env:E2E_CHANNEL = "msedge"` first). It rebuilds the database `legal_e2e` (`legal-backend/scripts/e2e-server.ts`), starts its own servers on ports 4103 and 3104 with the demo AI and evidence review on, and runs `e2e-real/workflows.spec.ts` one test at a time. Your database is not touched. Do not run it at the same time as `npm run test:e2e`: both build into `.next-test`.
 
+## Docker demo (B9c)
+`legal-backend/docker-compose.demo.yml` runs PostgreSQL, Redis, the backend and the frontend on ports 3200 and 4200, this PC only, with its own database. The backend applies migrations and adds demo rows at each start. The frontend is built with `NEXT_PUBLIC_DEMO_SIGN_IN=on`, which shows `DemoSignIn` and reads only the stored role, person and business. Never set it outside the demo. Rebuild with `up --build` after a code change.
+Optional, set in the terminal before starting (your `.env` is deliberately not used): `DEMO_EVIDENCE_REVIEW=on`, `DEMO_LLM_PROVIDER=gemini` with `DEMO_GEMINI_API_KEY`.
+
 ## For the backend
-`openapi.yaml` lists every call with its required role; its paths are proposed. `api-contract.md` explains the rules. The mock services in `services/mock/` are a working example of them. The mock does not check roles, so the backend must check the role and the business owner on every call.
+`openapi.yaml` lists every call with its required role, and `api-contract.md` explains the rules. The mock services in `services/mock/` are a working example of them. The mock does not check roles; the backend checks the role and the business owner on every call.

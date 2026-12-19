@@ -1,4 +1,21 @@
-# Nova Legal frontend: test report
+# Nova Legal: test report
+
+## Whole module, 20 December 2026
+| Check | Result |
+|---|---|
+| Backend tests (with the test database and Redis) | 146 of 146 pass |
+| Frontend unit tests | 112 of 112 pass |
+| Browser tests, mock data (Edge, Firefox, WebKit) | 28 of 28 pass |
+| Browser tests, real server (Edge) | 9 of 9 pass |
+| Lint, type checks, builds in both apps | Pass |
+| `npm audit` in both apps | 0 vulnerabilities |
+| Docker demo | Built, started and clicked through in Edge by script |
+
+Not tested: the real Gemini or OpenAI models inside Docker, a real phone, a screen reader, load, and a penetration test. See `security-checklist.md`.
+
+The section below is the earlier frontend-only report; its statements about there being no backend are out of date.
+
+## Frontend only, 19 December 2026
 
 19 December 2026, Windows 11, mock data.
 

@@ -4,6 +4,21 @@ Nova Legal helps you see what your business may need to do, keep proof of it, an
 
 The menu shows only the areas your role allows.
 
+## Try the demo
+Needs Docker Desktop, running. In PowerShell:
+
+```powershell
+cd C:\Users\TUF\Asara\legal-backend
+docker compose -f docker-compose.demo.yml up --build -d --wait
+```
+
+Open `http://localhost:3200/legal`. The first start takes several minutes while it downloads and builds. Choose who you are under **Demo sign-in** at the top: there are no passwords, and it is not real security.
+
+- Stop it: `docker compose -f docker-compose.demo.yml down`
+- Start again from clean demo data: add `-v` to `down` (this deletes what you entered in the demo).
+
+The sample sources and templates have no real files, so downloading them says so. Files you upload yourself can be downloaded.
+
 ## Business owners
 
 The business shown at the top of the sidebar is the one you are working on. Switching it changes everything you see.
@@ -33,6 +48,8 @@ A **Guidance updated** label means the cited wording or the evidence asked for h
 - **Report an issue** sends a wrong answer to the content curator, without your business's name.
 
 ## Content curators
+The official file must be a PDF. Each new version needs its own.
+
 1. **Sources → New source:** enter the details and upload the official PDF.
 2. Open the version, add parts and sections, and **Save structure**.
 3. Add requirements: what to do, who it applies to, what evidence proves it and which section says so.

@@ -78,6 +78,11 @@ export function Workspace({
     } catch (error) {
       toast((error as Error).message);
     }
+    // A load of the messages that began before the answer was saved must not be
+    // reused: the refresh would keep its old result, without the sources.
+    await client.cancelQueries({
+      queryKey: queryKeys.business(businessId, "messages"),
+    });
     await refresh();
     setBusy(false);
   };

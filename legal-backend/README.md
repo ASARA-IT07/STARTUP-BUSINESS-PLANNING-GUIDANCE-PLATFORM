@@ -65,10 +65,21 @@ Send `Authorization: Bearer <token>`. On the API page, press **Authorize** and t
 
 `npm run lint`, `npm run typecheck`, `npm test` (the containers must be running) and `npm run build`.
 
+## Docker demo
+
+Runs the whole module with demo data, separate from your development database:
+
+```powershell
+docker compose -f docker-compose.demo.yml up --build -d --wait   # then open http://localhost:3200/legal
+docker compose -f docker-compose.demo.yml down                   # add -v to delete the demo's data
+```
+
+Local only: the sign-in is a stand-in. See `docs/WijenayakaWMAN-legal-ai/security-checklist.md`.
+
 ## Notes
 
 - PostgreSQL is on port **5433**, so it does not clash with a PostgreSQL installed on Windows.
 - If every test fails with "failed to find the runner", your terminal path starts with a lowercase `c:`. Run `cd C:\Users\TUF\Asara\legal-backend` with a capital C.
 - `.env` is not committed. A missing or wrong setting stops the server and names it.
-- The server answers this PC only, because the sign-in is a stand-in.
-- Legal addresses will start with `/api/legal`.
+- The server answers this PC only (`HOST`), because the sign-in is a stand-in.
+- Legal addresses start with `/api/legal`.

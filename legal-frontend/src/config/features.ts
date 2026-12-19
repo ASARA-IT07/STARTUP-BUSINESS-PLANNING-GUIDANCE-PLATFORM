@@ -4,8 +4,20 @@ export const TEST_VALUES =
   process.env.NODE_ENV !== "production" ||
   process.env.NEXT_PUBLIC_TEST_BUILD === "on";
 
+// Set only by the Docker demo, which has no real login: it shows the "Demo
+// sign-in" switcher, and reads the three values that switcher stores.
+export const DEMO_SIGN_IN = process.env.NEXT_PUBLIC_DEMO_SIGN_IN === "on";
+const SIGN_IN_KEYS = [
+  "legal.dev.roles",
+  "legal.dev.person",
+  "legal.dev.business",
+];
+
+export const canReadStored = (key: string) =>
+  TEST_VALUES || (DEMO_SIGN_IN && SIGN_IN_KEYS.includes(key));
+
 export function testValue(key: string): string | null {
-  if (!TEST_VALUES) return null;
+  if (!canReadStored(key)) return null;
   try {
     return globalThis.sessionStorage?.getItem(key) ?? null;
   } catch {

@@ -51,3 +51,15 @@ describe("stored test settings", () => {
     });
   });
 });
+
+describe("the Docker demo sign-in", () => {
+  it("reads only who is signed in, not the other test settings", async () => {
+    vi.stubEnv("NEXT_PUBLIC_DEMO_SIGN_IN", "on");
+    expect(await load("production", "")).toEqual({
+      user: "demo-person-b",
+      review: false,
+      down: false,
+      scenario: "normal",
+    });
+  });
+});

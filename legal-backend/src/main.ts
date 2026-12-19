@@ -7,5 +7,6 @@ import type { Env } from "./config/env.js";
 
 const app = await NestFactory.create(AppModule);
 setUpApp(app);
-// This PC only: the sign-in is still a stand-in.
-await app.listen(app.get<Env>(ENV).PORT, "127.0.0.1");
+// HOST is this PC only unless set: the sign-in is still a stand-in.
+const { PORT, HOST } = app.get<Env>(ENV);
+await app.listen(PORT, HOST);

@@ -69,7 +69,8 @@ export function DevSwitcher() {
             options={USERS}
             onChange={(event) => {
               setPerson(event.target.value);
-              void client.resetQueries({ queryKey: ["legal"] });
+              // Everything, also the list of businesses.
+              void client.resetQueries();
             }}
           />
         </div>

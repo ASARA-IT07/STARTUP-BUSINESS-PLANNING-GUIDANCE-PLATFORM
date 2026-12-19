@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { TEST_VALUES } from "@/config/features";
+import { canReadStored } from "@/config/features";
 
 // A small per-tab setting that survives page reloads. Used only by the test switchers.
 export function createSessionStore(key: string, fallback: string) {
@@ -9,7 +9,7 @@ export function createSessionStore(key: string, fallback: string) {
   let memory: string | null = null;
 
   // "legal.dev.*" keys are test settings; a normal production build ignores them.
-  const readable = TEST_VALUES || !key.startsWith("legal.dev.");
+  const readable = !key.startsWith("legal.dev.") || canReadStored(key);
 
   const read = () => {
     if (!readable) return memory ?? fallback;

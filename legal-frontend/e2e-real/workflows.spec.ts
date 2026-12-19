@@ -261,3 +261,43 @@ test("an owner cannot open another owner's evidence", async ({ page }) => {
     main(page).getByText("Demo registration certificate"),
   ).toHaveCount(0);
 });
+
+test("the demo sign-in never keeps the last owner's business", async ({
+  page,
+}) => {
+  await as(page, "OWNER");
+  await open(page, "/legal");
+  const sidebar = page.getByRole("complementary");
+  await expect(sidebar).toContainText("Demo Bakery");
+  await page
+    .getByLabel("Signed in as")
+    .selectOption({ label: "Second business owner" });
+  await expect(sidebar).toContainText("Demo Other Shop");
+  await expect(sidebar).not.toContainText("Demo Bakery");
+});
+
+test("source links show even when the first load of messages is slow", async ({
+  page,
+}) => {
+  await as(page, "OWNER");
+  await open(page, "/legal/assistant");
+  // The first request is answered late, with what there was before the answer.
+  let first = true;
+  await page.route(/\/conversations\/[^/]+\/messages$/, async (route) => {
+    if (route.request().method() !== "GET" || !first) return route.continue();
+    first = false;
+    await new Promise((done) => setTimeout(done, 2000));
+    await route.fulfill({
+      json: [],
+      headers: { "access-control-allow-origin": "*" },
+    });
+  });
+  const box = main(page).getByLabel("Your question");
+  await box.fill("How do I register?");
+  await box.press("Enter");
+  await expect(
+    main(page)
+      .getByRole("link", { name: /\[1\] Demo/ })
+      .first(),
+  ).toBeVisible();
+});

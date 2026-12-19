@@ -4,6 +4,8 @@ import { z } from "zod";
 const schema = z
   .object({
     PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+    // Which network address to listen on. Only a container needs another.
+    HOST: z.string().min(1).default("127.0.0.1"),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
     REDIS_URL: z.url({ protocol: /^rediss?$/ }),
     // "dev" is the temporary stand-in sign-in. No default, so it is a choice.
