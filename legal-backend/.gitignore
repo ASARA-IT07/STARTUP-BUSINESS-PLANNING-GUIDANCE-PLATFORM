@@ -1,0 +1,9 @@
+/node_modules
+/dist
+/coverage
+*.tsbuildinfo
+npm-debug.log*
+
+# Settings with passwords or keys stay on your PC; only the example is committed.
+.env*
+!.env.example

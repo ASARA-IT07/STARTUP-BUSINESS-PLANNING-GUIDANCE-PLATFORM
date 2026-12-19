@@ -1,0 +1,35 @@
+# Nova Legal backend
+
+NestJS server for the Legal module. B1 has no Legal features yet: it starts, checks its database and Redis, and publishes an API page.
+
+## Needs
+
+Node 22.12 or newer, and Docker Desktop (running).
+
+## Run it (Windows PowerShell)
+
+```powershell
+cd C:\Users\TUF\Asara\legal-backend
+npm install
+Copy-Item .env.example .env   # first time only
+docker compose up -d --wait
+npm run dev
+```
+
+| Address                          | What it shows                                  |
+| -------------------------------- | ---------------------------------------------- |
+| `http://localhost:4000/health`   | `ok` with both `up`; status 503 if one is down |
+| `http://localhost:4000/api/docs` | The API page (Swagger)                         |
+
+Stop the server with Ctrl+C, and the containers with `docker compose stop`. The database keeps its data.
+
+## Check it
+
+`npm run lint`, `npm run typecheck`, `npm test` (the containers must be running) and `npm run build`.
+
+## Notes
+
+- PostgreSQL is on port **5433**, so it does not clash with a PostgreSQL installed on Windows.
+- `.env` is not committed. A missing or wrong setting stops the server and names it.
+- The server answers this PC only, because there are no sign-in checks until B3.
+- Legal addresses will start with `/api/legal`.

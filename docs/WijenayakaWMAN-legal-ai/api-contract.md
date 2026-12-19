@@ -31,7 +31,7 @@ Owned by the Business Profile module. Legal only reads it.
 | `GET /businesses` | The signed-in user's own businesses |
 | `GET /businesses/:id` | The owner of that business only |
 
-Legal never saves a copy to use later: the backend reads the profile when it needs it and checks ownership from that answer.
+Legal never saves a copy to use later: the backend reads the profile when it needs it and checks ownership from that answer. The one exception is a snapshot of the business facts on each checklist run, kept **only as history** (why something applied on that date). It is never used to decide applicability or ownership.
 
 ### Common fields
 Every record: `id`, `createdAt`, `updatedAt`, `createdBy`, `isDemo`. Business-owned records add `businessId`. Dates are ISO text.

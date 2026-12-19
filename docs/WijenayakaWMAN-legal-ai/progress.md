@@ -1,6 +1,6 @@
 # Legal module progress
 
-Last updated: 19 December 2026. Branch: `feature/legal-frontend`.
+Last updated: 19 December 2026. Branch: `feature/legal-backend`.
 
 ## Completed
 - F0: `legal-frontend/` created (Next.js 16, TypeScript, Tailwind 4, ESLint, Prettier), folder structure, placeholder `/legal` page.
@@ -30,10 +30,10 @@ Last updated: 19 December 2026. Branch: `feature/legal-frontend`.
 - F1: team colours, shared components, Legal layout and tabs, role and business test switchers, gallery at `/legal/dev/components`.
 
 ## In progress
-- Nothing: the frontend is finished.
+- B1 (backend setup): built and checked, waiting for Akila's approval. `legal-backend/` with `GET /health`, Swagger at `/api/docs`, PostgreSQL (pgvector) and Redis in Docker; 7 tests.
 
 ## Remaining
-- Frontend: done. Backend: B1 to B9.
+- Frontend: done. Backend: B2 to B9.
 
 ## Commits (overrides `CLAUDE.md` rule 10)
 Akila will make ONE commit after the whole frontend (F0 to F11) is finished. Do not ask for a commit after each phase. Never push.
@@ -47,6 +47,7 @@ Akila will make ONE commit after the whole frontend (F0 to F11) is finished. Do 
 - B8: LLM endpoints are rate-limited.
 - B1: one `LegalModule` contains the Legal backend modules.
 - F11 and B9: write the Legal user guide and developer documentation.
+- D4 and the blueprint's business-facts snapshot: the snapshot on each checklist run is kept **only as history** (why something applied on that date). Applicability is always decided from the live profile (19 December 2026).
 - Templates and requirements need Reviewer approval, like sources.
 - Reviewer and Compliance Reviewer are separate roles; one account may hold both.
 - The assistant may state checklist facts, labelled "From your records". Legal claims still need a citation.
@@ -138,4 +139,4 @@ The original brief is not in this folder, so only the evidence and source versio
 - D2: supervisor approval of evidence review (F4 is built with it switched off). See `stakeholder-questions.md`.
 - D4: agreed in principle, field names to be confirmed with a sample JSON (19 December 2026). Akila asked me to assume the Business Profile owner agreed; their name is not recorded. Also to confirm: the values of the business type list.
 - D4 change checked: lint, format, type check, build, 102 unit tests and 15 browser tests in Edge passed. Firefox and WebKit were not re-run.
-- B1 (backend setup) is planned but not started. C: has about 1 GB free, which blocks installing Docker Desktop.
+- B1: `npm install` reports 2 low severity warnings in development packages; not changed. Docker Hub downloads were slow and needed retries.

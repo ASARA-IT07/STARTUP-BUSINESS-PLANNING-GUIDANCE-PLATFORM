@@ -1,6 +1,6 @@
 # Nova Legal: developer guide
 
-Covers `legal-frontend/`. The backend (`legal-backend/`) is not built yet.
+Covers `legal-frontend/`. For the backend, see [`legal-backend/README.md`](../../legal-backend/README.md); it has no Legal features yet.
 
 ## Run it (Windows PowerShell)
 ```powershell
