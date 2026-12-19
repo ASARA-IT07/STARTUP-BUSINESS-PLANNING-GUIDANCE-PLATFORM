@@ -5,7 +5,10 @@ import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { AppModule } from "../src/app.module.js";
 import { setUpApp } from "../src/app.setup.js";
+import { ENV } from "../src/config/config.module.js";
+import { loadEnv } from "../src/config/env.js";
 import { Roles } from "../src/legal/auth/decorators.js";
+import { testDatabaseUrl } from "./global-setup.js";
 
 // Needs the containers: docker compose up -d --wait
 
@@ -26,7 +29,14 @@ beforeAll(async () => {
   const module = await Test.createTestingModule({
     imports: [AppModule],
     controllers: [ProbeController],
-  }).compile();
+  })
+    // Never your own database: the server checks reminders as it starts.
+    .overrideProvider(ENV)
+    .useValue({
+      ...loadEnv(),
+      DATABASE_URL: testDatabaseUrl("legal_test_api"),
+    })
+    .compile();
   app = module.createNestApplication();
   setUpApp(app);
   await app.init();

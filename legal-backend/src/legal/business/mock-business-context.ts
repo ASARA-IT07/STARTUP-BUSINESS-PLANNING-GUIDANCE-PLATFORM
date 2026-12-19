@@ -12,6 +12,7 @@ const BUSINESSES: { ownerId: string; business: BusinessSummary }[] = [
       type: "Food retail",
       location: "Demo City",
       stage: "Starting",
+      registeredOn: "2026-01-10",
       classification: {
         sells: "products",
         revenueModel: "Direct sales",
@@ -31,6 +32,7 @@ const BUSINESSES: { ownerId: string; business: BusinessSummary }[] = [
       type: "Services",
       location: "Sample Town",
       stage: "Operating",
+      registeredOn: "2025-12-01",
       classification: {
         sells: "services",
         revenueModel: null,

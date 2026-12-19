@@ -459,6 +459,8 @@ model Reminder {
   targetId   String         @db.Uuid
   remindAt   DateTime       @db.Date
   status     ReminderStatus @default(pending)
+  // When the scheduler picked it up.
+  firedAt    DateTime?      @db.Timestamptz(3)
 
   @@index([businessId, userId])
 }

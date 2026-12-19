@@ -20,6 +20,9 @@ What the backend must provide. It grows with each frontend phase and becomes `op
 - `knowledge.getTemplateFile` returns `{ url, expiresAt }`.
 - Not in `openapi.yaml`, because the frontend has no function for them yet: `PUT /curator/versions/:id/file` (upload or replace a draft's PDF), `GET /review/versions/:id/file` and `GET /review/templates/:id/file` (download links).
 - Submitting a source version without its PDF gives 400.
+- Statutory and renewal deadlines and automatic reminders are brought up to date when the owner reads deadlines or reminders. Changing a statutory deadline or a renewal gives 409.
+- Statutory deadlines count from the business's optional `registeredOn` date (D4, to be agreed). Without it there are none.
+- `review.listAudit` shows evidence and action entries without titles or file names.
 - Until the Business Profile module connects, the Legal backend serves stand-in `/businesses` and `/businesses/:id` itself.
 
 ## Data shapes

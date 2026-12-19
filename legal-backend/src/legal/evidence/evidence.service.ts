@@ -12,6 +12,7 @@ import type { EvidenceStatus, Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../audit/audit.service.js";
 import type { CurrentUser } from "../auth/current-user.js";
 import { ChecklistService } from "../checklist/checklist.service.js";
+import { unlinkEvidence } from "../deadlines/links.js";
 import type { UploadedFileData } from "../files/file-check.js";
 import { FileLinks } from "../files/file-links.js";
 import { FileStorage } from "../files/file-storage.js";
@@ -161,6 +162,7 @@ export class EvidenceService {
       const row = await this.find(tx, businessId, evidenceId);
       if (row.versions.some((v) => v.submittedAt))
         throw new ConflictException("Submitted evidence cannot be deleted.");
+      await unlinkEvidence(tx, businessId, evidenceId);
       await tx.evidence.delete({ where: { id: evidenceId } });
       await tx.storedFile.deleteMany({
         where: { id: { in: row.versions.map((v) => v.fileId) } },

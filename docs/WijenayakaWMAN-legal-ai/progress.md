@@ -41,11 +41,13 @@ Last updated: 19 December 2026. Branch: `feature/legal-backend`.
 
 - B6a approved by Akila (20 December 2026): private file storage, evidence and evidence review.
 
+- B6b approved by Akila (20 December 2026): official source PDFs and document templates.
+
 ## In progress
-- B6b (official PDF and templates): built and checked, waiting for Akila's approval.
+- B7 (actions, deadlines and reminders): built and checked, waiting for Akila's approval.
 
 ## Remaining
-- Frontend: done. Backend: B7 to B9.
+- Frontend: done. Backend: B8 and B9.
 
 ## Commits (overrides `CLAUDE.md` rule 10)
 Akila will make ONE commit after the whole frontend (F0 to F11) is finished. Do not ask for a commit after each phase. Never push.
@@ -186,6 +188,13 @@ The original brief is not in this folder, so only the evidence and source versio
 - Agreed (20 December 2026): a source version cannot be submitted without its official PDF. An amendment starts without one.
 - B9 frontend additions: upload a PDF for an amendment; let a Reviewer open the official PDF and a submitted template; send the real files (the demo sends only names); `getTemplateFile` must fetch the link, then the file.
 - Seeded demo sources and templates have no file contents, so downloading them says "not found".
+
+## Notes from B7
+- Agreed (20 December 2026): `registeredOn` is an optional field of the business. A business without it gets no statutory deadline. The demo dates are made up; the Business Profile owner still has to agree (D4).
+- Agreed (20 December 2026): the audit list hides evidence and action titles and uploaded file names. The stored entries are unchanged.
+- A renewal gets an automatic reminder 30 days before the expiry date, or today if that has passed.
+- Due reminders are only written to the server log; a team notification service can replace `Notifier`.
+- The blueprint's `GET /legal/businesses/{id}/summary` is in no backend phase. To be placed.
 
 ## Open questions
 - D2: supervisor approval of evidence review (F4 is built with it switched off). See `stakeholder-questions.md`.

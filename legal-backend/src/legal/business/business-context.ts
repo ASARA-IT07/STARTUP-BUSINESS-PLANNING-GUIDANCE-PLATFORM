@@ -17,6 +17,9 @@ export interface BusinessSummary {
   type: "Food retail" | "Services" | "Other";
   location: string;
   stage: string;
+  // The day statutory deadlines count from. Optional: without it there are
+  // none. Still to be agreed with the Business Profile owner (D4).
+  registeredOn?: string | null;
   classification: Classification;
 }
 

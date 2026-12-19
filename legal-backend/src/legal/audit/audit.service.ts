@@ -8,13 +8,23 @@ export interface AuditRecord {
   // The role the person was acting in.
   role: Role;
   action: string;
-  entityType: "source_version" | "template" | "evidence" | "requirement";
+  entityType:
+    "source_version" | "template" | "evidence" | "requirement" | "action";
   entityId: string;
   label: string;
   businessId?: string;
   before?: Prisma.InputJsonValue;
   after?: Prisma.InputJsonValue;
 }
+
+// Reviewers of legal sources may not read a business's evidence or plans, so
+// the list keeps who, what kind and when, without titles or file names.
+const PRIVATE: Record<string, string> = {
+  evidence: "Private evidence",
+  action: "Private action",
+};
+const withoutFileName = (action: string) =>
+  action.replace(/^(Uploaded|File replaced) .*/s, "$1");
 
 @Injectable()
 export class AuditService {
@@ -33,6 +43,11 @@ export class AuditService {
     });
     return rows.map(({ at, ...row }) => ({
       ...row,
+      label: PRIVATE[row.entityType] ?? row.label,
+      action:
+        row.entityType === "evidence"
+          ? withoutFileName(row.action)
+          : row.action,
       createdBy: row.actorId,
       createdAt: at.toISOString(),
       updatedAt: at.toISOString(),

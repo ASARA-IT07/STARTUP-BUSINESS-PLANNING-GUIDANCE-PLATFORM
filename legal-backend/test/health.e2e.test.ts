@@ -7,6 +7,7 @@ import { AppModule } from "../src/app.module.js";
 import { setUpApp } from "../src/app.setup.js";
 import { ENV } from "../src/config/config.module.js";
 import { loadEnv, type Env } from "../src/config/env.js";
+import { testDatabaseUrl } from "./global-setup.js";
 
 // Needs the containers: docker compose up -d --wait
 let app: INestApplication;
@@ -14,7 +15,12 @@ let app: INestApplication;
 async function start(overrides: Partial<Env> = {}) {
   const module = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(ENV)
-    .useValue({ ...loadEnv(), ...overrides })
+    .useValue({
+      ...loadEnv(),
+      // Never your own database: the server checks reminders as it starts.
+      DATABASE_URL: testDatabaseUrl("legal_test_api"),
+      ...overrides,
+    })
     .compile();
   app = module.createNestApplication();
   setUpApp(app);

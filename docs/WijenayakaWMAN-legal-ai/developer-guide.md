@@ -93,5 +93,8 @@ File contents go through `FileStorage` (`src/legal/files`); the database keeps o
 ## Official PDFs and templates (backend)
 Uploads go through `withStoredFile` (`src/legal/files`). A file row can be shared (a new template version reuses its file), so remove one only with `forgetUnusedFile`. Each template row the API returns is one version (`src/legal/templates`).
 
+## Actions, deadlines and reminders (backend)
+Code: `src/legal/actions` and `src/legal/deadlines`. `DeadlinesService.sync` works out statutory deadlines and renewals on read and stores them, so reminders can point at them. Call `unlinkEvidence` before deleting evidence. `ReminderScheduler` runs at start and hourly and passes each due reminder to `Notifier` once.
+
 ## For the backend
 `openapi.yaml` lists every call with its required role; its paths are proposed. `api-contract.md` explains the rules. The mock services in `services/mock/` are a working example of them. The mock does not check roles, so the backend must check the role and the business owner on every call.
