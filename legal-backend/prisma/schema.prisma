@@ -1,0 +1,640 @@
+// Tables of the Legal module. Users and businesses belong to teammates, so only
+// their ids are stored (text, no foreign keys). Rules Prisma cannot express are
+// written by hand at the end of the first migration.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ChecklistStatus {
+  Not_started       @map("Not started")
+  In_progress       @map("In progress")
+  Evidence_required @map("Evidence required")
+  Under_review      @map("Under review")
+  Needs_attention   @map("Needs attention")
+  Completed
+  Not_applicable    @map("Not applicable")
+}
+
+enum Applicability {
+  applies
+  unknown
+  not_applicable
+}
+
+enum EvidenceStatus {
+  Draft
+  Submitted
+  Under_review @map("Under review")
+  Accepted
+  Returned
+  Replaced
+}
+
+enum ActionStatus {
+  To_do       @map("To do")
+  In_progress @map("In progress")
+  Completed
+  Cancelled
+}
+
+enum VersionStatus {
+  Draft
+  Submitted
+  In_review  @map("In review")
+  Approved
+  Returned
+  Published
+  Superseded
+  Archived
+}
+
+enum Priority {
+  High
+  Medium
+  Low
+}
+
+enum SourceType {
+  Act
+  Regulation
+  Rule
+  Gazette
+  Circular
+  Guidance
+}
+
+enum ProvisionKind {
+  part
+  chapter
+  section
+  subsection
+}
+
+enum ActionOrigin {
+  gap
+  returned_evidence
+  deadline
+  manual
+}
+
+enum DeadlineType {
+  statutory
+  internal
+}
+
+enum ReminderTarget {
+  deadline
+  action
+  requirement
+}
+
+enum ReminderStatus {
+  pending
+  shown
+}
+
+enum MessageRole {
+  user
+  assistant
+}
+
+enum MessageStatus {
+  streaming
+  done
+  failed
+  not_available
+}
+
+enum Rating {
+  helpful
+  not_helpful
+}
+
+enum FeedbackStatus {
+  open
+  resolved
+}
+
+enum ReviewTarget {
+  source_version
+  requirement
+  template
+  evidence
+}
+
+enum Decision {
+  approved
+  returned
+}
+
+enum Role {
+  OWNER
+  CURATOR
+  REVIEWER
+  COMPLIANCE_REVIEWER
+}
+
+enum HistoryTarget {
+  source_version
+  checklist_item
+  evidence
+}
+
+enum Visibility {
+  private
+  public
+}
+
+model LegalSource {
+  id             String     @id @default(uuid()) @db.Uuid
+  createdAt      DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime   @updatedAt @db.Timestamptz(3)
+  createdBy      String
+  isDemo         Boolean    @default(false)
+  title          String
+  type           SourceType
+  authority      String
+  officialRef    String
+  category       String
+  officialUrl    String
+  enactmentDate  DateTime   @db.Date
+  effectiveDate  DateTime   @db.Date
+  lastReviewedAt DateTime?  @db.Date
+
+  versions  SourceVersion[]
+  templates DocumentTemplate[]
+}
+
+model SourceVersion {
+  id            String        @id @default(uuid()) @db.Uuid
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
+  createdBy     String
+  isDemo        Boolean       @default(false)
+  sourceId      String        @db.Uuid
+  versionNo     Int
+  status        VersionStatus @default(Draft)
+  effectiveFrom DateTime      @db.Date
+  effectiveTo   DateTime?     @db.Date
+  fileId        String?       @db.Uuid
+  contentHash   String?
+  submittedBy   String?
+  reviewedBy    String?
+  publishedAt   DateTime?     @db.Timestamptz(3)
+  comment       String?
+  revision      Int           @default(1)
+
+  source     LegalSource           @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  file       StoredFile?           @relation(fields: [fileId], references: [id], onDelete: Restrict)
+  provisions Provision[]
+  revisions  RequirementRevision[]
+
+  @@unique([sourceId, versionNo])
+}
+
+model Provision {
+  id        String        @id @default(uuid()) @db.Uuid
+  createdAt DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime      @updatedAt @db.Timestamptz(3)
+  createdBy String
+  isDemo    Boolean       @default(false)
+  versionId String        @db.Uuid
+  parentId  String?       @db.Uuid
+  kind      ProvisionKind
+  number    String
+  heading   String
+  text      String
+  order     Int
+
+  version          SourceVersion         @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  parent           Provision?            @relation("tree", fields: [parentId], references: [id], onDelete: NoAction)
+  children         Provision[]           @relation("tree")
+  citations        RequirementCitation[]
+  dateRules        RequirementRevision[]
+  deadlines        Deadline[]
+  chunks           KnowledgeChunk[]
+  messageCitations MessageCitation[]
+
+  @@unique([id, versionId])
+  @@index([versionId])
+}
+
+// The lasting identity of a requirement; its wording lives in RequirementRevision.
+model LegalRequirement {
+  id        String    @id @default(uuid()) @db.Uuid
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+  createdBy String
+  isDemo    Boolean   @default(false)
+  code      String    @unique
+  stepOrder Int?
+  retiredAt DateTime? @db.Timestamptz(3)
+
+  revisions RequirementRevision[]
+  items     ChecklistItem[]
+  actions   LegalAction[]
+  deadlines Deadline[]
+  templates TemplateVersion[]
+}
+
+// What a requirement says in one source version.
+model RequirementRevision {
+  id                String   @id @default(uuid()) @db.Uuid
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt         DateTime @updatedAt @db.Timestamptz(3)
+  createdBy         String
+  isDemo            Boolean  @default(false)
+  requirementId     String   @db.Uuid
+  versionId         String   @db.Uuid
+  title             String
+  category          String
+  explanation       String
+  applicabilityRule Json
+  dateDaysAfter     Int?
+  dateAnchorFact    String?
+  dateProvisionId   String?  @db.Uuid
+  dateLabel         String?
+
+  requirement   LegalRequirement      @relation(fields: [requirementId], references: [id], onDelete: Restrict)
+  version       SourceVersion         @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  dateProvision Provision?            @relation(fields: [dateProvisionId], references: [id], onDelete: Restrict)
+  evidenceRules EvidenceRule[]
+  citations     RequirementCitation[]
+
+  @@unique([requirementId, versionId])
+}
+
+model EvidenceRule {
+  id          String  @id @default(uuid()) @db.Uuid
+  revisionId  String  @db.Uuid
+  // Stays the same across versions, so evidence stays linked.
+  ruleKey     String
+  description String
+  required    Boolean
+
+  revision RequirementRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+
+  @@unique([revisionId, ruleKey])
+}
+
+model RequirementCitation {
+  revisionId  String @db.Uuid
+  provisionId String @db.Uuid
+  label       String
+
+  revision  RequirementRevision @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  provision Provision           @relation(fields: [provisionId], references: [id], onDelete: Restrict)
+
+  @@id([revisionId, provisionId])
+}
+
+// What the facts were when a checklist was worked out. History only: applicability
+// is always decided from the live business profile, never from this.
+model ChecklistRun {
+  id         String   @id @default(uuid()) @db.Uuid
+  businessId String
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  createdBy  String
+  isDemo     Boolean  @default(false)
+  facts      Json
+  results    Json
+
+  @@index([businessId, createdAt])
+}
+
+model ChecklistItem {
+  id              String          @id @default(uuid()) @db.Uuid
+  createdAt       DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime        @updatedAt @db.Timestamptz(3)
+  createdBy       String
+  isDemo          Boolean         @default(false)
+  businessId      String
+  requirementId   String          @db.Uuid
+  status          ChecklistStatus @default(Not_started)
+  applicability   Applicability
+  reasonText      String
+  completedAt     DateTime?       @db.Timestamptz(3)
+  guidanceUpdated Boolean         @default(false)
+
+  requirement LegalRequirement @relation(fields: [requirementId], references: [id], onDelete: Restrict)
+  evidence    Evidence[]
+
+  @@unique([businessId, requirementId])
+  @@unique([id, businessId])
+}
+
+model StoredFile {
+  id           String     @id @default(uuid()) @db.Uuid
+  createdAt    DateTime   @default(now()) @db.Timestamptz(3)
+  createdBy    String
+  isDemo       Boolean    @default(false)
+  storageKey   String     @unique
+  originalName String
+  mimeType     String
+  sizeBytes    Int
+  sha256       String?
+  visibility   Visibility @default(private)
+
+  sourceVersions   SourceVersion[]
+  evidenceVersions EvidenceVersion[]
+  templateVersions TemplateVersion[]
+}
+
+model Evidence {
+  id              String         @id @default(uuid()) @db.Uuid
+  createdAt       DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime       @updatedAt @db.Timestamptz(3)
+  createdBy       String
+  isDemo          Boolean        @default(false)
+  businessId      String
+  checklistItemId String         @db.Uuid
+  ruleKey         String
+  title           String
+  description     String
+  category        String
+  referenceNo     String
+  issueDate       DateTime?      @db.Date
+  expiryDate      DateTime?      @db.Date
+  status          EvidenceStatus @default(Draft)
+  submittedBy     String?
+
+  item      ChecklistItem     @relation(fields: [checklistItemId, businessId], references: [id, businessId], onDelete: Restrict)
+  versions  EvidenceVersion[]
+  actions   LegalAction[]
+  deadlines Deadline[]
+
+  @@unique([id, businessId])
+  @@index([businessId])
+}
+
+model EvidenceVersion {
+  id            String    @id @default(uuid()) @db.Uuid
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+  createdBy     String
+  isDemo        Boolean   @default(false)
+  businessId    String
+  evidenceId    String    @db.Uuid
+  fileId        String    @db.Uuid
+  versionNo     Int
+  submittedAt   DateTime? @db.Timestamptz(3)
+  reviewComment String?
+
+  evidence Evidence   @relation(fields: [evidenceId, businessId], references: [id, businessId], onDelete: Cascade)
+  file     StoredFile @relation(fields: [fileId], references: [id], onDelete: Restrict)
+
+  @@unique([evidenceId, versionNo])
+  @@index([businessId])
+}
+
+model LegalAction {
+  id            String       @id @default(uuid()) @db.Uuid
+  createdAt     DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime     @updatedAt @db.Timestamptz(3)
+  createdBy     String
+  isDemo        Boolean      @default(false)
+  businessId    String
+  title         String
+  description   String
+  origin        ActionOrigin
+  requirementId String?      @db.Uuid
+  evidenceId    String?      @db.Uuid
+  priority      Priority
+  startDate     DateTime?    @db.Date
+  dueDate       DateTime?    @db.Date
+  status        ActionStatus @default(To_do)
+  notes         String
+  completedAt   DateTime?    @db.Timestamptz(3)
+
+  requirement LegalRequirement? @relation(fields: [requirementId], references: [id], onDelete: Restrict)
+  evidence    Evidence?         @relation(fields: [evidenceId, businessId], references: [id, businessId], onDelete: NoAction, onUpdate: NoAction)
+  deadlines   Deadline[]
+
+  @@unique([id, businessId])
+  @@index([businessId])
+}
+
+model Deadline {
+  id                  String       @id @default(uuid()) @db.Uuid
+  createdAt           DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime     @updatedAt @db.Timestamptz(3)
+  createdBy           String
+  isDemo              Boolean      @default(false)
+  businessId          String
+  type                DeadlineType
+  title               String
+  dueDate             DateTime     @db.Date
+  requirementId       String?      @db.Uuid
+  actionId            String?      @db.Uuid
+  evidenceId          String?      @db.Uuid
+  citationProvisionId String?      @db.Uuid
+  citationLabel       String?
+  done                Boolean      @default(false)
+
+  requirement LegalRequirement? @relation(fields: [requirementId], references: [id], onDelete: Restrict)
+  action      LegalAction?      @relation(fields: [actionId, businessId], references: [id, businessId], onDelete: NoAction, onUpdate: NoAction)
+  evidence    Evidence?         @relation(fields: [evidenceId, businessId], references: [id, businessId], onDelete: NoAction, onUpdate: NoAction)
+  citation    Provision?        @relation(fields: [citationProvisionId], references: [id], onDelete: Restrict)
+
+  @@index([businessId, dueDate])
+}
+
+model Reminder {
+  id         String         @id @default(uuid()) @db.Uuid
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime       @updatedAt @db.Timestamptz(3)
+  createdBy  String
+  isDemo     Boolean        @default(false)
+  businessId String
+  userId     String
+  targetType ReminderTarget
+  targetId   String         @db.Uuid
+  remindAt   DateTime       @db.Date
+  status     ReminderStatus @default(pending)
+
+  @@index([businessId, userId])
+}
+
+model DocumentTemplate {
+  id        String   @id @default(uuid()) @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  createdBy String
+  isDemo    Boolean  @default(false)
+  sourceId  String   @db.Uuid
+
+  source   LegalSource       @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+  versions TemplateVersion[]
+}
+
+model TemplateVersion {
+  id            String        @id @default(uuid()) @db.Uuid
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @db.Timestamptz(3)
+  createdBy     String
+  isDemo        Boolean       @default(false)
+  templateId    String        @db.Uuid
+  versionNo     Int
+  versionDate   DateTime      @db.Date
+  title         String
+  businessTypes String[]
+  status        VersionStatus @default(Draft)
+  fileId        String        @db.Uuid
+  submittedBy   String?
+  reviewedBy    String?
+  comment       String?
+
+  template     DocumentTemplate   @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  file         StoredFile         @relation(fields: [fileId], references: [id], onDelete: Restrict)
+  requirements LegalRequirement[]
+
+  @@unique([templateId, versionNo])
+}
+
+model Conversation {
+  id            String    @id @default(uuid()) @db.Uuid
+  createdAt     DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime  @updatedAt @db.Timestamptz(3)
+  createdBy     String
+  isDemo        Boolean   @default(false)
+  businessId    String
+  userId        String
+  title         String
+  archivedAt    DateTime? @db.Timestamptz(3)
+  lastMessageAt DateTime  @db.Timestamptz(3)
+
+  messages Message[]
+
+  @@unique([id, businessId])
+  @@index([businessId, userId, lastMessageAt])
+}
+
+model Message {
+  id             String        @id @default(uuid()) @db.Uuid
+  createdAt      DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime      @updatedAt @db.Timestamptz(3)
+  createdBy      String
+  isDemo         Boolean       @default(false)
+  businessId     String
+  conversationId String        @db.Uuid
+  role           MessageRole
+  content        String
+  status         MessageStatus
+  modelUsed      String?
+  facts          String[]
+  requirementId  String?       @db.Uuid
+
+  conversation Conversation      @relation(fields: [conversationId, businessId], references: [id, businessId], onDelete: Cascade)
+  citations    MessageCitation[]
+  feedback     AnswerFeedback[]
+
+  @@unique([id, businessId])
+  @@index([conversationId])
+}
+
+model MessageCitation {
+  id          String   @id @default(uuid()) @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @db.Timestamptz(3)
+  createdBy   String
+  isDemo      Boolean  @default(false)
+  businessId  String
+  messageId   String   @db.Uuid
+  versionId   String   @db.Uuid
+  provisionId String   @db.Uuid
+  chunkId     String?  @db.Uuid
+  label       String
+  versionDate DateTime @db.Date
+
+  message   Message         @relation(fields: [messageId, businessId], references: [id, businessId], onDelete: Cascade)
+  provision Provision       @relation(fields: [provisionId, versionId], references: [id, versionId], onDelete: Restrict)
+  chunk     KnowledgeChunk? @relation(fields: [chunkId], references: [id], onDelete: SetNull)
+}
+
+model AnswerFeedback {
+  id         String         @id @default(uuid()) @db.Uuid
+  createdAt  DateTime       @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime       @updatedAt @db.Timestamptz(3)
+  createdBy  String
+  isDemo     Boolean        @default(false)
+  businessId String
+  messageId  String         @db.Uuid
+  rating     Rating?
+  issueType  String?
+  comment    String
+  status     FeedbackStatus @default(open)
+
+  message Message @relation(fields: [messageId, businessId], references: [id, businessId], onDelete: Cascade)
+
+  @@index([status])
+}
+
+// The embedding column is added in B8, when the model (and so its size) is chosen.
+model KnowledgeChunk {
+  id          String   @id @default(uuid()) @db.Uuid
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+  versionId   String   @db.Uuid
+  provisionId String   @db.Uuid
+  text        String
+  isCurrent   Boolean  @default(true)
+
+  provision Provision         @relation(fields: [provisionId, versionId], references: [id, versionId], onDelete: Cascade)
+  citations MessageCitation[]
+
+  @@index([versionId])
+}
+
+model ReviewDecision {
+  id          String       @id @default(uuid()) @db.Uuid
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime     @updatedAt @db.Timestamptz(3)
+  createdBy   String
+  isDemo      Boolean      @default(false)
+  targetType  ReviewTarget
+  targetId    String       @db.Uuid
+  submitterId String
+  reviewerId  String
+  decision    Decision
+  comment     String
+
+  @@index([targetType, targetId])
+}
+
+// Append-only: the database refuses changes and deletes.
+model AuditEntry {
+  id         String   @id @default(uuid()) @db.Uuid
+  at         DateTime @default(now()) @db.Timestamptz(3)
+  actorId    String
+  role       Role
+  action     String
+  entityType String
+  entityId   String
+  label      String
+  businessId String?
+  before     Json?
+  after      Json?
+  isDemo     Boolean  @default(false)
+
+  @@index([entityType, entityId])
+  @@index([at])
+}
+
+model HistoryEntry {
+  id         String        @id @default(uuid()) @db.Uuid
+  at         DateTime      @default(now()) @db.Timestamptz(3)
+  targetType HistoryTarget
+  targetId   String        @db.Uuid
+  businessId String?
+  text       String
+  isDemo     Boolean       @default(false)
+
+  @@index([targetType, targetId])
+}

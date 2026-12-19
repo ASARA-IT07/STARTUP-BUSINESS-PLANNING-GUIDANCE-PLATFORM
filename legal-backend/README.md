@@ -1,6 +1,6 @@
 # Nova Legal backend
 
-NestJS server for the Legal module. B1 has no Legal features yet: it starts, checks its database and Redis, and publishes an API page.
+NestJS server for the Legal module. No Legal addresses yet: it starts, checks its database and Redis, publishes an API page, and holds the database tables and demo data (B2).
 
 ## Needs
 
@@ -13,6 +13,8 @@ cd C:\Users\TUF\Asara\legal-backend
 npm install
 Copy-Item .env.example .env   # first time only
 docker compose up -d --wait
+npm run db:migrate            # create or update the tables
+npm run db:seed               # add the fictional demo data
 npm run dev
 ```
 
@@ -22,6 +24,18 @@ npm run dev
 | `http://localhost:4000/api/docs` | The API page (Swagger)                         |
 
 Stop the server with Ctrl+C, and the containers with `docker compose stop`. The database keeps its data.
+
+## Database
+
+| Command              | What it does                                                        |
+| -------------------- | ------------------------------------------------------------------- |
+| `npm run db:migrate` | Applies the saved migrations and rebuilds the typed client          |
+| `npm run db:seed`    | Adds missing demo rows. Safe to repeat; changes and deletes nothing |
+| `npm run db:studio`  | Opens the tables in your browser; Ctrl+C to stop                    |
+
+To change a table: edit `prisma/schema.prisma`, then run `npx prisma migrate dev --name what-changed`. If it offers to **reset** the database, stop: that erases its data. Rules Prisma cannot express (checks, triggers, partial indexes) are at the end of the first migration.
+
+Tests use their own database, `legal_test`, which they delete and rebuild on each run.
 
 ## Check it
 

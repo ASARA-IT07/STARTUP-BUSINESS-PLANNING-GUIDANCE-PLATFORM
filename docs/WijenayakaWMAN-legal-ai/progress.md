@@ -29,11 +29,13 @@ Last updated: 19 December 2026. Branch: `feature/legal-backend`.
 - F11 approved by Akila (19 December 2026). The frontend (F0 to F11) is complete.
 - F1: team colours, shared components, Legal layout and tabs, role and business test switchers, gallery at `/legal/dev/components`.
 
+- B1 approved by Akila (19 December 2026): `legal-backend/` with `GET /health`, Swagger, PostgreSQL (pgvector) and Redis in Docker.
+
 ## In progress
-- B1 (backend setup): built and checked, waiting for Akila's approval. `legal-backend/` with `GET /health`, Swagger at `/api/docs`, PostgreSQL (pgvector) and Redis in Docker; 7 tests.
+- B2 (database): built and checked, waiting for Akila's approval. Prisma schema, first migration with database rules, demo seed; 19 backend tests.
 
 ## Remaining
-- Frontend: done. Backend: B2 to B9.
+- Frontend: done. Backend: B3 to B9.
 
 ## Commits (overrides `CLAUDE.md` rule 10)
 Akila will make ONE commit after the whole frontend (F0 to F11) is finished. Do not ask for a commit after each phase. Never push.
@@ -134,6 +136,12 @@ The original brief is not in this folder, so only the evidence and source versio
 - The frontend is finished when the contract is approved; then Akila makes the one commit.
 
 - After F11: a normal production build ignores stored test values; only the browser tests' build reads them. 99 unit tests.
+
+## Notes from B2
+- Agreed: the embedding column on `KnowledgeChunk` is added in B8.
+- Added to the blueprint's entities: `RequirementRevision`, `EvidenceRule`, `ChecklistRun`, `HistoryEntry`.
+- Demo files are database rows only; file contents arrive in B6.
+- Left to the services, not the database: reminder targets, and a provision's parent being in the same version.
 
 ## Open questions
 - D2: supervisor approval of evidence review (F4 is built with it switched off). See `stakeholder-questions.md`.

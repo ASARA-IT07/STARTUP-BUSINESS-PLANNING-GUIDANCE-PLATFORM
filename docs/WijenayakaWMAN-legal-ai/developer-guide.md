@@ -1,6 +1,28 @@
 # Nova Legal: developer guide
 
-Covers `legal-frontend/`. For the backend, see [`legal-backend/README.md`](../../legal-backend/README.md); it has no Legal features yet.
+Covers `legal-frontend/`. For the backend, see [`legal-backend/README.md`](../../legal-backend/README.md); it has no Legal addresses yet.
+
+## Database (main links)
+Described in `legal-backend/prisma/schema.prisma`. Users and businesses are not stored, only their ids.
+
+```mermaid
+erDiagram
+  LegalSource ||--o{ SourceVersion : has
+  SourceVersion ||--o{ Provision : contains
+  SourceVersion ||--o{ RequirementRevision : words
+  LegalRequirement ||--o{ RequirementRevision : "has versions"
+  RequirementRevision ||--o{ EvidenceRule : asks
+  RequirementRevision }o--o{ Provision : cites
+  LegalRequirement ||--o{ ChecklistItem : "applied to a business"
+  ChecklistItem ||--o{ Evidence : "proved by"
+  Evidence ||--o{ EvidenceVersion : replaces
+  LegalRequirement ||--o{ Deadline : dates
+  LegalRequirement ||--o{ LegalAction : needs
+  LegalSource ||--o{ DocumentTemplate : has
+  DocumentTemplate ||--o{ TemplateVersion : has
+  Conversation ||--o{ Message : holds
+  Message ||--o{ MessageCitation : cites
+```
 
 ## Run it (Windows PowerShell)
 ```powershell

@@ -1,6 +1,8 @@
 /node_modules
 /dist
 /coverage
+# Written by "prisma generate".
+/src/generated
 *.tsbuildinfo
 npm-debug.log*
 
