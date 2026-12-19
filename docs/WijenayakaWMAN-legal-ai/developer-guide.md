@@ -78,5 +78,8 @@ The browser tests build with `NEXT_PUBLIC_TEST_BUILD=on`, which obeys those valu
 2. Implement it in `services/mock/` with a test, and add it to `services/http/index.ts`.
 3. Add it to `docs/WijenayakaWMAN-legal-ai/openapi.yaml` and `api-contract.md`. A unit test fails until the contract lists it.
 
+## Backend access checks
+Every endpoint in `legal-backend` is checked, in order: signed in, role (`@Roles`), and business ownership (any address with `:businessId`). Only `@Public()` skips sign-in. A new endpoint needs `@Roles`, and must look up records by both `id` and `businessId`. Code: `src/legal/auth`, `src/legal/business`, `src/legal/evidence`.
+
 ## For the backend
 `openapi.yaml` lists every call with its required role; its paths are proposed. `api-contract.md` explains the rules. The mock services in `services/mock/` are a working example of them. The mock does not check roles, so the backend must check the role and the business owner on every call.

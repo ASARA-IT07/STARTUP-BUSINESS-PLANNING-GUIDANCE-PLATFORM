@@ -7,6 +7,10 @@ What the backend must provide. It grows with each frontend phase and becomes `op
 - `NEXT_PUBLIC_API_MODE=mock|http` selects the implementation (from F2).
 - Every business-owned call takes `businessId`, and the backend checks that the user owns it.
 - The backend checks the user's role on every action.
+- Sign-in: `Authorization: Bearer <token>`. Missing or unknown gives 401; a role that is not allowed gives 403.
+- A business that is not yours gives 403, the same as one that does not exist. A record that is not in your own business gives 404.
+- `GET /me` returns `userId` and `roles`. All Legal addresses start with `/api/legal`.
+- Until the Business Profile module connects, the Legal backend serves stand-in `/businesses` and `/businesses/:id` itself.
 
 ## Data shapes
 

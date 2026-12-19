@@ -31,11 +31,13 @@ Last updated: 19 December 2026. Branch: `feature/legal-backend`.
 
 - B1 approved by Akila (19 December 2026): `legal-backend/` with `GET /health`, Swagger, PostgreSQL (pgvector) and Redis in Docker.
 
+- B2 approved by Akila (19 December 2026): database schema, migration with rules, demo seed.
+
 ## In progress
-- B2 (database): built and checked, waiting for Akila's approval. Prisma schema, first migration with database rules, demo seed; 19 backend tests.
+- B3 (sign-in and access checks): built and checked, waiting for Akila's approval. Temporary stand-in sign-in, role and business ownership checks, evidence read rule, `/me` and business addresses.
 
 ## Remaining
-- Frontend: done. Backend: B3 to B9.
+- Frontend: done. Backend: B4 to B9.
 
 ## Commits (overrides `CLAUDE.md` rule 10)
 Akila will make ONE commit after the whole frontend (F0 to F11) is finished. Do not ask for a commit after each phase. Never push.
@@ -142,6 +144,12 @@ The original brief is not in this folder, so only the evidence and source versio
 - Added to the blueprint's entities: `RequirementRevision`, `EvidenceRule`, `ChecklistRun`, `HistoryEntry`.
 - Demo files are database rows only; file contents arrive in B6.
 - Left to the services, not the database: reminder targets, and a provision's parent being in the same version.
+
+## Notes from B3
+- Agreed (19 December 2026): a business that is not yours answers 403, including ids that do not exist; a record that is not in your own business answers 404.
+- No team login exists yet, so sign-in is a stand-in (`AUTH_MODE=dev`). It refuses to run when `NODE_ENV` is `production`. Deployment (B9) needs a real login.
+- Business data is a stand-in until the Business Profile module connects (D4).
+- The evidence read rule has no endpoint until B6, which must use it and log every view.
 
 ## Open questions
 - D2: supervisor approval of evidence review (F4 is built with it switched off). See `stakeholder-questions.md`.

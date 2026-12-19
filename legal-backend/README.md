@@ -1,6 +1,6 @@
 # Nova Legal backend
 
-NestJS server for the Legal module. No Legal addresses yet: it starts, checks its database and Redis, publishes an API page, and holds the database tables and demo data (B2).
+NestJS server for the Legal module. It checks its database and Redis, publishes an API page, holds the database tables and demo data (B2), and checks who is asking (B3).
 
 ## Needs
 
@@ -37,6 +37,18 @@ To change a table: edit `prisma/schema.prisma`, then run `npx prisma migrate dev
 
 Tests use their own database, `legal_test`, which they delete and rebuild on each run.
 
+## Signing in (temporary stand-in)
+
+Send `Authorization: Bearer <token>`. On the API page, press **Authorize** and type the token only. This is **not security**, and the server will not start with it when `NODE_ENV` is `production`.
+
+| Token             | Who                                               |
+| ----------------- | ------------------------------------------------- |
+| `dev-owner`       | Owns the businesses `demo-biz-a` and `demo-biz-b` |
+| `dev-other-owner` | Owns `demo-biz-c`                                 |
+| `dev-curator`     | Content curator                                   |
+| `dev-reviewer`    | Reviewer                                          |
+| `dev-compliance`  | Compliance reviewer                               |
+
 ## Check it
 
 `npm run lint`, `npm run typecheck`, `npm test` (the containers must be running) and `npm run build`.
@@ -44,6 +56,7 @@ Tests use their own database, `legal_test`, which they delete and rebuild on eac
 ## Notes
 
 - PostgreSQL is on port **5433**, so it does not clash with a PostgreSQL installed on Windows.
+- If every test fails with "failed to find the runner", your terminal path starts with a lowercase `c:`. Run `cd C:\Users\TUF\Asara\legal-backend` with a capital C.
 - `.env` is not committed. A missing or wrong setting stops the server and names it.
-- The server answers this PC only, because there are no sign-in checks until B3.
+- The server answers this PC only, because the sign-in is a stand-in.
 - Legal addresses will start with `/api/legal`.

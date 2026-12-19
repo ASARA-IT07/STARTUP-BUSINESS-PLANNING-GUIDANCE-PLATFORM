@@ -4,15 +4,26 @@ import { parseEnv } from "./env.js";
 const good = {
   DATABASE_URL: "postgresql://user:secret@127.0.0.1:5433/legal",
   REDIS_URL: "redis://127.0.0.1:6379",
+  AUTH_MODE: "dev",
 };
 
 describe("settings", () => {
-  it("accepts complete settings and defaults the port", () => {
-    expect(parseEnv(good)).toEqual({ ...good, PORT: 4000 });
+  it("accepts complete settings and fills in the defaults", () => {
+    expect(parseEnv(good)).toEqual({
+      ...good,
+      PORT: 4000,
+      EVIDENCE_REVIEW: "off",
+    });
+  });
+
+  it("refuses the stand-in sign-in in production", () => {
+    expect(() => parseEnv({ ...good, NODE_ENV: "production" })).toThrow(
+      "AUTH_MODE",
+    );
   });
 
   it("names every missing setting", () => {
-    expect(() => parseEnv({})).toThrow("DATABASE_URL, REDIS_URL");
+    expect(() => parseEnv({})).toThrow("DATABASE_URL, REDIS_URL, AUTH_MODE");
   });
 
   it("rejects a wrong port or address", () => {

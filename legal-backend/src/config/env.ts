@@ -1,11 +1,21 @@
 import { existsSync } from "node:fs";
 import { z } from "zod";
 
-const schema = z.object({
-  PORT: z.coerce.number().int().min(1).max(65535).default(4000),
-  DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
-  REDIS_URL: z.url({ protocol: /^rediss?$/ }),
-});
+const schema = z
+  .object({
+    PORT: z.coerce.number().int().min(1).max(65535).default(4000),
+    DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
+    REDIS_URL: z.url({ protocol: /^rediss?$/ }),
+    // "dev" is the temporary stand-in sign-in. No default, so it is a choice.
+    AUTH_MODE: z.enum(["dev"]),
+    // Whether a Compliance Reviewer may see submitted evidence (D2).
+    EVIDENCE_REVIEW: z.enum(["on", "off"]).default("off"),
+    NODE_ENV: z.string().optional(),
+  })
+  .refine((env) => env.NODE_ENV !== "production", {
+    path: ["AUTH_MODE"],
+    message: "the stand-in sign-in cannot run in production",
+  });
 
 export type Env = z.infer<typeof schema>;
 

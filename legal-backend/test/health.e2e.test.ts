@@ -48,6 +48,6 @@ describe("GET /health", () => {
   it("is listed in the API description", async () => {
     const http = await start();
     const response = await http.get("/api/docs-json").expect(200);
-    expect(Object.keys(response.body.paths)).toEqual(["/health"]);
+    expect(Object.keys(response.body.paths)).toContain("/health");
   });
 });

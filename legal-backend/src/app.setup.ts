@@ -8,6 +8,8 @@ export function setUpApp(app: INestApplication) {
   const config = new DocumentBuilder()
     .setTitle("Nova Legal API")
     .setVersion("0.1.0")
+    .addBearerAuth()
+    .addSecurityRequirements("bearer")
     .build();
   SwaggerModule.setup("api/docs", app, () =>
     SwaggerModule.createDocument(app, config),
