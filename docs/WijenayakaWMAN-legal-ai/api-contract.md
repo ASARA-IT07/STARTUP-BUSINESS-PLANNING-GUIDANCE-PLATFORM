@@ -12,6 +12,7 @@ What the backend must provide. It grows with each frontend phase and becomes `op
 - `GET /me` returns `userId` and `roles`. All Legal addresses start with `/api/legal`.
 - A request that does not fit the record's state (for example editing a submitted version) gives 409. Wrong input gives 400.
 - Backend so far: curator sources, review, audit and published knowledge base. `createSource` takes JSON details only until file upload (B6). Any signed-in user may read the published knowledge base. `enactmentDate` is required.
+- The checklist is worked out from the live profile each time it is read; publishing does not add items by itself. `confirm` and `reopen` return the updated entry.
 - Until the Business Profile module connects, the Legal backend serves stand-in `/businesses` and `/businesses/:id` itself.
 
 ## Data shapes

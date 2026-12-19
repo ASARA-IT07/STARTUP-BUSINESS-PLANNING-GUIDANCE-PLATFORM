@@ -9,6 +9,8 @@ import { PrismaService } from "../../database/prisma.service.js";
 import { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../audit/audit.service.js";
 import type { CurrentUser } from "../auth/current-user.js";
+import { copyRequirements } from "../requirements/publication.js";
+import { draftViews } from "../requirements/requirement.views.js";
 import {
   structureError,
   type ProvisionInput,
@@ -21,9 +23,12 @@ import {
   sourceViews,
   versionViews,
 } from "./source.views.js";
-import { changeVersion, findVersion } from "./version-change.js";
-
-const EDITABLE = ["Draft", "Returned"] as const;
+import {
+  changeVersion,
+  EDITABLE,
+  findVersion,
+  reviseVersion,
+} from "./version-change.js";
 
 const columns = (details: SourceDetails) => ({
   ...details,
@@ -67,8 +72,10 @@ export class CuratorSourcesService {
         this.db,
         versions.map((v) => v.id),
       ),
-      // Requirements inside a version arrive in B5.
-      requirements: [],
+      requirements: await draftViews(
+        this.db,
+        versions.map((v) => v.id),
+      ),
     };
   }
 
@@ -104,7 +111,7 @@ export class CuratorSourcesService {
           "A published source's details cannot be changed.",
         );
       const data = columns(details);
-      await this.revise(tx, versions[0].id, "Details edited", {
+      await reviseVersion(tx, versions[0].id, "Details edited", {
         effectiveFrom: data.effectiveDate,
       });
       const source = await tx.legalSource.update({
@@ -125,7 +132,7 @@ export class CuratorSourcesService {
     await this.db.$transaction(
       async (tx) => {
         // First, so the version cannot be submitted while we change it.
-        await this.revise(tx, versionId, "Structure saved");
+        await reviseVersion(tx, versionId, "Structure saved");
         await this.replaceProvisions(tx, user, versionId, next);
       },
       { timeout: 30_000 },
@@ -142,7 +149,13 @@ export class CuratorSourcesService {
       });
       const rows = await tx.provision.findMany({ where: { versionId } });
       const sections = rows.filter((p) => p.kind === "section");
+      const miscited = await tx.requirementCitation.count({
+        where: { provision: { versionId, kind: { not: "section" } } },
+      });
       const problem =
+        (miscited
+          ? "A requirement cites something that is not a section."
+          : null) ??
         structureError(rows as ProvisionInput[]) ??
         (sections.length === 0
           ? "Add at least one section before submitting."
@@ -228,6 +241,7 @@ export class CuratorSourcesService {
             },
           });
         }
+        await copyRequirements(tx, live.id, version.id, ids, user.userId);
         await addHistory(
           tx,
           version.id,
@@ -244,21 +258,6 @@ export class CuratorSourcesService {
         throw new ConflictException("An unpublished version already exists.");
       throw error;
     }
-  }
-
-  // Refuses a locked version and counts the change.
-  private async revise(
-    tx: Prisma.TransactionClient,
-    versionId: string,
-    what: string,
-    data: Prisma.SourceVersionUpdateManyMutationInput = {},
-  ) {
-    await changeVersion(tx, versionId, [...EDITABLE], {
-      ...data,
-      revision: { increment: 1 },
-    });
-    const { revision } = await findVersion(tx, versionId);
-    await addHistory(tx, versionId, `${what} (revision ${revision})`);
   }
 
   private async replaceProvisions(

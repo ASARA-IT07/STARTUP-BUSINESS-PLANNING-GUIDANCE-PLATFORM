@@ -9,6 +9,8 @@ import type { Prisma, VersionStatus } from "../../generated/prisma/client.js";
 import { AuditService } from "../audit/audit.service.js";
 import type { CurrentUser } from "../auth/current-user.js";
 import { todayInSriLanka } from "../common/dates.js";
+import { applyArchive, applyPublication } from "../requirements/publication.js";
+import { draftViews } from "../requirements/requirement.views.js";
 import {
   addHistory,
   provisionViews,
@@ -70,8 +72,7 @@ export class ReviewService {
     return {
       ...queued,
       provisions: await provisionViews(this.db, [versionId]),
-      // Requirements inside a version arrive in B5.
-      requirements: [],
+      requirements: await draftViews(this.db, [versionId]),
       live: live && {
         version: (await versionViews(this.db, [live]))[0],
         provisions: await provisionViews(this.db, [live.id]),
@@ -158,7 +159,8 @@ export class ReviewService {
         where: { id: version.sourceId },
         data: { lastReviewedAt: new Date(todayInSriLanka()) },
       });
-      // Updating checklists and deadlines arrives in B5, indexing in B8.
+      await applyPublication(tx, versionId, old?.id ?? null);
+      // Statutory deadlines arrive in B7, indexing in B8.
     });
   }
 
@@ -172,6 +174,7 @@ export class ReviewService {
         note: `Archived: ${reason}`,
         data: { comment: reason },
       });
+      await applyArchive(tx, versionId);
     });
   }
 

@@ -1,6 +1,8 @@
 import { ConflictException, NotFoundException } from "@nestjs/common";
 import type { Prisma, VersionStatus } from "../../generated/prisma/client.js";
-import { statusText } from "./source.views.js";
+import { addHistory, statusText } from "./source.views.js";
+
+export const EDITABLE = ["Draft", "Returned"] as const;
 
 export async function findVersion(
   db: Prisma.TransactionClient,
@@ -29,4 +31,19 @@ export async function changeVersion(
   if (count === 1) return;
   const { status } = await findVersion(tx, versionId);
   throw new ConflictException(`This version is ${statusText(status)}.`);
+}
+
+// For any edit to a draft: refuses a locked version and counts the change.
+export async function reviseVersion(
+  tx: Prisma.TransactionClient,
+  versionId: string,
+  what: string,
+  data: Prisma.SourceVersionUpdateManyMutationInput = {},
+) {
+  await changeVersion(tx, versionId, [...EDITABLE], {
+    ...data,
+    revision: { increment: 1 },
+  });
+  const { revision } = await findVersion(tx, versionId);
+  await addHistory(tx, versionId, `${what} (revision ${revision})`);
 }

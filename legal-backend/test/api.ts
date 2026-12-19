@@ -5,7 +5,7 @@ import request from "supertest";
 import { AppModule } from "../src/app.module.js";
 import { setUpApp } from "../src/app.setup.js";
 import { ENV } from "../src/config/config.module.js";
-import { loadEnv } from "../src/config/env.js";
+import { loadEnv, type Env } from "../src/config/env.js";
 import { testDatabaseUrl } from "./global-setup.js";
 
 // Fictional.
@@ -40,12 +40,14 @@ export const sections = (text: string) => [
 ];
 
 // The whole server against the API test database, with short ways to call it.
-export async function startApi() {
+export async function startApi(overrides: Partial<Env> = {}) {
   const module = await Test.createTestingModule({ imports: [AppModule] })
     .overrideProvider(ENV)
     .useValue({
       ...loadEnv(),
       DATABASE_URL: testDatabaseUrl("legal_test_api"),
+      EVIDENCE_REVIEW: "off",
+      ...overrides,
     })
     .compile();
   const app: INestApplication = module.createNestApplication();
@@ -53,7 +55,7 @@ export async function startApi() {
   await app.init();
 
   const call = (
-    method: "get" | "post" | "put",
+    method: "get" | "post" | "put" | "delete",
     path: string,
     token: string,
   ) => {
@@ -94,7 +96,48 @@ export async function startApi() {
       .expect(204);
   }
 
-  return { app, call, draft, publish, curator, reviewer };
+  // A requirement in a draft version, citing its section.
+  async function requirement(
+    { sourceId, versionId }: { sourceId: string; versionId: string },
+    changes: object,
+  ) {
+    const found = await call("get", `/curator/sources/${sourceId}`, curator);
+    const section = (
+      found.body as {
+        provisions: { id: string; versionId: string; kind: string }[];
+      }
+    ).provisions.find(
+      (p) => p.versionId === versionId && p.kind === "section",
+    )!;
+    const saved = await call(
+      "post",
+      `/curator/versions/${versionId}/requirements`,
+      curator,
+    )
+      .send({ ...requirementBody(section.id), ...changes })
+      .expect(201);
+    return saved.body as SavedRequirement;
+  }
+
+  return { app, call, draft, publish, requirement, curator, reviewer };
 }
 
 export type Api = Awaited<ReturnType<typeof startApi>>;
+
+export interface SavedRequirement {
+  id: string;
+  basedOn: string | null;
+  citations: { provisionId: string; label: string }[];
+  evidenceRules: { id: string; description: string; required: boolean }[];
+}
+
+// Fictional.
+export const requirementBody = (provisionId: string) => ({
+  title: "Demo permit (fictional)",
+  category: "Demo",
+  explanation: "A made-up duty for testing.",
+  applicabilityRule: { allOf: [] as { fact: string; equals: string }[] },
+  evidenceRules: [] as object[],
+  dateRule: null as object | null,
+  provisionIds: [provisionId],
+});

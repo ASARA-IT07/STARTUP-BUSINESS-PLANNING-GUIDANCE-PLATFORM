@@ -35,11 +35,13 @@ Last updated: 19 December 2026. Branch: `feature/legal-backend`.
 
 - B3 approved by Akila (19 December 2026): sign-in and access checks.
 
+- B4 approved by Akila (20 December 2026): sources, review, knowledge base and audit log.
+
 ## In progress
-- B4 (sources and review): built and checked, waiting for Akila's approval. Curator, reviewer, knowledge base and audit log endpoints.
+- B5 (requirements and checklist): built and checked, waiting for Akila's approval. Curator requirement endpoints, applicability rules, owner checklist, confirm and reopen.
 
 ## Remaining
-- Frontend: done. Backend: B5 to B9.
+- Frontend: done. Backend: B6 to B9.
 
 ## Commits (overrides `CLAUDE.md` rule 10)
 Akila will make ONE commit after the whole frontend (F0 to F11) is finished. Do not ask for a commit after each phase. Never push.
@@ -160,6 +162,13 @@ The original brief is not in this folder, so only the evidence and source versio
 - New content is stored with `isDemo` true (D12).
 - The backend requires an enactment date; the frontend form allows it to be empty. To decide before B9.
 - B9: the frontend sends the source details with a PDF file, and calls the knowledge base without search limits; check both against the backend.
+
+## Notes from B5
+- Agreed (20 December 2026): checklists are brought up to date when the owner opens them, not at publishing, because Legal cannot list every business.
+- A profile change that makes a completed requirement stop applying removes "Completed"; the item's history records it.
+- B6: evidence must set the checklist statuses (Evidence required, Under review, Needs attention, Completed).
+- B7: statutory deadlines. Date rules are saved, but the business's registration date (`registeredOn`) is not in the D4 contract yet; ask the Business Profile owner.
+- Seen in B5: the tests print a `pg` deprecation warning about overlapping queries. It does not fail anything; check before upgrading to pg 9.
 
 ## Open questions
 - D2: supervisor approval of evidence review (F4 is built with it switched off). See `stakeholder-questions.md`.

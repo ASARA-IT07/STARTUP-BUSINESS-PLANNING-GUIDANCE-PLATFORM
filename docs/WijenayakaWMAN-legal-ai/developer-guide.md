@@ -84,5 +84,8 @@ Every endpoint in `legal-backend` is checked, in order: signed in, role (`@Roles
 ## Source workflow (backend)
 `Draft → Submitted → In review → Approved → Published → Superseded or Archived`, with `Returned` going back to be edited. Code: `src/legal/sources` (curator), `review`, `knowledge` (published only), `audit`. Change a version's state only through `changeVersion`, which refuses a state that has moved on, and write the history and audit entries in the same transaction.
 
+## Checklist (backend)
+A requirement has one lasting row (`LegalRequirement`) and one wording per source version (`RequirementRevision`). The rule in `src/legal/requirements/applicability.ts` gives applies, not applicable or unknown. `ChecklistService` recalculates on every read; publishing only flags changed guidance and retires removed requirements (`publication.ts`).
+
 ## For the backend
 `openapi.yaml` lists every call with its required role; its paths are proposed. `api-contract.md` explains the rules. The mock services in `services/mock/` are a working example of them. The mock does not check roles, so the backend must check the role and the business owner on every call.
