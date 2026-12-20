@@ -6,6 +6,7 @@ import {
   UNAVAILABLE,
   type Passage,
 } from "@/features/assistant/answer";
+import { smallTalk } from "@/features/assistant/small-talk";
 import type { AssistantService } from "@/services/assistant.service";
 import { NotFoundError } from "@/services/errors";
 import { saveRows } from "@/services/mock/demo-store";
@@ -23,6 +24,7 @@ interface Context {
   feedback: () => AnswerFeedback[];
   // Published, current passages only.
   passages: () => Passage[];
+  businessName: (businessId: string) => string | undefined;
   // Checklist facts only; evidence files are never read.
   entries: (businessId: string) => ChecklistEntry[];
   today: () => string;
@@ -37,6 +39,7 @@ export function createMockAssistant({
   messages,
   feedback,
   passages,
+  businessName,
   entries,
   today,
   isDown,
@@ -74,7 +77,24 @@ export function createMockAssistant({
     reply: Message,
     question: string,
     onText: (text: string) => void,
+    localHour?: number,
   ) => {
+    // Greetings and thanks need no search.
+    const chat = smallTalk(question, {
+      businessName: businessName(reply.businessId),
+      localHour,
+    });
+    if (chat) {
+      onText(chat);
+      Object.assign(reply, {
+        content: chat,
+        status: "done",
+        facts: [],
+        citations: [],
+      } satisfies Partial<Message>);
+      save();
+      return;
+    }
     const list = entries(reply.businessId);
     const requirementId = reply.requirementId ?? null;
     const chosen = list.find((e) => e.requirement.id === requirementId);
@@ -145,6 +165,7 @@ export function createMockAssistant({
           ...owned(businessId, "conv"),
           title: question.length > 60 ? `${question.slice(0, 57)}…` : question,
           archivedAt: null,
+          pinned: false,
           lastMessageAt: today(),
         };
         conversations().push(thread);
@@ -176,7 +197,7 @@ export function createMockAssistant({
       // Saved before answering, so a question is never lost.
       save();
       events.onStart(thread.id);
-      await answer(reply, question, events.onText);
+      await answer(reply, question, events.onText, request.localHour);
       return thread.id;
     },
     retry: async (businessId, messageId, onText) => {
@@ -202,6 +223,39 @@ export function createMockAssistant({
         found.archivedAt = archived ? today() : null;
         save();
         return found;
+      }),
+    pinConversation: (businessId, id) =>
+      respond(() => {
+        const found = conversation(businessId, id);
+        found.pinned = true;
+        save();
+        return found;
+      }),
+    unpinConversation: (businessId, id) =>
+      respond(() => {
+        const found = conversation(businessId, id);
+        found.pinned = false;
+        save();
+        return found;
+      }),
+    deleteConversation: (businessId, id) =>
+      respond(() => {
+        conversation(businessId, id);
+        // The lists are shared with the store, so rows are removed in place.
+        const drop = <T>(rows: T[], gone: (row: T) => boolean) => {
+          for (let i = rows.length - 1; i >= 0; i--)
+            if (gone(rows[i])) rows.splice(i, 1);
+        };
+        const theirs = new Set(
+          messages()
+            .filter((m) => m.conversationId === id)
+            .map((m) => m.id),
+        );
+        drop(feedback(), (f) => theirs.has(f.messageId));
+        drop(messages(), (m) => m.conversationId === id);
+        drop(conversations(), (c) => c.id === id);
+        save();
+        saveRows(FEEDBACK_KEY, feedback());
       }),
     listFeedback: (businessId) =>
       respond(() => feedback().filter((f) => f.businessId === businessId), []),

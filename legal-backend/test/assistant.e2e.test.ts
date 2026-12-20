@@ -280,3 +280,37 @@ describe("rate limit", () => {
     await limited.app.close();
   }, 20_000);
 });
+
+describe("greetings and tidying up", () => {
+  it("greets without searching or calling the model", async () => {
+    const model = vi.spyOn(api.app.get(LlmProvider), "answer");
+    const { reply, all } = await ask("Hiii!! 👋");
+    expect(reply).toMatchObject({ status: "done", citations: [], facts: [] });
+    expect(reply.content).toMatch(/Demo Bakery|thank/i);
+    expect(all.map((e) => e.event)).toContain("text");
+    expect(model).not.toHaveBeenCalled();
+    model.mockRestore();
+  });
+
+  it("pins, unpins and deletes, for this owner and business only", async () => {
+    const { reply } = await ask("hello");
+    const one = path(`conversations/${reply.conversationId}`);
+    const pinned = await api.call("patch", `${one}/pin`, owner).expect(200);
+    expect(pinned.body).toMatchObject({ pinned: true });
+    const unpinned = await api.call("delete", `${one}/pin`, owner).expect(200);
+    expect(unpinned.body).toMatchObject({ pinned: false });
+
+    const elsewhere = path(`conversations/${reply.conversationId}`, B);
+    await api.call("patch", `${elsewhere}/pin`, owner).expect(404);
+    await api.call("delete", elsewhere, owner).expect(404);
+    await api.call("delete", one, "dev-other-owner").expect(403);
+
+    await api
+      .call("put", path(`messages/${reply.id}/feedback`), owner)
+      .send({ issueType: "Wrong", comment: "Demo report" })
+      .expect(200);
+    await api.call("delete", one, owner).expect(204);
+    await api.call("get", `${one}/messages`, owner).expect(404);
+    await api.call("delete", one, owner).expect(404);
+  });
+});

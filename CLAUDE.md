@@ -41,7 +41,7 @@ Login/registration, user accounts, business profile editing, onboarding question
 - Uploading or saving a draft never completes a requirement.
 - Statutory deadlines only come from a published requirement's dateRule with a citation. Never invent dates.
 - Never invent Sri Lankan laws, sections, authorities, dates or citations. All sample legal content is fictional, has isDemo: true, and shows a visible "Demo data" label.
-- The assistant answers only from published sources, always cites source + version date, shows an explicit "Not available" state, and always shows the general-guidance disclaimer. It never says a business is "compliant" or that evidence is "legally approved".
+- The assistant answers only from published sources, always cites source + version date, shows an explicit "Not available" state. The general-guidance disclaimer was removed from the assistant on Akila's request (20 Dec 2026); do not add it back unless Akila asks. It never says a business is "compliant" or that evidence is "legally approved".
 - Every destructive action uses a confirm dialog. Every page has loading, empty and error states. Responsive at 375 / 768 / 1440 px. Keyboard accessible, visible focus, labelled inputs.
 - Record every data shape and service function the backend must implement in docs/WijenayakaWMAN-legal-ai/api-contract.md as you go.
 

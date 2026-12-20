@@ -49,7 +49,7 @@ export function DataTable<T>({
 
   return (
     <div>
-      <div className="overflow-x-auto rounded-xl border border-line-soft">
+      <div className="card-surface overflow-x-auto px-2">
         <table className="w-full text-left text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead className="bg-field text-heading">

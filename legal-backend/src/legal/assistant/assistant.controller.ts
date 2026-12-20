@@ -1,4 +1,15 @@
-import { Body, Controller, Get, Param, Post, Put, Res } from "@nestjs/common";
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  Put,
+  Res,
+} from "@nestjs/common";
 import { ApiOperation, ApiProduces, ApiTags } from "@nestjs/swagger";
 import type { Response } from "express";
 import type { CurrentUser } from "../auth/current-user.js";
@@ -104,6 +115,37 @@ export class AssistantController {
     );
   }
 
+  @Patch("conversations/:conversationId/pin")
+  @ApiOperation({ summary: "Pins a conversation to the top" })
+  pin(
+    @User() user: CurrentUser,
+    @Param("businessId") businessId: string,
+    @Param("conversationId", IdPipe) conversationId: string,
+  ) {
+    return this.assistant.setPinned(user, businessId, conversationId, true);
+  }
+
+  @Delete("conversations/:conversationId/pin")
+  @ApiOperation({ summary: "Unpins a conversation" })
+  unpin(
+    @User() user: CurrentUser,
+    @Param("businessId") businessId: string,
+    @Param("conversationId", IdPipe) conversationId: string,
+  ) {
+    return this.assistant.setPinned(user, businessId, conversationId, false);
+  }
+
+  @Delete("conversations/:conversationId")
+  @HttpCode(204)
+  @ApiOperation({ summary: "Deletes a conversation for good" })
+  remove(
+    @User() user: CurrentUser,
+    @Param("businessId") businessId: string,
+    @Param("conversationId", IdPipe) conversationId: string,
+  ) {
+    return this.assistant.remove(user, businessId, conversationId);
+  }
+
   @Get("feedback")
   @ApiOperation({ summary: "Your ratings and reports" })
   listFeedback(
@@ -129,7 +171,7 @@ export class AssistantController {
   private async stream(
     response: Response,
     user: CurrentUser,
-    pending: Pending,
+    pending: { reply: Pending["reply"]; question: string; localHour?: number },
   ) {
     response.status(200).set({
       "Content-Type": "text/event-stream; charset=utf-8",

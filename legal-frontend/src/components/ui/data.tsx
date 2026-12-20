@@ -4,13 +4,16 @@ export function KeyValueList({
   items: { label: string; value: React.ReactNode }[];
 }) {
   return (
-    <dl className="grid gap-3 sm:grid-cols-2">
+    <dl className="divide-y divide-row">
       {items.map((item) => (
-        <div key={item.label}>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-muted">
-            {item.label}
-          </dt>
-          <dd className="text-sm">{item.value}</dd>
+        <div
+          key={item.label}
+          className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3 first:pt-0 last:pb-0"
+        >
+          <dt className="text-[13px] text-muted">{item.label}</dt>
+          <dd className="min-w-0 text-right text-sm font-semibold break-words text-title">
+            {item.value}
+          </dd>
         </div>
       ))}
     </dl>

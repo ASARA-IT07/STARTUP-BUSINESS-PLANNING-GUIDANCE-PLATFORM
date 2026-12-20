@@ -8,6 +8,8 @@ export const questionSchema = z.object({
     .min(1, "Type a question first.")
     .max(1000, "Keep it under 1000 characters."),
   requirementId: z.guid().nullable(),
+  // The hour on the user's clock, so a greeting fits their time of day.
+  localHour: z.number().int().min(0).max(23).optional(),
 });
 export type Question = z.infer<typeof questionSchema>;
 

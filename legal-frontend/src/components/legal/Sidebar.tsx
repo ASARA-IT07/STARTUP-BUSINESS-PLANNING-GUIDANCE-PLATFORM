@@ -27,9 +27,9 @@ function TeamItem({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
     <span
       aria-disabled="true"
       title="Not part of the Legal module"
-      className="flex items-center gap-3 py-2 text-brand-text opacity-50"
+      className="flex items-center gap-3 rounded-xl p-3 text-base text-brand-text opacity-50"
     >
-      <Icon size={16} aria-hidden="true" />
+      <Icon size={20} aria-hidden="true" />
       {label}
     </span>
   );
@@ -55,14 +55,14 @@ function LegalItem({
       aria-current={active ? "page" : undefined}
       className={
         active
-          ? "relative flex items-center gap-3 rounded-xl bg-brand-soft px-4 py-3 font-medium text-white shadow-lg"
-          : "flex items-center gap-3 py-2 text-brand-text"
+          ? "relative flex items-center gap-3 rounded-xl bg-brand-soft p-3 text-base font-bold text-white shadow-card-hover"
+          : "flex items-center gap-3 rounded-xl p-3 text-base text-brand-text hover:bg-tint"
       }
     >
       {active && (
-        <span className="absolute inset-y-2 left-0 w-1 rounded-r bg-brand" />
+        <span className="absolute inset-y-2 left-0 w-1 rounded-r bg-brand-text" />
       )}
-      <Icon size={16} aria-hidden="true" />
+      <Icon size={20} aria-hidden="true" />
       {label}
     </Link>
   );
@@ -77,17 +77,19 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <div className="flex h-full flex-col bg-sidebar">
-      <p className="py-8 text-center text-[30px] font-bold text-brand">
-        {BRAND_NAME}
+      <p className="py-7 text-center text-[34px] leading-tight font-bold text-brand">
+        {BRAND_NAME} Legal
       </p>
       {business.businessId && (
         <>
           <BusinessCard name={business.name} />
-          <div className="mx-8 my-4 border-t border-gray-200" />
+          <div className="mx-6 my-4 border-t border-edge" />
         </>
       )}
-      <nav aria-label="Workspace" className="flex-1 overflow-y-auto px-8">
-        <h2 className="mb-2 text-xl font-bold text-gray-500">WORKSPACE</h2>
+      <nav aria-label="Workspace" className="flex-1 overflow-y-auto px-5">
+        <h2 className="mb-2 px-3 text-[21px] font-bold text-muted">
+          WORKSPACE
+        </h2>
         <div className="flex flex-col gap-1">
           <TeamItem icon={LayoutDashboard} label="Dashboard" />
           <TeamItem icon={Circle} label="Tasks" />
@@ -122,10 +124,9 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
           )}
         </div>
       </nav>
-      <div className="mx-8 border-t border-gray-200" />
-      <div className="px-8 py-6">
+      <div className="mx-6 border-t border-edge" />
+      <div className="flex flex-col px-5 py-3">
         <TeamItem icon={Settings} label="Settings" />
-        <br />
         <TeamItem icon={LogOut} label="Log out" />
       </div>
     </div>

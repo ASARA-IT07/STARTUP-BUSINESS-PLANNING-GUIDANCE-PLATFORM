@@ -5,7 +5,6 @@ import { DeadlineChip, StatusBadge } from "@/components/legal/badges";
 import { DemoRibbon } from "@/components/legal/DemoRibbon";
 import { Disclaimer } from "@/components/legal/Disclaimer";
 import { Card, StatCard } from "@/components/ui/Card";
-import { PageHeader } from "@/components/ui/layout";
 import { ProgressBar } from "@/components/ui/Progress";
 import { QueryState } from "@/components/ui/QueryState";
 import { useBusiness } from "@/context/BusinessContext";
@@ -18,6 +17,7 @@ import { deadlineState, needingAttention } from "@/features/deadlines/state";
 import { useEvidenceList } from "@/features/evidence/queries";
 import { useSources } from "@/features/knowledge/queries";
 import { daysBetween, todayIso } from "@/lib/dates";
+import { greetingFor } from "@/lib/greeting";
 
 const LINK = "font-semibold text-brand-text underline";
 const Nothing = ({ text }: { text: string }) => (
@@ -49,13 +49,27 @@ export function Overview() {
 
   return (
     <>
-      <PageHeader
-        title="Legal overview"
-        description={business.name}
-        actions={<DemoRibbon />}
-      />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-[13px] text-muted">
+            {new Date().toLocaleDateString("en-GB", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })}
+          </p>
+          <h2 className="text-[34px] leading-tight font-bold text-title">
+            {greetingFor(new Date().getHours())}, User
+          </h2>
+          <p className="text-sm text-muted">
+            Legal overview for {business.name}
+          </p>
+        </div>
+        <DemoRibbon />
+      </div>
       <Disclaimer />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Requirements done"
           value={total ? `${total.done} of ${total.applicable}` : "–"}
@@ -67,7 +81,7 @@ export function Overview() {
           value={show(overdueActions?.length)}
         />
       </div>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Progress by category">
           <QueryState query={checklist}>
             {(entries) => {
@@ -105,11 +119,11 @@ export function Overview() {
               return rows.length === 0 ? (
                 <Nothing text="Nothing due in the next 30 days." />
               ) : (
-                <ul className="space-y-2 text-sm">
+                <ul className="divide-y divide-row text-sm">
                   {rows.map((d) => (
                     <li
                       key={d.id}
-                      className="flex flex-wrap items-center justify-between gap-2"
+                      className="flex flex-wrap items-center justify-between gap-2 py-3"
                     >
                       <Link href="/legal/deadlines" className={LINK}>
                         {d.title}
@@ -130,11 +144,11 @@ export function Overview() {
                 return rows.length === 0 ? (
                   <Nothing text="Nothing has been returned." />
                 ) : (
-                  <ul className="space-y-2 text-sm">
+                  <ul className="divide-y divide-row text-sm">
                     {rows.map((e) => (
                       <li
                         key={e.id}
-                        className="flex flex-wrap items-center justify-between gap-2"
+                        className="flex flex-wrap items-center justify-between gap-2 py-3"
                       >
                         <Link href={`/legal/evidence/${e.id}`} className={LINK}>
                           {e.title}
@@ -161,9 +175,9 @@ export function Overview() {
               return rows.length === 0 ? (
                 <Nothing text="No published guidance yet." />
               ) : (
-                <ul className="space-y-2 text-sm">
+                <ul className="divide-y divide-row text-sm">
                   {rows.map(({ source, version }) => (
-                    <li key={source.id}>
+                    <li key={source.id} className="py-3">
                       <Link
                         href={`/legal/knowledge/${source.id}`}
                         className={LINK}

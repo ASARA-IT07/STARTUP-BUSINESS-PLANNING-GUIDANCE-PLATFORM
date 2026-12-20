@@ -58,7 +58,7 @@ export function Modal(props: DialogProps) {
   return (
     <BaseDialog
       {...props}
-      className="m-auto w-[min(32rem,92vw)] rounded-xl p-5"
+      className="m-auto w-[min(32rem,92vw)] rounded-card p-6"
     />
   );
 }

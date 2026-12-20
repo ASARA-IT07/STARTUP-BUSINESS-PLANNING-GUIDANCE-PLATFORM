@@ -513,6 +513,7 @@ model Conversation {
   userId        String
   title         String
   archivedAt    DateTime? @db.Timestamptz(3)
+  pinned        Boolean   @default(false)
   lastMessageAt DateTime  @db.Timestamptz(3)
 
   messages Message[]

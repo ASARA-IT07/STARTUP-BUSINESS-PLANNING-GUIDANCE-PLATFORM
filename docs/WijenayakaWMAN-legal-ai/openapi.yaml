@@ -1407,6 +1407,98 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/conversations/{conversationId}/pin:
+    patch:
+      operationId: assistant.pinConversation
+      tags:
+        - assistant
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: assistant.unpinConversation
+      tags:
+        - assistant
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/conversations/{conversationId}:
+    delete:
+      operationId: assistant.deleteConversation
+      tags:
+        - assistant
+      x-role: OWNER
+      description: Removes the conversation, its messages and any reports on its answers.
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
   /businesses/{businessId}/feedback:
     get:
       operationId: assistant.listFeedback
@@ -3526,6 +3618,7 @@ components:
           required:
             - title
             - archivedAt
+            - pinned
             - lastMessageAt
           properties:
             title:
@@ -3535,6 +3628,8 @@ components:
                 - type: string
                   format: date
                 - type: 'null'
+            pinned:
+              type: boolean
             lastMessageAt:
               type: string
     Message:
@@ -3594,6 +3689,10 @@ components:
           anyOf:
             - type: string
             - type: 'null'
+        localHour:
+          type: integer
+          minimum: 0
+          maximum: 23
     FeedbackInput:
       type: object
       required:

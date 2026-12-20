@@ -120,7 +120,7 @@ export function ExportPreview() {
           return (
             <article
               aria-label="Preview"
-              className="space-y-4 rounded-xl border border-line-soft bg-white p-4 print:border-0 print:p-0"
+              className="card-surface space-y-4 p-6 print:border-0 print:p-0 print:shadow-none"
             >
               <header className="space-y-2">
                 <h2 className="text-xl font-bold text-heading">

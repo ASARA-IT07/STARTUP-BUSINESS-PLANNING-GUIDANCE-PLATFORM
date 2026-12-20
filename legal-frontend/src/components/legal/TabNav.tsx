@@ -20,7 +20,7 @@ export function TabNav() {
   return (
     <nav
       aria-label="Legal sections"
-      className="overflow-x-auto border-b border-line-soft print:hidden"
+      className="overflow-x-auto border-b border-edge bg-white print:hidden"
     >
       <ul className="flex gap-2 px-4 py-2 sm:px-8">
         {tabs.map((tab) => {

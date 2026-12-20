@@ -25,7 +25,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   const allowed = rolesFor(pathname);
   // Changing the key discards page state, so one business's data never shows under another.
   const content = (
-    <div key={business.businessId} className="space-y-4">
+    <div key={business.businessId} className="space-y-6">
       {children}
     </div>
   );
@@ -38,7 +38,7 @@ function Frame({ children }: { children: React.ReactNode }) {
       >
         Skip to content
       </a>
-      <aside className="sticky top-0 hidden h-dvh w-[260px] shrink-0 border-r border-gray-200 shadow-sm lg:block print:hidden">
+      <aside className="sticky top-0 hidden h-dvh w-[260px] shrink-0 border-r border-edge lg:block print:hidden">
         <Sidebar />
       </aside>
       <Drawer
@@ -59,7 +59,7 @@ function Frame({ children }: { children: React.ReactNode }) {
         <main
           id="legal-main"
           tabIndex={-1}
-          className="flex-1 space-y-4 p-4 sm:p-8"
+          className="flex-1 space-y-6 p-4 sm:p-8"
         >
           {allowed ? <RoleGate allow={allowed}>{content}</RoleGate> : content}
         </main>

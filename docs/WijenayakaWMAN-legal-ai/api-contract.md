@@ -140,11 +140,17 @@ Only versions that have been published may be returned, by any of these.
 | `assistant.listMessages(businessId, conversationId)` | Message[] | Not found for another business |
 | `assistant.ask(businessId, question, events)` | conversationId | Saves the question first; streams (SSE); answers only from current published passages with numbered citations and version dates; no match gives status not_available without calling the model; never reads evidence files; never says compliant or legally approved |
 | `assistant.retry(businessId, messageId, onText)` | nothing | Failed answers only |
-| `assistant.renameConversation / setArchived` | Conversation | Title 1 to 80 characters; no delete |
+| `assistant.renameConversation / setArchived` | Conversation | Title 1 to 80 characters |
+| `assistant.pinConversation / unpinConversation(businessId, conversationId)` | Conversation | Sets `pinned`; pinned conversations are listed first |
+| `assistant.deleteConversation(businessId, conversationId)` | nothing | Removes the conversation, its messages, citations, feedback and reports for good; not found for another business |
 | `assistant.saveFeedback(businessId, messageId, input)` | AnswerFeedback | Assistant answers only; one per answer; an issue needs a comment; goes to the Curator queue |
 | `assistant.listFeedback(businessId)` | AnswerFeedback[] | Owner's own |
 
-`Message` has `facts` (checklist records, shown apart from legal claims) and `requirementId`. A question is at most 1000 characters.
+`Message` has `facts` (checklist records, shown apart from legal claims) and `requirementId`. A question is at most 1000 characters and may carry `localHour` (0 to 23, the user's clock).
+
+Greetings, thanks and goodbyes (at most 6 words, all of them greeting words) are answered by fixed rules before any search or model call: status `done`, no citations, saved and streamed like any answer. They name the business when known. Anything mixed with a question goes to the search.
+
+The general-guidance disclaimer was removed from the assistant on Akila's request (20 December 2026).
 
 ### Curator (role CURATOR only, checked on every call)
 

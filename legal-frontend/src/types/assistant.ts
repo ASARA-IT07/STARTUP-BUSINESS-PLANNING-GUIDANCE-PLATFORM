@@ -3,6 +3,8 @@ import type { BusinessOwned, Citation } from "@/types/common";
 export interface Conversation extends BusinessOwned {
   title: string;
   archivedAt: string | null;
+  // Pinned conversations are listed first.
+  pinned: boolean;
   lastMessageAt: string;
 }
 
@@ -22,6 +24,8 @@ export interface Question {
   conversationId: string | null;
   question: string;
   requirementId: string | null;
+  // The hour on the user's clock, so a greeting fits their time of day.
+  localHour?: number;
 }
 
 export interface FeedbackInput {

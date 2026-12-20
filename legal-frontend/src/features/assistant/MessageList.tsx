@@ -7,6 +7,8 @@ import { citationPath } from "@/features/knowledge/reading";
 import type { Message } from "@/types/assistant";
 
 export function Citations({ message }: { message: Message }) {
+  // Greetings and Not available have no sources, so no empty list is drawn.
+  if (message.citations.length === 0) return null;
   return (
     <ul className="space-y-1 text-xs">
       {message.citations.map((c) => (
@@ -81,9 +83,6 @@ function Answer({
         </div>
       )}
       <Citations message={message} />
-      <p className="text-xs text-muted">
-        General guidance only, not legal advice.
-      </p>
       <FeedbackBar messageId={message.id} />
     </div>
   );
@@ -107,8 +106,8 @@ export function MessageList({
           key={message.id}
           className={
             message.role === "user"
-              ? "ml-6 rounded-xl bg-tint p-3"
-              : "mr-2 rounded-xl border border-line-soft bg-white p-3"
+              ? "ml-6 rounded-card bg-tint px-5 py-4"
+              : "card-surface mr-2 p-6"
           }
         >
           <p className="mb-1 text-xs font-bold text-muted">

@@ -34,6 +34,8 @@ export function useFeedback() {
 export type AssistantChange =
   | { type: "rename"; id: string; title: string }
   | { type: "archive"; id: string; archived: boolean }
+  | { type: "pin"; id: string; pinned: boolean }
+  | { type: "delete"; id: string }
   | { type: "feedback"; messageId: string; input: FeedbackInput };
 
 export function useAssistantChange() {
@@ -46,9 +48,22 @@ export function useAssistantChange() {
         await api.renameConversation(businessId, change.id, change.title);
       else if (change.type === "archive")
         await api.setArchived(businessId, change.id, change.archived);
+      else if (change.type === "pin")
+        await (change.pinned ? api.pinConversation : api.unpinConversation)(
+          businessId,
+          change.id,
+        );
+      else if (change.type === "delete")
+        await api.deleteConversation(businessId, change.id);
       else await api.saveFeedback(businessId, change.messageId, change.input);
     },
-    onSuccess: () =>
-      client.invalidateQueries({ queryKey: queryKeys.business(businessId) }),
+    // After a delete, only the list is loaded again: the messages are gone.
+    onSuccess: (_, change) =>
+      client.invalidateQueries({
+        queryKey:
+          change.type === "delete"
+            ? queryKeys.business(businessId, "conversations")
+            : queryKeys.business(businessId),
+      }),
   });
 }

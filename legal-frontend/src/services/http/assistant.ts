@@ -60,6 +60,21 @@ export const assistant: AssistantService = {
       `${base(businessId)}/conversations/${id(conversationId)}/archived`,
       { method: "PUT", role, body: { archived } },
     ),
+  pinConversation: (businessId, conversationId) =>
+    request(`${base(businessId)}/conversations/${id(conversationId)}/pin`, {
+      method: "PATCH",
+      role,
+    }),
+  unpinConversation: (businessId, conversationId) =>
+    request(`${base(businessId)}/conversations/${id(conversationId)}/pin`, {
+      method: "DELETE",
+      role,
+    }),
+  deleteConversation: (businessId, conversationId) =>
+    request(`${base(businessId)}/conversations/${id(conversationId)}`, {
+      method: "DELETE",
+      role,
+    }),
   listFeedback: (businessId) =>
     request(`${base(businessId)}/feedback`, { role }),
   saveFeedback: (businessId, messageId, feedback) =>

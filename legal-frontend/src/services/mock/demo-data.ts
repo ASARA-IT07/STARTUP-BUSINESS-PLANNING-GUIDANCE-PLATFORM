@@ -492,6 +492,7 @@ export function createDemoData(today: Date, reviewOn = true) {
     ...owned(`conv-${businessId}`, businessId),
     title: businessId === A ? "Demo permit question" : "Demo return question",
     archivedAt: null,
+    pinned: false,
     lastMessageAt: day(-2),
   }));
   const messages: Message[] = conversations.flatMap((conversation) => {

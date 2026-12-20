@@ -46,6 +46,9 @@ A **Guidance updated** label means the cited wording or the evidence asked for h
 - **Not available** means the published sources do not answer your question.
 - Facts labelled **From your records** come from your checklist.
 - **Report an issue** sends a wrong answer to the content curator, without your business's name.
+- Answers show no disclaimer line. They are still general guidance, not legal advice: check the cited source before you act.
+- Say hello or thank you and it replies straight away, without searching.
+- The **⋯** button beside a conversation pins, renames, archives or deletes it. **Delete cannot be undone** and also removes any report on its answers.
 
 ## Content curators
 The official file must be a PDF. Each new version needs its own.

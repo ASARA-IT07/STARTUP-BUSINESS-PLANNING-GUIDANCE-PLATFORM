@@ -159,7 +159,7 @@ function Board({
                 return (
                   <article
                     key={action.id}
-                    className="space-y-2 rounded-xl border border-line-soft bg-white p-3 text-sm"
+                    className="card-surface space-y-2 p-5 text-sm"
                   >
                     <h4 className="font-bold break-words text-heading">
                       {action.title}

@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { ENV } from "../../config/config.module.js";
+import { BusinessModule } from "../business/business.module.js";
 import { ChecklistModule } from "../checklist/checklist.module.js";
 import { createProvider } from "./ai-models.js";
 import { AssistantController } from "./assistant.controller.js";
@@ -11,7 +12,7 @@ import { RateLimit } from "./rate-limit.js";
 import { ReportsController } from "./reports.controller.js";
 
 @Module({
-  imports: [ChecklistModule, IndexingModule],
+  imports: [BusinessModule, ChecklistModule, IndexingModule],
   controllers: [AssistantController, ReportsController],
   providers: [
     AssistantService,

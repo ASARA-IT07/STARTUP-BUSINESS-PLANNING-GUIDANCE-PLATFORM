@@ -8,7 +8,7 @@ export function RequirementCard({ entry }: { entry: ChecklistEntry }) {
   const { item, requirement } = entry;
   const unknown = item.applicability === "unknown";
   return (
-    <li className="rounded-xl border border-line-soft bg-white p-4 shadow-sm">
+    <li className="card-surface card-lift p-6">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <Link
           href={`/legal/checklist/${requirement.id}`}

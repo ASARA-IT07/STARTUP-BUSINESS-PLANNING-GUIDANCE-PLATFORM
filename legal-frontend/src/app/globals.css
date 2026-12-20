@@ -18,15 +18,60 @@
   --color-accent-border: #5b8461;
   --color-accent-strong: #3f6b4a;
   --color-ink: #1f4d3f;
-  --color-muted: #52665a;
+  --color-muted: #5b6b62;
   --color-field: #f3f6f1;
   --color-field-border: #d3dccd;
   --color-danger: #b3261e;
+  /* The card look, shared with the team's Marketing page. */
+  --color-page: #f3f5f2;
+  --color-edge: #e3e6e1;
+  --color-card-edge: #e8ece6;
+  --color-row: #eef1ec;
+  --color-title: #1f2a24;
+  /* Status chips: soft background, darker text. */
+  --color-ok-soft: #e1f0e6;
+  --color-ok-ink: #1d5638;
+  --color-due-soft: #fdf0d5;
+  --color-due-ink: #7a4a00;
+  --color-late-soft: #fbe4e2;
+  --color-late-ink: #8f1d17;
+  --color-idle-soft: #eceeed;
+  --color-idle-ink: #48534d;
+  --radius-card: 24px;
+  --shadow-card:
+    0 1px 2px rgb(16 24 20 / 0.04), 0 8px 24px rgb(16 24 20 / 0.06);
+  --shadow-card-hover:
+    0 2px 4px rgb(16 24 20 / 0.06), 0 12px 32px rgb(16 24 20 / 0.1);
+  --shadow-round: 0 3px 8px rgb(47 93 80 / 0.3);
   --font-sans: Arial, Helvetica, sans-serif;
 }
 
-body {
+@utility card-surface {
   background: #ffffff;
+  border: 1px solid var(--color-card-edge);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+/* For cards that can be clicked. */
+@utility card-lift {
+  transition:
+    box-shadow 0.15s,
+    transform 0.15s;
+  &:hover {
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-1px);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+    &:hover {
+      transform: none;
+    }
+  }
+}
+
+body {
+  background: var(--color-page);
   color: #27272a;
   font-family: var(--font-sans);
 }

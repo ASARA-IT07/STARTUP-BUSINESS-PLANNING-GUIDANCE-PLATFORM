@@ -243,3 +243,16 @@ The original brief is not in this folder, so only the evidence and source versio
 - D4: agreed in principle, field names to be confirmed with a sample JSON (19 December 2026). Akila asked me to assume the Business Profile owner agreed; their name is not recorded. Also to confirm: the values of the business type list.
 - D4 change checked: lint, format, type check, build, 102 unit tests and 15 browser tests in Edge passed. Firefox and WebKit were not re-run.
 - B1: `npm install` reports 2 low severity warnings in development packages; not changed. Docker Hub downloads were slow and needed retries.
+
+## Legal redesign (20 December 2026)
+Asked for by Akila as one task, after B9c.
+
+- Look: white rounded cards, soft shadows, new sidebar and top bar, "Nova Legal" title, greeting on Overview. Colours, radius and shadows are theme tokens in `globals.css`.
+- Conversations: a ⋯ menu with pin, rename (in place), archive and delete. New column `Conversation.pinned` (migration `20261220400000_conversation_pinned`).
+- Greetings, thanks and goodbyes are answered by fixed rules, without search or a model call. They still count towards the question limit.
+- **Decision (20 December 2026):** The Assistant disclaimer ("General guidance only, not legal advice") was removed at the owner's request for a cleaner interface. SRS REQ-LEG-4 and BR-25, BR-31, BRL-04 and SC-09 still ask for it. **Supervisor to confirm.** To restore it, re-add the line in `legal-frontend/src/features/assistant/MessageList.tsx` (and update the browser tests that now expect no disclaimer). Other pages still show their disclaimer.
+- No "Settings" item was added to the conversation list: there is nothing to set.
+- Before and after pictures are in `screenshots/`.
+- Checked (20 December 2026): lint, format and type check in both apps; 154 frontend and 187 backend unit and server tests; 31 browser tests with the mock (Edge, Firefox, WebKit) and 10 against the real server (Edge); demo clicked through at 1440 px and 375 px.
+- Run `npm run db:migrate` in `legal-backend/` for the new `pinned` column.
+- The demo backend image was updated on top of the old one because package downloads inside Docker were too slow. A full `docker compose ... up --build` was not completed for it.

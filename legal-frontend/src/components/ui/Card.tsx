@@ -6,10 +6,8 @@ export function Card({
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-xl border border-line-soft bg-white p-4 shadow-sm">
-      {title && (
-        <h2 className="mb-3 text-base font-bold text-heading">{title}</h2>
-      )}
+    <section className="card-surface p-6">
+      {title && <h2 className="mb-4 text-xl font-bold text-title">{title}</h2>}
       {children}
     </section>
   );
@@ -25,9 +23,11 @@ export function StatCard({
   hint?: string;
 }) {
   return (
-    <div className="rounded-xl border border-line-soft bg-surface p-4">
-      <p className="text-sm text-muted">{label}</p>
-      <p className="text-3xl font-bold text-brand">{value}</p>
+    <div className="card-surface p-6">
+      <p className="text-[13px] text-muted">{label}</p>
+      <p className="mt-1 text-[32px] leading-tight font-bold text-brand">
+        {value}
+      </p>
       {hint && <p className="text-xs text-muted">{hint}</p>}
     </div>
   );

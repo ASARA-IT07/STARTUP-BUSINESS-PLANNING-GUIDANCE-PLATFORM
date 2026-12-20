@@ -153,4 +153,43 @@ describe("assistant", () => {
     expect(all).toHaveLength(1);
     expect(all[0]).toMatchObject({ rating: "helpful", status: "open" });
   });
+
+  it("answers a greeting without searching, naming the business", async () => {
+    const { reply, services } = await ask("hi");
+    const { name } = await services.business.getBusiness(A);
+    expect(reply).toMatchObject({ status: "done", citations: [] });
+    expect(reply.content).toContain(name);
+  });
+
+  it("searches when a greeting comes with a question", async () => {
+    const { reply } = await ask("hi, how do I register?");
+    expect(reply.citations.length).toBeGreaterThan(0);
+  });
+
+  it("pins, unpins and deletes, only for the business that owns it", async () => {
+    const { id, reply, services } = await ask("register");
+    const { assistant } = services;
+    expect(await assistant.pinConversation(A, id)).toMatchObject({
+      pinned: true,
+    });
+    expect(await assistant.unpinConversation(A, id)).toMatchObject({
+      pinned: false,
+    });
+    await assistant.saveFeedback(A, reply.id, {
+      issueType: "Other",
+      comment: "Unclear",
+    });
+    for (const call of [
+      () => assistant.pinConversation(B, id),
+      () => assistant.unpinConversation(B, id),
+      () => assistant.deleteConversation(B, id),
+    ]) {
+      await expect(call()).rejects.toThrow(NotFoundError);
+    }
+    await assistant.deleteConversation(A, id);
+    await expect(assistant.listMessages(A, id)).rejects.toThrow(NotFoundError);
+    const left = await assistant.listConversations(A);
+    expect(left.map((c) => c.id)).not.toContain(id);
+    expect(await assistant.listFeedback(A)).toEqual([]);
+  });
 });

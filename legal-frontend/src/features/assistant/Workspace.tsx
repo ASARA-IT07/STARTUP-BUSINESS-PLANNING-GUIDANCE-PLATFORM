@@ -3,7 +3,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { DemoRibbon } from "@/components/legal/DemoRibbon";
-import { Disclaimer } from "@/components/legal/Disclaimer";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { TextArea } from "@/components/ui/fields";
@@ -92,7 +91,12 @@ export function Workspace({
     void run(() =>
       services.assistant.ask(
         businessId,
-        { conversationId: activeId, question, requirementId },
+        {
+          conversationId: activeId,
+          question,
+          requirementId,
+          localHour: new Date().getHours(),
+        },
         {
           onStart: (id) => {
             type("");
@@ -114,7 +118,6 @@ export function Workspace({
         description={`Answering for ${business.name}`}
         actions={<DemoRibbon />}
       />
-      <Disclaimer />
       <p className="text-sm text-muted">
         {process.env.NEXT_PUBLIC_API_MODE === "http"
           ? "Answers come from published sources. Check the source before you act."

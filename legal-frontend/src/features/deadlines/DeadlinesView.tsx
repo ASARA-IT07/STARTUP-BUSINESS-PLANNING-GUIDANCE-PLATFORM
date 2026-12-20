@@ -97,10 +97,7 @@ function View({
     const requirement = requirementOf(d.requirementId);
     const own = d.type === "internal" && !d.evidenceId;
     return (
-      <li
-        key={d.id}
-        className="space-y-2 rounded-xl border border-line-soft bg-white p-3 text-sm"
-      >
+      <li key={d.id} className="card-surface space-y-2 p-5 text-sm">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <h3 className="font-bold break-words text-heading">{d.title}</h3>
           <Badge tone={TONES[current]}>{current}</Badge>

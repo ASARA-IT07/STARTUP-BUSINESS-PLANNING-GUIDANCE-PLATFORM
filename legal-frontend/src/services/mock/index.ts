@@ -308,6 +308,8 @@ export function createMockServices(
       entries,
       today: () => todayIso(now()),
       isDown: assistantDown,
+      businessName: (businessId) =>
+        DEMO_BUSINESSES.find((b) => b.businessId === businessId)?.name,
       // No pauses between words outside a browser, so tests run quickly.
       delay: typeof window === "undefined" ? 0 : 40,
     }),

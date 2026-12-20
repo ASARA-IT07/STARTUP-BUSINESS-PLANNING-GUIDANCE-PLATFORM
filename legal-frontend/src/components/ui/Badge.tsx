@@ -1,9 +1,9 @@
 const TONES = {
-  neutral: "border-line-soft bg-surface text-muted",
-  info: "border-line bg-field text-heading",
-  success: "border-accent-border bg-tint text-brand-deep",
-  warning: "border-amber-600 bg-white text-amber-700",
-  danger: "border-danger bg-red-50 text-danger",
+  neutral: "bg-idle-soft text-idle-ink",
+  info: "bg-tint text-heading",
+  success: "bg-ok-soft text-ok-ink",
+  warning: "bg-due-soft text-due-ink",
+  danger: "bg-late-soft text-late-ink",
 };
 
 export type Tone = keyof typeof TONES;
@@ -18,7 +18,7 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-semibold ${TONES[tone]}`}
+      className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold ${TONES[tone]}`}
     >
       {children}
     </span>

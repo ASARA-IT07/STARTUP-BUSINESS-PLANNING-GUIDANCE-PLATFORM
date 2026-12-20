@@ -8,6 +8,7 @@ import {
 import { PrismaService } from "../../database/prisma.service.js";
 import type { Message } from "../../generated/prisma/client.js";
 import type { CurrentUser } from "../auth/current-user.js";
+import { BusinessContext } from "../business/business-context.js";
 import { ChecklistService } from "../checklist/checklist.service.js";
 import {
   checkCitations,
@@ -29,6 +30,7 @@ import { Embedder } from "./embedder.js";
 import { LlmProvider, quotePassages } from "./llm-provider.js";
 import { RateLimit } from "./rate-limit.js";
 import { retrieve, type Passage } from "./retrieval.js";
+import { smallTalk } from "./small-talk.js";
 
 // The owner's own conversations. Every lookup uses the business and the person.
 // Evidence is never read here.
@@ -42,6 +44,7 @@ export class AssistantService implements OnApplicationBootstrap {
     private readonly provider: LlmProvider,
     private readonly limit: RateLimit,
     private readonly embedder: Embedder,
+    private readonly businesses: BusinessContext,
   ) {}
 
   // An answer cut off by a restart would otherwise stay "streaming" for ever.
@@ -109,9 +112,29 @@ export class AssistantService implements OnApplicationBootstrap {
     return conversationView(row);
   }
 
+  async setPinned(
+    user: CurrentUser,
+    businessId: string,
+    conversationId: string,
+    pinned: boolean,
+  ) {
+    await this.conversation(user, businessId, conversationId);
+    const row = await this.db.conversation.update({
+      where: { id: conversationId },
+      data: { pinned },
+    });
+    return conversationView(row);
+  }
+
+  // Its messages, sources, ratings and reports go with it (database cascade).
+  async remove(user: CurrentUser, businessId: string, conversationId: string) {
+    await this.conversation(user, businessId, conversationId);
+    await this.db.conversation.delete({ where: { id: conversationId } });
+  }
+
   // Saves the question and an empty answer, so a question is never lost.
   async ask(user: CurrentUser, businessId: string, request: Question) {
-    const { question, requirementId, conversationId } = request;
+    const { question, requirementId, conversationId, localHour } = request;
     // Refused before anything is saved or counted.
     if (conversationId)
       await this.conversation(user, businessId, conversationId);
@@ -156,7 +179,7 @@ export class AssistantService implements OnApplicationBootstrap {
           status: "streaming",
         },
       });
-      return { reply, question };
+      return { reply, question, localHour };
     });
   }
 
@@ -193,25 +216,44 @@ export class AssistantService implements OnApplicationBootstrap {
   // Writes the answer, telling onText the whole text so far. Returns it saved.
   async answer(
     user: CurrentUser,
-    { reply, question }: { reply: Message; question: string },
+    {
+      reply,
+      question,
+      localHour,
+    }: { reply: Message; question: string; localHour?: number },
     onText: (text: string) => void,
   ) {
     try {
-      await this.write(user, reply, question, onText);
+      const chat = await this.chat(reply.businessId, question, localHour);
+      if (chat) {
+        onText(chat);
+        await this.db.message.update({
+          where: { id: reply.id },
+          data: { content: chat, status: "done" },
+        });
+      } else await this.write(user, reply, question, onText);
     } catch (error) {
       // The reason only: a provider's error object can hold what was sent.
       const reason = error instanceof Error ? error.message : String(error);
       this.log.error(`Could not answer message ${reply.id}: ${reason}`);
-      await this.db.message.update({
+      // updateMany: the conversation may have been deleted meanwhile.
+      await this.db.message.updateMany({
         where: { id: reply.id },
         data: { status: "failed", content: UNAVAILABLE },
       });
     }
-    const row = await this.db.message.findUniqueOrThrow({
+    const row = await this.db.message.findUnique({
       where: { id: reply.id },
       include: messageParts,
     });
-    return messageView(this.db, row);
+    return row ? messageView(this.db, row) : {};
+  }
+
+  // A reply to a greeting or thanks, or null for a real question.
+  private async chat(businessId: string, question: string, localHour?: number) {
+    if (!smallTalk(question)) return null;
+    const businessName = await this.businesses.nameOf(businessId);
+    return smallTalk(question, { businessName, localHour });
   }
 
   private async write(

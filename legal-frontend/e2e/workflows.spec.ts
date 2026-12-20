@@ -198,12 +198,85 @@ test("W7 assistant cites sources or says Not available", async ({ page }) => {
       .getByRole("link", { name: /\[1\] Demo/ })
       .first(),
   ).toBeVisible();
-  await expect(
-    main(page).getByText("General guidance only, not legal advice.").first(),
-  ).toBeVisible();
   await box.fill("What is the weather today?");
   await box.press("Enter");
   await expect(
     main(page).getByText("Not available", { exact: true }),
   ).toBeVisible();
+  // The disclaimer was removed from the assistant (Akila, 20 December 2026):
+  // neither a cited answer nor Not available may show one.
+  await expect(
+    main(page).getByText(/general guidance|legal advice/i),
+  ).toHaveCount(0);
+});
+
+test("W8 owner greets the assistant and tidies conversations", async ({
+  page,
+}) => {
+  await signIn(page);
+  await open(page, "/legal/assistant");
+  const box = main(page).getByLabel("Your question");
+  const say = async (text: string, reply: RegExp) => {
+    await box.fill(text);
+    // Enter is ignored while the last answer is still being saved.
+    await expect(button(page, "Ask")).toBeEnabled();
+    await box.press("Enter");
+    await expect(
+      main(page).getByRole("listitem").getByText(reply),
+    ).toBeVisible();
+  };
+  await say(
+    "hiii!! 👋",
+    /How can I help with|What would you like to check|Ask me anything about/,
+  );
+  await say("thanks", /You're welcome|My pleasure|Happy to help/);
+  await say("bye", /Goodbye|Bye for now/);
+  await expect(main(page).getByText("Not available")).toHaveCount(0);
+  await box.fill("hi how do I register?");
+  // Enter is ignored while the last answer is still being saved.
+  await expect(button(page, "Ask")).toBeEnabled();
+  await box.press("Enter");
+  // A question after a greeting is searched, so the answer links its source.
+  await expect(
+    main(page)
+      .getByRole("link", { name: /\[1\] Demo/ })
+      .first(),
+  ).toBeVisible();
+
+  const menu = async (title: string, item: string) => {
+    await button(page, `Options for ${title}`).click();
+    await page.getByRole("menuitem", { name: item, exact: true }).click();
+  };
+  await button(page, "Options for hiii!! 👋").press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Pin" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
+  await expect(page.getByRole("menuitem", { name: "Rename" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Options for hiii!! 👋")).toBeFocused();
+
+  await menu("hiii!! 👋", "Pin");
+  await expect(
+    page.getByRole("region", { name: "Pinned conversations" }),
+  ).toContainText("hiii");
+
+  await menu("hiii!! 👋", "Rename");
+  const title = page.getByLabel("Conversation title");
+  await title.fill("");
+  await title.press("Enter");
+  await expect(main(page).getByText("1 to 80 characters")).toBeVisible();
+  await title.fill("Greeting chat");
+  await title.press("Enter");
+  await expect(button(page, "Options for Greeting chat")).toBeFocused();
+
+  await menu("Greeting chat", "Archive");
+  await confirm(page, "Archive");
+  await button(page, "Archived").click();
+  await menu("Greeting chat", "Unarchive");
+  await button(page, "Chats").click();
+
+  await menu("Greeting chat", "Delete");
+  await expect(page.getByRole("dialog")).toContainText("This can't be undone.");
+  await confirm(page, "Delete");
+  await page.waitForURL(/\/legal\/assistant$/);
+  await expect(button(page, "Options for Greeting chat")).toHaveCount(0);
 });

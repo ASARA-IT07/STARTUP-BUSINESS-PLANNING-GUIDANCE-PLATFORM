@@ -1,16 +1,15 @@
 "use client";
 
 import { Bell, Menu, User } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useToast } from "@/components/ui/Toast";
-import { BRAND_NAME } from "@/config/brand";
 import { useAuth } from "@/context/AuthContext";
 import { useReminders } from "@/features/deadlines/queries";
 import { reminderDue } from "@/features/deadlines/rules";
 import { todayIso } from "@/lib/dates";
 
 const ROUND =
-  "flex size-10 items-center justify-center rounded-full border-[1.5px] border-accent-border bg-accent text-ink shadow-[0_3px_5px_rgba(47,93,80,0.3)] transition hover:bg-accent-hover";
+  "flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-soft text-white shadow-round transition hover:bg-brand-text";
 
 // Reminders are the owner's, so other roles see no count.
 function NotificationBell() {
@@ -47,10 +46,20 @@ function NotificationBell() {
   );
 }
 
+// The area the page belongs to; the page itself has its own heading.
+function areaTitle(pathname: string): [string, string] {
+  if (pathname.startsWith("/legal/curator"))
+    return ["Content curation", "Prepare sources and templates"];
+  if (pathname.startsWith("/legal/review"))
+    return ["Legal review", "Check and publish"];
+  return ["Legal", "Documentation and compliance"];
+}
+
 export function TopNavbar({ onMenuClick }: { onMenuClick: () => void }) {
   const toast = useToast();
+  const [title, subtitle] = areaTitle(usePathname());
   return (
-    <header className="flex h-[88px] w-full shrink-0 items-center justify-between gap-3 border-b-2 border-line bg-white px-4 shadow-[0_2px_6px_rgba(47,93,80,0.08)] sm:px-8">
+    <header className="flex h-[88px] w-full shrink-0 items-center justify-between gap-3 border-b border-edge bg-white px-4 sm:px-8">
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -60,9 +69,12 @@ export function TopNavbar({ onMenuClick }: { onMenuClick: () => void }) {
         >
           <Menu size={24} aria-hidden="true" />
         </button>
-        <h1 className="text-xl font-bold tracking-tight text-heading">
-          {BRAND_NAME} Legal
-        </h1>
+        <div>
+          <h1 className="text-[28px] leading-tight font-bold text-brand">
+            {title}
+          </h1>
+          <p className="hidden text-[13px] text-muted sm:block">{subtitle}</p>
+        </div>
       </div>
       <div className="flex items-center gap-4">
         <button

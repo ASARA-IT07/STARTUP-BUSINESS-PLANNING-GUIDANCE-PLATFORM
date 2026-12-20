@@ -35,6 +35,16 @@ export interface AssistantService {
     conversationId: string,
     archived: boolean,
   ): Promise<Conversation>;
+  pinConversation(
+    businessId: string,
+    conversationId: string,
+  ): Promise<Conversation>;
+  unpinConversation(
+    businessId: string,
+    conversationId: string,
+  ): Promise<Conversation>;
+  // Removes the conversation and its messages for good.
+  deleteConversation(businessId: string, conversationId: string): Promise<void>;
   listFeedback(businessId: string): Promise<AnswerFeedback[]>;
   saveFeedback(
     businessId: string,
