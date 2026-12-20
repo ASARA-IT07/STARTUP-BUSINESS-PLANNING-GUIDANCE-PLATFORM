@@ -110,7 +110,8 @@ test("owner pages show the error state with a retry", async ({ page }) => {
     if (!shown) missing.push(path);
   }
   // These only hold an empty form until something is sent.
-  const forms = ["/legal/curator/sources/new"];
+  // Settings loads nothing from the server.
+  const forms = ["/legal/curator/sources/new", "/legal/settings"];
   expect(missing.filter((path) => !forms.includes(path))).toEqual([]);
 });
 
@@ -154,4 +155,62 @@ test("the development test switches are not in this build", async ({
       /Test settings|Signed in as|Person [AB]|Demo answers|Reset demo data/,
     );
   }
+});
+
+for (const width of [375, 1440]) {
+  test(`dark mode is readable at ${width}px`, async ({ page }) => {
+    test.setTimeout(180_000);
+    await page.setViewportSize({ width, height: 800 });
+    await page.emulateMedia({ colorScheme: "dark" });
+    await signIn(page);
+    const found: string[] = [];
+    for (const path of [
+      "/legal",
+      "/legal/checklist",
+      "/legal/assistant/conv-demo-biz-a",
+      "/legal/settings",
+    ]) {
+      await open(page, path);
+      await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+      const { violations } = await new AxeBuilder({ page })
+        .withRules(["color-contrast"])
+        .analyze();
+      for (const node of violations.flatMap((v) => v.nodes))
+        found.push(`${path} ${node.target.join(" ")} ${node.any[0]?.message}`);
+    }
+    expect(found).toEqual([]);
+  });
+}
+
+test("the chosen look is kept and applied before the page starts", async ({
+  page,
+}) => {
+  await signIn(page);
+  await open(page, "/legal/settings");
+  const html = page.locator("html");
+  await page.getByRole("radio", { name: "Dark" }).check();
+  await page.getByRole("radio", { name: "Large" }).check();
+  await page.getByRole("switch", { name: "Reduce motion" }).click();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  // With the app's scripts blocked, only the script in <head> can set these.
+  await page.route("**/_next/static/**/*.js", (route) => route.abort());
+  await page.reload();
+  await expect(html).toHaveAttribute("data-theme", "dark");
+  await expect(html).toHaveAttribute("data-text", "large");
+  await expect(html).toHaveAttribute("data-motion", "reduced");
+});
+
+test("team items in the sidebar go nowhere", async ({ page }) => {
+  await signIn(page);
+  await open(page, "/legal/checklist");
+  const sidebar = page.getByRole("complementary");
+  await expect(sidebar.getByText("Nova", { exact: true })).toBeVisible();
+  for (const name of ["Dashboard", "Tasks", "Money", "Log out"]) {
+    const item = sidebar.getByRole("button", { name, exact: true });
+    await expect(item).toHaveCSS("cursor", "pointer");
+    await item.click();
+    await expect(page).toHaveURL(/\/legal\/checklist$/);
+  }
+  await sidebar.getByRole("link", { name: "Settings" }).click();
+  await expect(page).toHaveURL(/\/legal\/settings$/);
 });

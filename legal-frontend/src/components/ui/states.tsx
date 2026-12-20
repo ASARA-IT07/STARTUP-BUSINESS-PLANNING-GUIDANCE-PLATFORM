@@ -14,7 +14,7 @@ function Panel({
   return (
     <div
       role={role}
-      className="flex flex-col items-center gap-2 rounded-card border border-dashed border-line bg-white px-4 py-10 text-center"
+      className="flex flex-col items-center gap-2 rounded-card border border-dashed border-line bg-card px-4 py-10 text-center"
     >
       <h2 className="text-base font-bold text-heading">{title}</h2>
       <p className="max-w-md text-sm text-muted">{message}</p>

@@ -3,7 +3,7 @@
 import { useId, useState, type ComponentProps } from "react";
 
 const CONTROL =
-  "w-full min-h-10 rounded-xl border border-field-border bg-field px-3 py-2 text-sm text-ink placeholder:text-muted focus:bg-white aria-invalid:border-danger";
+  "w-full min-h-10 rounded-xl border border-field-border bg-field px-3 py-2 text-sm text-ink placeholder:text-muted focus:bg-card aria-invalid:border-danger";
 
 interface FieldProps {
   label: string;
@@ -176,7 +176,7 @@ export function FilterChips({
           type="button"
           aria-pressed={option === value}
           onClick={() => onChange(option)}
-          className={`min-h-8 rounded-full border px-3 text-sm ${option === value ? "border-brand-soft bg-brand-soft text-white" : "border-line bg-white text-brand-text"}`}
+          className={`min-h-8 rounded-full border px-3 text-sm ${option === value ? "border-brand-soft bg-brand-soft text-white" : "border-line bg-card text-brand-text"}`}
         >
           {option}
         </button>

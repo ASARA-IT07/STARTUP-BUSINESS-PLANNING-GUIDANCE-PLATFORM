@@ -50,6 +50,16 @@ A **Guidance updated** label means the cited wording or the evidence asked for h
 - Say hello or thank you and it replies straight away, without searching.
 - The **⋯** button beside a conversation pins, renames, archives or deletes it. **Delete cannot be undone** and also removes any report on its answers.
 
+### Settings
+**Settings** at the bottom of the menu is saved in your browser only:
+- **Appearance:** Light, Dark, or System (follows your device).
+- **Text size:** Normal or Large.
+- **Reduce motion:** turns off movement and fading.
+- **Notifications:** a preview. The choice is saved but changes nothing yet.
+- **Account:** shows the demo person and role. Real sign-in comes later.
+
+Dashboard, Tasks, the other team pages and Log out do nothing yet.
+
 ## Content curators
 The official file must be a PDF. Each new version needs its own.
 

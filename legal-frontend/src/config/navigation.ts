@@ -51,9 +51,10 @@ export function isActiveTab(pathname: string, href: string) {
   return isHome ? pathname === href : isWithin(pathname, href);
 }
 
-// Roles allowed on a page. null means anyone (the development gallery).
+// Roles allowed on a page. null means anyone (settings, the development gallery).
 export function rolesFor(pathname: string): readonly Role[] | null {
   if (isWithin(pathname, "/legal/dev")) return null;
+  if (isWithin(pathname, "/legal/settings")) return null;
   const tabs = tabsFor(pathname);
   const match = [...tabs]
     .reverse()

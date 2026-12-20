@@ -96,7 +96,7 @@ export function ActionMenu({
           role="menu"
           aria-label={label}
           onKeyDown={keys}
-          className="absolute top-full right-0 z-20 mt-1 w-44 rounded-xl border border-edge bg-white p-1 shadow-card-hover"
+          className="absolute top-full right-0 z-20 mt-1 w-44 rounded-xl border border-edge bg-card p-1 shadow-card-hover"
         >
           {actions.map(({ label, icon: Icon, onSelect, danger }) => (
             <div key={label} role="none">

@@ -21,17 +21,38 @@ import { BRAND_NAME } from "@/config/brand";
 import { useAuth } from "@/context/AuthContext";
 import { useBusiness } from "@/context/BusinessContext";
 
-// Pages owned by teammates: shown for a familiar look, but not clickable here.
-function TeamItem({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
+const ITEM =
+  "group relative flex w-full cursor-pointer items-center gap-3 rounded-xl p-3 text-left text-base";
+// Hover and keyboard focus look like the current page.
+const IDLE = `${ITEM} text-brand-text hover:bg-brand-soft hover:font-bold hover:text-white hover:shadow-card-hover focus-visible:bg-brand-soft focus-visible:font-bold focus-visible:text-white`;
+const CURRENT = `${ITEM} bg-brand-soft font-bold text-white shadow-card-hover`;
+
+function Accent({ always = false }: { always?: boolean }) {
   return (
     <span
-      aria-disabled="true"
-      title="Not part of the Legal module"
-      className="flex items-center gap-3 rounded-xl p-3 text-base text-brand-text opacity-50"
-    >
+      aria-hidden="true"
+      className={`absolute inset-y-2 left-0 w-1 rounded-r bg-brand-text ${always ? "" : "hidden group-hover:block group-focus-visible:block"}`}
+    />
+  );
+}
+
+// Pages owned by teammates, and Log out until there is a real sign-in: shown for
+// a familiar look, and they go nowhere.
+function TeamItem({
+  icon: Icon,
+  label,
+  note = "Not part of the Legal module",
+}: {
+  icon: LucideIcon;
+  label: string;
+  note?: string;
+}) {
+  return (
+    <button type="button" title={note} className={IDLE}>
+      <Accent />
       <Icon size={20} aria-hidden="true" />
       {label}
-    </span>
+    </button>
   );
 }
 
@@ -53,15 +74,9 @@ function LegalItem({
       href={href}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      className={
-        active
-          ? "relative flex items-center gap-3 rounded-xl bg-brand-soft p-3 text-base font-bold text-white shadow-card-hover"
-          : "flex items-center gap-3 rounded-xl p-3 text-base text-brand-text hover:bg-tint"
-      }
+      className={active ? CURRENT : IDLE}
     >
-      {active && (
-        <span className="absolute inset-y-2 left-0 w-1 rounded-r bg-brand-text" />
-      )}
+      <Accent always={active} />
       <Icon size={20} aria-hidden="true" />
       {label}
     </Link>
@@ -74,11 +89,12 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { business } = useBusiness();
   const inCurator = pathname.startsWith("/legal/curator");
   const inReview = pathname.startsWith("/legal/review");
+  const inSettings = pathname.startsWith("/legal/settings");
 
   return (
     <div className="flex h-full flex-col bg-sidebar">
       <p className="py-7 text-center text-[34px] leading-tight font-bold text-brand">
-        {BRAND_NAME} Legal
+        {BRAND_NAME}
       </p>
       {business.businessId && (
         <>
@@ -101,7 +117,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             href="/legal"
             icon={Check}
             label="Legal"
-            active={!inCurator && !inReview}
+            active={!inCurator && !inReview && !inSettings}
             onNavigate={onNavigate}
           />
           {hasAnyRole(["CURATOR"]) && (
@@ -126,8 +142,18 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
       <div className="mx-6 border-t border-edge" />
       <div className="flex flex-col px-5 py-3">
-        <TeamItem icon={Settings} label="Settings" />
-        <TeamItem icon={LogOut} label="Log out" />
+        <LegalItem
+          href="/legal/settings"
+          icon={Settings}
+          label="Settings"
+          active={inSettings}
+          onNavigate={onNavigate}
+        />
+        <TeamItem
+          icon={LogOut}
+          label="Log out"
+          note="Sign-in is not connected yet"
+        />
       </div>
     </div>
   );

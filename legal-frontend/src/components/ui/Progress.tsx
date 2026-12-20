@@ -18,7 +18,7 @@ export function ProgressBar({
         aria-label={label}
         max={100}
         value={percent}
-        className="h-2 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-brand [&::-webkit-progress-bar]:bg-line-soft [&::-webkit-progress-value]:bg-brand"
+        className="h-2 w-full overflow-hidden rounded-full [&::-moz-progress-bar]:bg-bar [&::-webkit-progress-bar]:bg-line-soft [&::-webkit-progress-value]:bg-bar"
       />
     </div>
   );
@@ -38,10 +38,10 @@ export function ProgressRing({
       aria-label={`${label}: ${percent}%`}
       className="grid size-20 place-items-center rounded-full"
       style={{
-        background: `conic-gradient(var(--color-brand) ${percent}%, var(--color-line-soft) 0)`,
+        background: `conic-gradient(var(--color-bar) ${percent}%, var(--color-line-soft) 0)`,
       }}
     >
-      <span className="grid size-14 place-items-center rounded-full bg-white text-sm font-bold text-brand">
+      <span className="grid size-14 place-items-center rounded-full bg-card text-sm font-bold text-brand">
         {percent}%
       </span>
     </div>

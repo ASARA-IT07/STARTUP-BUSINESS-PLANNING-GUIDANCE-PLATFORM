@@ -140,7 +140,7 @@ export function History({ activeId }: { activeId: string | null }) {
                 stopRenaming(c.id);
               }
             }}
-            className="w-full rounded-lg border border-line bg-white px-2 py-1 text-sm"
+            className="w-full rounded-lg border border-line bg-card px-2 py-1 text-sm"
           />
           {problem ? (
             <p id="rename-problem" role="alert" className="text-xs text-danger">

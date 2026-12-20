@@ -15,6 +15,7 @@ import { BRAND_NAME } from "@/config/brand";
 import { DEMO_SIGN_IN } from "@/config/features";
 import { rolesFor } from "@/config/navigation";
 import { AuthProvider } from "@/context/AuthContext";
+import { useFollowPreferences } from "@/context/preferences";
 import { BusinessProvider, useBusiness } from "@/context/BusinessContext";
 import { QueryProvider } from "@/context/QueryProvider";
 
@@ -22,6 +23,7 @@ function Frame({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
   const { business } = useBusiness();
+  useFollowPreferences();
   const allowed = rolesFor(pathname);
   // Changing the key discards page state, so one business's data never shows under another.
   const content = (
@@ -34,7 +36,7 @@ function Frame({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-dvh">
       <a
         href="#legal-main"
-        className="sr-only focus:not-sr-only focus:absolute focus:bg-white focus:p-2"
+        className="sr-only focus:not-sr-only focus:absolute focus:bg-card focus:p-2"
       >
         Skip to content
       </a>

@@ -34,7 +34,7 @@ function BaseDialog({
       ref={ref}
       aria-labelledby={titleId}
       onClose={onClose}
-      className={`bg-white text-inherit shadow-xl backdrop:bg-black/40 ${className}`}
+      className={`bg-card text-inherit shadow-xl backdrop:bg-black/40 ${className}`}
     >
       <div className="mb-3 flex items-center justify-between gap-3">
         <h2 id={titleId} className="text-lg font-bold text-heading">
@@ -154,7 +154,7 @@ export function Popover({
       <div
         id={id}
         popover="auto"
-        className="m-auto w-[min(22rem,92vw)] rounded-xl border border-line bg-white p-4 shadow-xl"
+        className="m-auto w-[min(22rem,92vw)] rounded-xl border border-line bg-card p-4 shadow-xl"
       >
         {children}
       </div>

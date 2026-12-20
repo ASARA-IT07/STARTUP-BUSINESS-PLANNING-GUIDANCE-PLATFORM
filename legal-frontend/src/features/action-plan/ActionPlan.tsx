@@ -318,7 +318,7 @@ export function ActionPlan({ addFor }: { addFor?: string }) {
             <DemoRibbon />
             <Link
               href="/legal/action-plan/export"
-              className="inline-flex min-h-10 items-center rounded-xl border border-line bg-white px-4 text-sm font-semibold text-brand-text hover:bg-tint"
+              className="inline-flex min-h-10 items-center rounded-xl border border-line bg-card px-4 text-sm font-semibold text-brand-text hover:bg-tint"
             >
               Export PDF
             </Link>

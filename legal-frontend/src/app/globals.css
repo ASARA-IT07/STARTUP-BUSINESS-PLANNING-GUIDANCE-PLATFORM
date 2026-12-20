@@ -9,6 +9,10 @@
   --color-brand-text: #436e58;
   --color-heading: #2a6355;
   --color-sidebar: #f4f4f2;
+  --color-card: #ffffff;
+  --color-body: #27272a;
+  /* Progress bars and rings. */
+  --color-bar: #2f6b4f;
   --color-line: #c3cfbf;
   --color-line-soft: #dce7de;
   --color-tint: #edf5ef;
@@ -44,10 +48,68 @@
     0 2px 4px rgb(16 24 20 / 0.06), 0 12px 32px rgb(16 24 20 / 0.1);
   --shadow-round: 0 3px 8px rgb(47 93 80 / 0.3);
   --font-sans: Arial, Helvetica, sans-serif;
+  /* Some greens are both a button colour and a text colour. These names let
+     the dark theme lighten the text and keep the buttons dark. */
+  --text-color-brand: var(--color-brand);
+  --text-color-brand-text: var(--color-brand-text);
+  --text-color-ink: var(--color-ink);
+  --text-color-danger: var(--color-danger);
+  --border-color-brand: var(--color-brand);
+}
+
+/* The dark theme. Contrast is checked by the browser tests. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-page: #111513;
+  --color-sidebar: #171c19;
+  --color-card: #1b211e;
+  --color-surface: #1f2622;
+  --color-field: #232b27;
+  --color-field-border: #56655c;
+  --color-tint: #24352c;
+  --color-edge: #2e3833;
+  --color-card-edge: #2e3833;
+  --color-row: #2a332e;
+  --color-line: #4a5a50;
+  --color-line-soft: #33403a;
+  --color-body: #e4e9e6;
+  --color-title: #eef4f0;
+  --color-heading: #a8dcc4;
+  --color-muted: #a7b5ad;
+  --color-brand-soft: #4f7150;
+  --color-accent-strong: #9fd0b2;
+  --color-bar: #6fbf94;
+  --text-color-brand: #8fd0ad;
+  --text-color-brand-text: #a5d3ba;
+  --text-color-ink: #e3ede7;
+  --text-color-danger: #ff9d96;
+  --border-color-brand: #8fd0ad;
+  --color-ok-soft: #17392a;
+  --color-ok-ink: #a6e3c0;
+  --color-due-soft: #3d2f0a;
+  --color-due-ink: #f5d08a;
+  --color-late-soft: #44201d;
+  --color-late-ink: #ffb4ae;
+  --color-idle-soft: #2c332f;
+  --color-idle-ink: #c9d2cd;
+  --color-amber-50: #33270c;
+  --color-amber-700: #f0c36a;
+}
+
+:root[data-text="large"] {
+  font-size: 112.5%;
+}
+
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
 }
 
 @utility card-surface {
-  background: #ffffff;
+  background: var(--color-card);
   border: 1px solid var(--color-card-edge);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
@@ -62,6 +124,9 @@
     box-shadow: var(--shadow-card-hover);
     transform: translateY(-1px);
   }
+  :root[data-motion="reduced"] &:hover {
+    transform: none;
+  }
   @media (prefers-reduced-motion: reduce) {
     transition: none;
     &:hover {
@@ -72,7 +137,7 @@
 
 body {
   background: var(--color-page);
-  color: #27272a;
+  color: var(--color-body);
   font-family: var(--font-sans);
 }
 

@@ -59,7 +59,7 @@ export function Calendar({
               aria-pressed={day === chosen}
               aria-label={`${day}, ${count} ${count === 1 ? "deadline" : "deadlines"}`}
               onClick={() => setChosen(day)}
-              className={`flex min-h-12 flex-col items-center justify-center rounded-lg border ${day === chosen ? "border-brand bg-tint" : "border-line-soft bg-white"} ${day === today ? "font-bold text-brand" : ""}`}
+              className={`flex min-h-12 flex-col items-center justify-center rounded-lg border ${day === chosen ? "border-brand bg-tint" : "border-line-soft bg-card"} ${day === today ? "font-bold text-brand" : ""}`}
             >
               {Number(day.slice(8))}
               {count > 0 && (

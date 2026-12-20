@@ -256,3 +256,10 @@ Asked for by Akila as one task, after B9c.
 - Checked (20 December 2026): lint, format and type check in both apps; 154 frontend and 187 backend unit and server tests; 31 browser tests with the mock (Edge, Firefox, WebKit) and 10 against the real server (Edge); demo clicked through at 1440 px and 375 px.
 - Run `npm run db:migrate` in `legal-backend/` for the new `pinned` column.
 - The demo backend image was updated on top of the old one because package downloads inside Docker were too slow. A full `docker compose ... up --build` was not completed for it.
+
+## Sidebar and Settings (20 December 2026)
+Frontend only.
+
+- The sidebar title is now "Nova". The team items and Log out look like the current item on hover and focus, and go nowhere.
+- New page `/legal/settings`: theme (Light, Dark, System), text size, reduce motion, two preview notification switches, and the demo account. Saved in localStorage (`nova.preferences`), per browser, with no business data.
+- Dark theme: the colour tokens are overridden in `globals.css`. A small script in `<head>` applies the choice before the first paint. If a Content Security Policy for scripts is added later, this script needs a nonce or hash.

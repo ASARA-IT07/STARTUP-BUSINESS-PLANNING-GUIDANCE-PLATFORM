@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 
 const VARIANTS = {
   primary: "bg-brand text-white hover:bg-brand-hover",
-  secondary: "border border-line bg-white text-brand-text hover:bg-tint",
+  secondary: "border border-line bg-card text-brand-text hover:bg-tint",
   danger: "bg-danger text-white hover:opacity-90",
 };
 

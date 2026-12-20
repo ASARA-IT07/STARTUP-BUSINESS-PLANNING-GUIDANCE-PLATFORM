@@ -33,6 +33,7 @@ export const OWNER_PAGES = [
   "/legal/knowledge/src-reg",
   "/legal/knowledge/src-reg/provisions/prov-reg-1",
   "/legal/templates",
+  "/legal/settings",
   "/legal/assistant",
   "/legal/assistant/conv-demo-biz-a",
 ];

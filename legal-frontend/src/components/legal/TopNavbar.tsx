@@ -59,7 +59,7 @@ export function TopNavbar({ onMenuClick }: { onMenuClick: () => void }) {
   const toast = useToast();
   const [title, subtitle] = areaTitle(usePathname());
   return (
-    <header className="flex h-[88px] w-full shrink-0 items-center justify-between gap-3 border-b border-edge bg-white px-4 sm:px-8">
+    <header className="flex h-[88px] w-full shrink-0 items-center justify-between gap-3 border-b border-edge bg-card px-4 sm:px-8">
       <div className="flex items-center gap-3">
         <button
           type="button"
