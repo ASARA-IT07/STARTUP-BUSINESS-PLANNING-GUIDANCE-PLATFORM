@@ -1,10 +1,12 @@
 import Sidebar from "@/components/sidebar/Sidebar-prod-servs";
 import TopNavbar from "@/components/TopNavbar";
+import Link from "next/link";
 import {
   AlertTriangle,
   Check,
   ChevronDown,
   Eye,
+  Link as LinkIcon,
   Package,
   Pencil,
   Plus,
@@ -54,10 +56,10 @@ export default function ProductsAndServicesPage() {
                 </p>
               </div>
 
-              <button className="flex items-center gap-2 rounded-lg bg-[#1f5136] px-6 py-3 text-[12px] font-semibold text-white">
+              <Link href="/prod-servs/add-new-product" className="flex items-center gap-2 rounded-lg bg-[#1f5136] px-6 py-3 text-[12px] font-semibold text-white">
                 <Plus size={14} />
                 Add New
-              </button>
+              </Link>
             </header>
 
             {/* Tabs */}
@@ -69,14 +71,14 @@ export default function ProductsAndServicesPage() {
                 <button className="rounded-lg bg-[#1f5136] px-6 py-2 text-[11px] font-semibold text-white">
                   Products
                 </button>
-                <button className="rounded-lg px-6 py-2 text-[11px] font-semibold text-[#1f4d36]">
+                <Link href="/prod-servs/view-services" className="rounded-lg px-6 py-2 text-[11px] font-semibold text-[#1f4d36]">
                   Services
-                </button>
+                </Link>
               </div>
               <span className="text-[10px] text-gray-600">Your catalog, organized.</span>
             </div>
 
-            {/* Stat cards for each product*/}
+            {/* The cards for each product showing the stats*/}
             <section className="mt-5 grid grid-cols-3 gap-3">
               <div className="relative rounded-xl border border-gray-200 bg-white p-4">
                 <p className="text-[11px] text-gray-700">Total Products</p>

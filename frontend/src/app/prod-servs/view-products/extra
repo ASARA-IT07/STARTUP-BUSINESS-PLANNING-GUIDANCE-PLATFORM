@@ -1,0 +1,80 @@
+import Sidebar from "@/components/sidebar/Sidebar-prod-servs";
+import TopNavbar from "@/components/TopNavbar";
+
+export default function PricingSalesAssumptionsPage() {
+  return (
+    <div className="flex min-h-screen">
+      <Sidebar />
+
+      <div className="flex-1 bg-[#F4F7F2]">
+        <TopNavbar title="Products & Services" />
+
+        <main className="p-6">
+          {/* Page Header */}
+          <div className="mb-6">
+            <h1 className="text-3xl font-bold text-green-900">
+              Pricing & Sales Assumptions
+            </h1>
+            <p className="text-gray-500">
+              Set your pricing and forecast future sales.
+            </p>
+          </div>
+
+          {/* Summary Cards */}
+          <div className="grid grid-cols-3 gap-4 mb-6">
+            <div className="bg-white rounded-xl p-5 shadow-sm">
+              <p className="text-gray-500">Average Price</p>
+              <h2 className="text-3xl font-bold">LKR 2,500</h2>
+            </div>
+
+            <div className="bg-white rounded-xl p-5 shadow-sm">
+              <p className="text-gray-500">Projected Monthly Sales</p>
+              <h2 className="text-3xl font-bold">150</h2>
+            </div>
+
+            <div className="bg-white rounded-xl p-5 shadow-sm">
+              <p className="text-gray-500">Expected Revenue</p>
+              <h2 className="text-3xl font-bold">LKR 375,000</h2>
+            </div>
+          </div>
+
+          {/* Assumptions Table */}
+          <div className="bg-white rounded-xl shadow-sm">
+            <div className="p-5 border-b">
+              <h2 className="text-xl font-semibold">
+                Sales Assumptions
+              </h2>
+            </div>
+
+            <table className="w-full">
+              <thead>
+                <tr className="border-b bg-gray-50">
+                  <th className="p-4 text-left">Product</th>
+                  <th className="p-4 text-left">Selling Price</th>
+                  <th className="p-4 text-left">Monthly Sales</th>
+                  <th className="p-4 text-left">Monthly Revenue</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr className="border-b">
+                  <td className="p-4">Basic Package</td>
+                  <td className="p-4">LKR 2,500</td>
+                  <td className="p-4">100</td>
+                  <td className="p-4">LKR 250,000</td>
+                </tr>
+
+                <tr>
+                  <td className="p-4">Premium Package</td>
+                  <td className="p-4">LKR 5,000</td>
+                  <td className="p-4">25</td>
+                  <td className="p-4">LKR 125,000</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </main>
+      </div>
+    </div>
+  );
+}
