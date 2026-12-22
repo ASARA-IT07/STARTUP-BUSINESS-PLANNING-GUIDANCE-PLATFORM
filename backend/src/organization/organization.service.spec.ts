@@ -3,6 +3,15 @@ import type { OrganizationRepository } from './organization.repository';
 import { OrganizationService } from './organization.service';
 import type { GeminiSkillMatchingService } from './gemini-skill-matching.service';
 import { parseCreateEquipment, parseUpdateEquipment } from './organization.dto';
+import type {
+  CreateOrganizationInput,
+  CreateRoleInput,
+  CreateTeamMemberInput,
+  UpdateEquipmentInput,
+  UpdateOrganizationInput,
+  UpdateRoleInput,
+  UpdateTeamMemberInput,
+} from './organization.dto';
 import { WORKLOAD_OVERLOAD_THRESHOLD } from './organization.constants';
 import type {
   OrganizationRecord,
@@ -32,11 +41,33 @@ describe('OrganizationService', () => {
     roles: [],
     equipmentItems: [],
   };
+  const createOrganizationInput: CreateOrganizationInput = {
+    name: 'Harbor Market',
+    currency: 'USD',
+  };
+  const createTeamMemberInput: CreateTeamMemberInput = {
+    name: 'Nimal Silva',
+    contact: 'nimal@example.test',
+    weeklyCapacity: 40,
+    workload: 105,
+    employmentType: 'Full-time',
+    skills: ['Stock control'],
+  };
+  const createRoleInput: CreateRoleInput = {
+    title: 'Shift lead',
+    priority: 'Urgent',
+    assignedMemberId: 10,
+    requiredSkills: ['Scheduling'],
+  };
   let repository: jest.Mocked<OrganizationRepository>;
   let geminiSkillMatchingService: jest.Mocked<
     Pick<GeminiSkillMatchingService, 'suggestMatches'>
   >;
   let service: OrganizationService;
+
+  function repositoryMock(method: keyof OrganizationRepository): jest.Mock {
+    return repository[method] as jest.Mock;
+  }
 
   beforeEach(() => {
     repository = {
@@ -106,6 +137,53 @@ describe('OrganizationService', () => {
     await expect(
       service.compareTeamMemberToRoleSkills(1, 99, 10),
     ).rejects.toBeInstanceOf(NotFoundException);
+    expect(geminiSkillMatchingService.suggestMatches).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['role', 0, 'roleId must be a positive integer.'],
+    ['role', -1, 'roleId must be a positive integer.'],
+    ['role', 1.5, 'roleId must be a positive integer.'],
+    ['role', Number.MAX_SAFE_INTEGER + 1, 'roleId must be a positive integer.'],
+    ['member', 0, 'teamMemberId must be a positive integer.'],
+    ['member', -1, 'teamMemberId must be a positive integer.'],
+    ['member', 1.5, 'teamMemberId must be a positive integer.'],
+    [
+      'member',
+      Number.MAX_SAFE_INTEGER + 1,
+      'teamMemberId must be a positive integer.',
+    ],
+  ])(
+    'rejects invalid skill-match %s ID %p before workspace loading',
+    async (kind, id, message) => {
+      await expect(
+        service.compareTeamMemberToRoleSkills(
+          1,
+          kind === 'role' ? id : 16,
+          kind === 'member' ? id : 10,
+        ),
+      ).rejects.toThrow(message);
+
+      expect(repositoryMock('getWorkspace')).not.toHaveBeenCalled();
+      expect(geminiSkillMatchingService.suggestMatches).not.toHaveBeenCalled();
+    },
+  );
+
+  it('reports missing workspace, member and role during skill matching', async () => {
+    repository.getWorkspace.mockResolvedValue(null);
+    await expect(
+      service.compareTeamMemberToRoleSkills(1, 16, 10),
+    ).rejects.toThrow('Organization not found.');
+
+    repository.getWorkspace.mockResolvedValue({ ...workspace, members: [] });
+    await expect(
+      service.compareTeamMemberToRoleSkills(1, 16, 10),
+    ).rejects.toThrow('Team member not found in this organization.');
+
+    repository.getWorkspace.mockResolvedValue({ ...workspace, roles: [] });
+    await expect(
+      service.compareTeamMemberToRoleSkills(1, 16, 10),
+    ).rejects.toThrow('Role not found in this organization.');
     expect(geminiSkillMatchingService.suggestMatches).not.toHaveBeenCalled();
   });
 
@@ -295,5 +373,348 @@ describe('OrganizationService', () => {
       NotFoundException,
     );
     expect(repository.getWorkspace.mock.calls).toEqual([[2]]);
+  });
+
+  it('delegates organization listing and creation and returns repository results', async () => {
+    const organizations = [
+      organization,
+      { id: 2, name: 'Harbor Market', currency: 'USD' },
+    ];
+    const created = organizations[1];
+    repository.listOrganizations.mockResolvedValue(organizations);
+    repository.createOrganization.mockResolvedValue(created);
+
+    await expect(service.listOrganizations()).resolves.toEqual(organizations);
+    await expect(
+      service.createOrganization(createOrganizationInput),
+    ).resolves.toEqual(created);
+
+    expect(repositoryMock('listOrganizations')).toHaveBeenCalledTimes(1);
+    expect(repositoryMock('createOrganization')).toHaveBeenCalledWith(
+      createOrganizationInput,
+    );
+  });
+
+  it('retrieves and updates organizations with the requested ID', async () => {
+    const updated = { ...organization, name: 'Willow Retail' };
+    const update: UpdateOrganizationInput = { name: 'Willow Retail' };
+    repository.updateOrganization.mockResolvedValue(updated);
+
+    await expect(service.getOrganization(1)).resolves.toEqual(organization);
+    await expect(service.updateOrganization(1, update)).resolves.toEqual(
+      updated,
+    );
+
+    expect(repositoryMock('getOrganization')).toHaveBeenCalledWith(1);
+    expect(repositoryMock('updateOrganization')).toHaveBeenCalledWith(
+      1,
+      update,
+    );
+  });
+
+  it.each([0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1])(
+    'rejects invalid organization ID %p before repository operations',
+    async (organizationId) => {
+      await expect(service.getOrganization(organizationId)).rejects.toThrow(
+        'organizationId must be a positive integer.',
+      );
+      await expect(
+        service.updateOrganization(organizationId, { name: 'New name' }),
+      ).rejects.toThrow('organizationId must be a positive integer.');
+      await expect(service.getDashboard(organizationId)).rejects.toThrow(
+        'organizationId must be a positive integer.',
+      );
+
+      expect(repositoryMock('getOrganization')).not.toHaveBeenCalled();
+      expect(repositoryMock('updateOrganization')).not.toHaveBeenCalled();
+      expect(repositoryMock('getWorkspace')).not.toHaveBeenCalled();
+    },
+  );
+
+  it('reports missing organizations for retrieval and update', async () => {
+    repository.getOrganization.mockResolvedValue(null);
+    repository.updateOrganization.mockResolvedValue(null);
+
+    await expect(service.getOrganization(99)).rejects.toThrow(
+      'Organization not found.',
+    );
+    await expect(
+      service.updateOrganization(99, { currency: 'USD' }),
+    ).rejects.toThrow('Organization not found.');
+    expect(repositoryMock('getOrganization')).toHaveBeenCalledWith(99);
+    expect(repositoryMock('updateOrganization')).toHaveBeenCalledWith(99, {
+      currency: 'USD',
+    });
+  });
+
+  it('delegates team member create, update and delete with organization scope', async () => {
+    const memberUpdate: UpdateTeamMemberInput = {
+      name: 'Nimal Perera',
+      workload: 125,
+    };
+
+    await expect(
+      service.createTeamMember(1, createTeamMemberInput),
+    ).resolves.toBeUndefined();
+    await expect(
+      service.updateTeamMember(1, 10, memberUpdate),
+    ).resolves.toBeUndefined();
+    await expect(service.deleteTeamMember(1, 10)).resolves.toBeUndefined();
+
+    expect(repositoryMock('createTeamMember')).toHaveBeenCalledWith(
+      1,
+      createTeamMemberInput,
+    );
+    expect(repositoryMock('updateTeamMember')).toHaveBeenCalledWith(
+      1,
+      10,
+      memberUpdate,
+    );
+    expect(repositoryMock('deleteTeamMember')).toHaveBeenCalledWith(1, 10);
+  });
+
+  it.each([0, -2, 2.5, Number.MAX_SAFE_INTEGER + 1])(
+    'rejects invalid team member ID %p before repository mutation',
+    async (memberId) => {
+      await expect(
+        service.updateTeamMember(1, memberId, { name: 'Changed' }),
+      ).rejects.toThrow('memberId must be a positive integer.');
+      await expect(service.deleteTeamMember(1, memberId)).rejects.toThrow(
+        'memberId must be a positive integer.',
+      );
+
+      expect(repositoryMock('getOrganization')).not.toHaveBeenCalled();
+      expect(repositoryMock('updateTeamMember')).not.toHaveBeenCalled();
+      expect(repositoryMock('deleteTeamMember')).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects team member mutations when the organization is missing', async () => {
+    repository.getOrganization.mockResolvedValue(null);
+
+    await expect(
+      service.createTeamMember(4, createTeamMemberInput),
+    ).rejects.toThrow('Organization not found.');
+    await expect(
+      service.updateTeamMember(4, 10, { name: 'Changed' }),
+    ).rejects.toThrow('Organization not found.');
+    await expect(service.deleteTeamMember(4, 10)).rejects.toThrow(
+      'Organization not found.',
+    );
+
+    expect(repositoryMock('createTeamMember')).not.toHaveBeenCalled();
+    expect(repositoryMock('updateTeamMember')).not.toHaveBeenCalled();
+    expect(repositoryMock('deleteTeamMember')).not.toHaveBeenCalled();
+  });
+
+  it('throws organization-scoped not-found errors for unsuccessful team member updates and deletes', async () => {
+    repository.updateTeamMember.mockResolvedValue(false);
+    repository.deleteTeamMember.mockResolvedValue(false);
+
+    await expect(
+      service.updateTeamMember(1, 10, { workload: 80 }),
+    ).rejects.toThrow('Team member not found in this organization.');
+    await expect(service.deleteTeamMember(1, 10)).rejects.toThrow(
+      'Team member not found in this organization.',
+    );
+    expect(repositoryMock('updateTeamMember')).toHaveBeenCalledWith(1, 10, {
+      workload: 80,
+    });
+    expect(repositoryMock('deleteTeamMember')).toHaveBeenCalledWith(1, 10);
+  });
+
+  it('delegates role create, update and delete using organization-scoped IDs', async () => {
+    const roleUpdate: UpdateRoleInput = { title: 'Senior shift lead' };
+
+    await expect(
+      service.createRole(1, createRoleInput),
+    ).resolves.toBeUndefined();
+    await expect(
+      service.updateRole(1, 25, roleUpdate),
+    ).resolves.toBeUndefined();
+    await expect(service.deleteRole(1, 25)).resolves.toBeUndefined();
+
+    expect(repositoryMock('hasTeamMember')).toHaveBeenCalledWith(1, 10);
+    expect(repositoryMock('createRole')).toHaveBeenCalledWith(
+      1,
+      createRoleInput,
+    );
+    expect(repositoryMock('updateRole')).toHaveBeenCalledWith(
+      1,
+      25,
+      roleUpdate,
+    );
+    expect(repositoryMock('deleteRole')).toHaveBeenCalledWith(1, 25);
+  });
+
+  it.each([0, -3, 1.25, Number.MAX_SAFE_INTEGER + 1])(
+    'rejects invalid role ID %p before repository mutation',
+    async (roleId) => {
+      await expect(
+        service.updateRole(1, roleId, { title: 'Changed' }),
+      ).rejects.toThrow('roleId must be a positive integer.');
+      await expect(service.deleteRole(1, roleId)).rejects.toThrow(
+        'roleId must be a positive integer.',
+      );
+
+      expect(repositoryMock('getOrganization')).not.toHaveBeenCalled();
+      expect(repositoryMock('updateRole')).not.toHaveBeenCalled();
+      expect(repositoryMock('deleteRole')).not.toHaveBeenCalled();
+    },
+  );
+
+  it('rejects invalid assigned member IDs and assignments outside the organization', async () => {
+    await expect(
+      service.createRole(1, { ...createRoleInput, assignedMemberId: -1 }),
+    ).rejects.toThrow('assignedMemberId must be a positive integer.');
+    expect(repositoryMock('hasTeamMember')).not.toHaveBeenCalled();
+    expect(repositoryMock('createRole')).not.toHaveBeenCalled();
+
+    repository.hasTeamMember.mockResolvedValue(false);
+    await expect(
+      service.updateRole(1, 25, { assignedMemberId: 20 }),
+    ).rejects.toThrow(
+      'assignedMemberId must identify a team member in this organization.',
+    );
+    expect(repositoryMock('updateRole')).not.toHaveBeenCalled();
+  });
+
+  it('allows explicit role unassignment without a member lookup', async () => {
+    await expect(
+      service.updateRole(1, 25, { assignedMemberId: null }),
+    ).resolves.toBeUndefined();
+    await expect(service.unassignRole(1, 25)).resolves.toBeUndefined();
+
+    expect(repositoryMock('hasTeamMember')).not.toHaveBeenCalled();
+    expect(repositoryMock('updateRole')).toHaveBeenNthCalledWith(1, 1, 25, {
+      assignedMemberId: null,
+    });
+    expect(repositoryMock('updateRole')).toHaveBeenNthCalledWith(2, 1, 25, {
+      assignedMemberId: null,
+    });
+  });
+
+  it('throws a not-found error when a scoped role update or delete fails', async () => {
+    repository.updateRole.mockResolvedValue(false);
+    repository.deleteRole.mockResolvedValue(false);
+
+    await expect(
+      service.updateRole(1, 25, { title: 'Missing role' }),
+    ).rejects.toThrow('Role not found in this organization.');
+    await expect(service.deleteRole(1, 25)).rejects.toThrow(
+      'Role not found in this organization.',
+    );
+  });
+
+  it('rejects role mutations when the organization does not exist', async () => {
+    repository.getOrganization.mockResolvedValue(null);
+
+    await expect(service.createRole(9, createRoleInput)).rejects.toThrow(
+      'Organization not found.',
+    );
+    await expect(
+      service.updateRole(9, 25, { title: 'Changed' }),
+    ).rejects.toThrow('Organization not found.');
+    await expect(service.deleteRole(9, 25)).rejects.toThrow(
+      'Organization not found.',
+    );
+
+    expect(repositoryMock('createRole')).not.toHaveBeenCalled();
+    expect(repositoryMock('updateRole')).not.toHaveBeenCalled();
+    expect(repositoryMock('deleteRole')).not.toHaveBeenCalled();
+    expect(repositoryMock('hasTeamMember')).not.toHaveBeenCalled();
+  });
+
+  it('delegates equipment create, update and delete with the correct organization scope', async () => {
+    const equipmentUpdate: UpdateEquipmentInput = { status: 'Owned' };
+    const equipmentInput = {
+      name: 'POS tablet',
+      category: 'Sales' as const,
+      priority: 'Urgent' as const,
+      status: 'Missing' as const,
+      quantity: 1,
+      unitCost: 90,
+      notes: null,
+    };
+
+    await expect(
+      service.createEquipment(3, equipmentInput),
+    ).resolves.toBeUndefined();
+    await expect(
+      service.updateEquipment(3, 30, equipmentUpdate),
+    ).resolves.toBeUndefined();
+    await expect(service.deleteEquipment(3, 30)).resolves.toBeUndefined();
+
+    expect(repositoryMock('createEquipment')).toHaveBeenCalledWith(
+      3,
+      equipmentInput,
+    );
+    expect(repositoryMock('updateEquipment')).toHaveBeenCalledWith(
+      3,
+      30,
+      equipmentUpdate,
+    );
+    expect(repositoryMock('deleteEquipment')).toHaveBeenCalledWith(3, 30);
+  });
+
+  it.each([0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1])(
+    'rejects invalid equipment ID %p before repository mutation',
+    async (itemId) => {
+      await expect(
+        service.updateEquipment(1, itemId, { status: 'Owned' }),
+      ).rejects.toThrow('equipmentId must be a positive integer.');
+      await expect(service.deleteEquipment(1, itemId)).rejects.toThrow(
+        'equipmentId must be a positive integer.',
+      );
+
+      expect(repositoryMock('getOrganization')).not.toHaveBeenCalled();
+      expect(repositoryMock('updateEquipment')).not.toHaveBeenCalled();
+      expect(repositoryMock('deleteEquipment')).not.toHaveBeenCalled();
+    },
+  );
+
+  it('throws not-found errors for missing organizations and unsuccessful equipment mutations', async () => {
+    repository.getOrganization.mockResolvedValue(null);
+    await expect(
+      service.createEquipment(9, {
+        name: 'Laptop',
+        category: 'Operations',
+        priority: 'Medium',
+        status: 'Missing',
+        quantity: 1,
+        unitCost: 0,
+        notes: null,
+      }),
+    ).rejects.toThrow('Organization not found.');
+    expect(repositoryMock('createEquipment')).not.toHaveBeenCalled();
+
+    repository.getOrganization.mockResolvedValue(organization);
+    repository.updateEquipment.mockResolvedValue(false);
+    repository.deleteEquipment.mockResolvedValue(false);
+    await expect(
+      service.updateEquipment(1, 30, { status: 'Owned' }),
+    ).rejects.toThrow('Equipment item not found in this organization.');
+    await expect(service.deleteEquipment(1, 30)).rejects.toThrow(
+      'Equipment item not found in this organization.',
+    );
+    expect(repositoryMock('updateEquipment')).toHaveBeenCalledWith(1, 30, {
+      status: 'Owned',
+    });
+    expect(repositoryMock('deleteEquipment')).toHaveBeenCalledWith(1, 30);
+  });
+
+  it('propagates repository errors without transforming them', async () => {
+    const repositoryError = new Error('repository unavailable');
+    repository.listOrganizations.mockRejectedValue(repositoryError);
+    await expect(service.listOrganizations()).rejects.toBe(repositoryError);
+
+    repository.getOrganization.mockRejectedValue(repositoryError);
+    await expect(service.getOrganization(1)).rejects.toBe(repositoryError);
+
+    repository.getOrganization.mockResolvedValue(organization);
+    repository.createTeamMember.mockRejectedValue(repositoryError);
+    await expect(
+      service.createTeamMember(1, createTeamMemberInput),
+    ).rejects.toBe(repositoryError);
   });
 });
