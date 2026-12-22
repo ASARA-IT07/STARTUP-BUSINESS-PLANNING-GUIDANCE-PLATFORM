@@ -7,11 +7,7 @@ import type { ActionDetails } from "@/types/action";
 const TODAY = new Date("2030-06-15T00:00:00Z");
 const today = "2030-06-15";
 const [A, B] = ["demo-biz-a", "demo-biz-b"];
-const fresh = () =>
-  createMockServices(
-    () => TODAY,
-    () => true,
-  );
+const fresh = () => createMockServices(() => TODAY);
 const details: ActionDetails = {
   title: "Ring the office",
   description: "",
@@ -82,31 +78,21 @@ describe("action plan", () => {
     ).rejects.toThrow("before");
   });
 
-  it("suggests only gaps with no action, and returned evidence", async () => {
+  it("suggests only gaps with no action", async () => {
     const services = fresh();
     const a = await load(services, A);
-    const ids = suggestions(a.entries, a.actions, a.evidence, true).map(
+    const ids = suggestions(a.entries, a.actions).map(
       (s) => s.details.requirementId,
     );
     // Premises has an action; name and register are done; export does not apply.
     expect(ids.sort()).toEqual(["req-display", "req-return"]);
-
-    await services.actions.deleteAction(B, "act-b1");
-    const b = await load(services, B);
-    const returned = suggestions(b.entries, b.actions, b.evidence, true).find(
-      (s) => s.details.requirementId === "req-register",
-    );
-    expect(returned).toMatchObject({
-      origin: "returned_evidence",
-      evidenceId: "evd-b1",
-    });
   });
 
   it("does not suggest again after the owner cancels", async () => {
     const services = fresh();
     await services.actions.setActionStatus(A, "act-a1", "Cancelled");
     const a = await load(services, A);
-    const ids = suggestions(a.entries, a.actions, a.evidence, true).map(
+    const ids = suggestions(a.entries, a.actions).map(
       (s) => s.details.requirementId,
     );
     expect(ids).not.toContain("req-premises");
@@ -115,14 +101,12 @@ describe("action plan", () => {
   it("explains urgency, and only for open actions", async () => {
     const b = await load(fresh(), B);
     const [late] = b.actions;
-    expect(urgency(late, b.deadlines, b.evidence, today)).toContain(
-      "Overdue by 3 days.",
-    );
+    expect(urgency(late, b.deadlines, today)).toContain("Overdue by 3 days.");
     expect(
-      urgency({ ...late, status: "Completed" }, b.deadlines, b.evidence, today),
+      urgency({ ...late, status: "Completed" }, b.deadlines, today),
     ).toEqual([]);
     const filing = { ...late, dueDate: null, requirementId: "req-return" };
-    expect(urgency(filing, b.deadlines, b.evidence, today).join(" ")).toContain(
+    expect(urgency(filing, b.deadlines, today).join(" ")).toContain(
       "statutory deadline passed",
     );
   });

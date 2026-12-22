@@ -115,12 +115,8 @@ describe("cache clearing", () => {
 });
 
 describe("completing a requirement (D3)", () => {
-  // Review on: evidence decides completion. Review off is covered in evidence.test.ts.
-  const fresh = () =>
-    createMockServices(
-      () => TODAY,
-      () => true,
-    ).requirements;
+  // The owner decides; uploading evidence never completes anything.
+  const fresh = () => createMockServices(() => TODAY).requirements;
 
   it("lets the owner confirm and reopen one that needs no evidence", async () => {
     const requirements = fresh();
@@ -140,10 +136,9 @@ describe("completing a requirement (D3)", () => {
     expect(open.item.history).toHaveLength(3);
   });
 
-  it("refuses one that needs evidence, even with a draft uploaded", async () => {
-    await expect(fresh().confirmRequirement(A, "req-premises")).rejects.toThrow(
-      "evidence",
-    );
+  it("lets the owner confirm one that asks for evidence", async () => {
+    const done = await fresh().confirmRequirement(A, "req-premises");
+    expect(done.item.status).toBe("Completed");
   });
 
   it("refuses one that does not apply", async () => {

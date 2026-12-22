@@ -300,7 +300,7 @@ export function SourceReview({ versionId }: { versionId: string }) {
       {query.error instanceof NotFoundError ? (
         <EmptyState
           title="Version not found"
-          message="Drafts are not visible to reviewers."
+          message="Drafts are not visible to administrators."
         />
       ) : (
         <QueryState query={query}>

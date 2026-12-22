@@ -8,11 +8,7 @@ import type { Deadline, Reminder } from "@/types/deadline";
 import type { Evidence } from "@/types/evidence";
 import type { ChecklistItem, LegalRequirement } from "@/types/requirement";
 import type { LegalSource, Provision, SourceVersion } from "@/types/source";
-import type {
-  ChecklistStatus,
-  EvidenceStatus,
-  SourceVersionStatus,
-} from "@/types/status";
+import type { ChecklistStatus, SourceVersionStatus } from "@/types/status";
 import type { DocumentTemplate } from "@/types/template";
 
 const A = "demo-biz-a";
@@ -56,7 +52,7 @@ export const DEMO_BUSINESSES: BusinessSummary[] = [
 
 // Dates are set relative to "today" so there are always overdue and upcoming examples.
 // With review off nothing can have been submitted, so all evidence is a draft.
-export function createDemoData(today: Date, reviewOn = true) {
+export function createDemoData(today: Date) {
   const day = (offset: number) => {
     const date = new Date(today);
     date.setUTCDate(date.getUTCDate() + offset);
@@ -103,7 +99,7 @@ export function createDemoData(today: Date, reviewOn = true) {
     status,
     effectiveFrom: day(-200 + versionNo),
     submittedBy: status === "Draft" ? null : "demo-curator",
-    reviewedBy: status === "Draft" ? null : "demo-reviewer",
+    reviewedBy: status === "Draft" ? null : "demo-admin",
     publishedAt: ["Draft", "Returned"].includes(status) ? null : day(-180),
     comment:
       status === "Returned"
@@ -319,12 +315,7 @@ export function createDemoData(today: Date, reviewOn = true) {
     item("item-b4", B, "req-display", "Not started"),
     item("item-a2", A, "req-return", "In progress"),
     item("item-a3", A, "req-premises", "Evidence required"),
-    item(
-      "item-b1",
-      B,
-      "req-register",
-      reviewOn ? "Needs attention" : "Evidence required",
-    ),
+    item("item-b1", B, "req-register", "Evidence required"),
     item("item-b2", B, "req-return", "Not started"),
     item("item-b3", B, "req-premises", "Not started", {
       applicability: "unknown",
@@ -336,9 +327,7 @@ export function createDemoData(today: Date, reviewOn = true) {
     id: string,
     businessId: string,
     checklistItemId: string,
-    reviewedStatus: EvidenceStatus,
     title: string,
-    status: EvidenceStatus = reviewOn ? reviewedStatus : "Draft",
   ): Evidence => ({
     ...owned(id, businessId),
     checklistItemId,
@@ -348,8 +337,7 @@ export function createDemoData(today: Date, reviewOn = true) {
     category: "Certificate",
     referenceNo: `DEMO-${id}`,
     issueDate: day(-100),
-    expiryDate: reviewedStatus === "Accepted" ? day(200) : null,
-    status,
+    expiryDate: id === "evd-a1" ? day(200) : null,
     versions: [
       {
         id: `${id}-v1`,
@@ -358,29 +346,14 @@ export function createDemoData(today: Date, reviewOn = true) {
         mimeType: "application/pdf",
         sizeBytes: 12000,
         uploadedAt: day(-40),
-        submittedAt: status === "Draft" ? null : day(-30),
-        reviewComment:
-          status === "Returned" ? "Sample comment: the scan is cut off." : null,
       },
     ],
     history: [{ id: `${id}-up`, at: day(-40), text: "Uploaded demo file" }],
   });
   const evidence = [
-    evidenceRecord(
-      "evd-a1",
-      A,
-      "item-a1",
-      "Accepted",
-      "Demo registration certificate",
-    ),
-    evidenceRecord("evd-a2", A, "item-a3", "Draft", "Demo permit scan"),
-    evidenceRecord(
-      "evd-b1",
-      B,
-      "item-b1",
-      "Returned",
-      "Demo registration letter",
-    ),
+    evidenceRecord("evd-a1", A, "item-a1", "Demo registration certificate"),
+    evidenceRecord("evd-a2", A, "item-a3", "Demo permit scan"),
+    evidenceRecord("evd-b1", B, "item-b1", "Demo registration letter"),
   ];
 
   const action = (

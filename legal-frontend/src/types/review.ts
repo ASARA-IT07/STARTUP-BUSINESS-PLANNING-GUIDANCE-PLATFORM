@@ -1,13 +1,11 @@
 import type { Role } from "@/types/auth";
 import type { Entity } from "@/types/common";
 import type { RequirementDraft } from "@/types/curator";
-import type { Evidence } from "@/types/evidence";
-import type { EvidenceRule } from "@/types/requirement";
 import type { LegalSource, Provision, SourceVersion } from "@/types/source";
 import type { DocumentTemplate } from "@/types/template";
 
 export interface ReviewDecision extends Entity {
-  targetType: "source_version" | "requirement" | "template" | "evidence";
+  targetType: "source_version" | "requirement" | "template";
   targetId: string;
   reviewerId: string;
   decision: "approved" | "returned";
@@ -18,7 +16,8 @@ export interface AuditEntry extends Entity {
   actorId: string;
   role: Role;
   action: string;
-  entityType: "source_version" | "template" | "evidence" | "requirement";
+  entityType:
+    "source_version" | "template" | "evidence" | "requirement" | "action";
   entityId: string;
   // What the entry is about, in words.
   label: string;
@@ -49,15 +48,4 @@ export interface VersionReview extends QueuedVersion {
 export interface PublishChoice {
   effectiveFrom: string;
   previous: "Superseded" | "Archived";
-}
-
-export interface QueuedEvidence {
-  evidence: Evidence;
-  businessName: string;
-  requirementTitle: string;
-  own: boolean;
-}
-
-export interface EvidenceReview extends QueuedEvidence {
-  rules: EvidenceRule[];
 }

@@ -6,11 +6,7 @@ import { createMockServices } from "@/services/mock";
 const TODAY = new Date("2030-06-15T00:00:00Z");
 const today = "2030-06-15";
 const [A, B] = ["demo-biz-a", "demo-biz-b"];
-const fresh = (review = false) =>
-  createMockServices(
-    () => TODAY,
-    () => review,
-  );
+const fresh = () => createMockServices(() => TODAY);
 const details = {
   ruleId: "ev-premises",
   title: "Check the sign",
@@ -62,35 +58,24 @@ describe("deadlines", () => {
   });
 
   it("turns evidence expiry dates into renewals", async () => {
-    const renewals = async (review: boolean) => {
-      const services = fresh(review);
-      await services.evidence.updateEvidence(B, "evd-b1", {
-        ruleId: "ev-register",
-        title: "Letter",
-        description: "",
-        category: "Letter",
-        referenceNo: "",
-        issueDate: "",
-        expiryDate: "2030-09-01",
-      });
-      return (await services.deadlines.listDeadlines(B)).filter(
-        (d) => d.evidenceId,
-      );
-    };
-    // Review off: any expiry counts. Review on: only accepted evidence.
-    expect(await renewals(false)).toMatchObject([
+    const services = fresh();
+    await services.evidence.updateEvidence(B, "evd-b1", {
+      ruleId: "ev-register",
+      title: "Letter",
+      description: "",
+      category: "Letter",
+      referenceNo: "",
+      issueDate: "",
+      expiryDate: "2030-09-01",
+    });
+    const rows = (await services.deadlines.listDeadlines(B)).filter(
+      (d) => d.evidenceId,
+    );
+    expect(rows).toMatchObject([
       { id: "ddl-exp-evd-b1", dueDate: "2030-09-01" },
     ]);
-    expect(await renewals(true)).toEqual([]);
-    const accepted = await fresh(true).deadlines.listDeadlines(A);
-    expect(accepted.some((d) => d.evidenceId === "evd-a1")).toBe(true);
-  });
-
-  it("shows the sample renewal whether review is on or off", async () => {
-    for (const review of [false, true]) {
-      const rows = await fresh(review).deadlines.listDeadlines(A);
-      expect(rows.some((d) => d.evidenceId === "evd-a1")).toBe(true);
-    }
+    const sample = await services.deadlines.listDeadlines(A);
+    expect(sample.some((d) => d.evidenceId === "evd-a1")).toBe(true);
   });
 
   it("keeps each business's deadlines and reminders apart", async () => {

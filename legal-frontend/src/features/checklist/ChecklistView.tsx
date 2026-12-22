@@ -116,7 +116,7 @@ export function ChecklistView() {
   return (
     <>
       <PageHeader
-        title="Compliance checklist"
+        title="Legal checklist"
         description={`${business.name}, ${todayIso()}`}
         actions={
           <>

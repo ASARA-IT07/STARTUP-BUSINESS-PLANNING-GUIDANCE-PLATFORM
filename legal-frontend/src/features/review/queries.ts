@@ -6,7 +6,6 @@ import { services } from "@/services";
 import { queryKeys } from "@/services/query-keys";
 
 const KEY = "review";
-const VIEW = "evidence-view";
 
 export const useSourceQueue = (enabled = true) =>
   useQuery({
@@ -18,30 +17,6 @@ export const useVersionReview = (versionId: string) =>
   useQuery({
     queryKey: queryKeys.platform(KEY, "version", versionId),
     queryFn: () => services.review.getVersionReview(versionId),
-  });
-export const useEvidenceQueue = (enabled = true) =>
-  useQuery({
-    queryKey: queryKeys.platform(KEY, "evidence"),
-    queryFn: () => services.review.listEvidenceQueue(),
-    enabled,
-  });
-// Fetched once per visit, because every fetch is logged as a view.
-export const useEvidenceReview = (evidenceId: string) =>
-  useQuery({
-    queryKey: queryKeys.platform(KEY, VIEW, evidenceId),
-    queryFn: () => services.review.openEvidence(evidenceId),
-    staleTime: Infinity,
-    gcTime: 0,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
-    retry: false,
-  });
-export const useReviewFile = (evidenceId: string, versionId: string) =>
-  useQuery({
-    queryKey: queryKeys.platform(KEY, "file", evidenceId, versionId),
-    queryFn: () => services.review.getEvidenceFile(evidenceId, versionId),
-    staleTime: Infinity,
-    gcTime: 0,
   });
 export const useAudit = () =>
   useQuery({
@@ -55,11 +30,7 @@ export function useReviewAction() {
   const toast = useToast();
   const mutation = useMutation({
     mutationFn: (work: () => Promise<unknown>) => work(),
-    onSuccess: () =>
-      client.invalidateQueries({
-        queryKey: ["legal"],
-        predicate: (query) => !query.queryKey.includes(VIEW),
-      }),
+    onSuccess: () => client.invalidateQueries({ queryKey: ["legal"] }),
     onError: (error) => toast(error.message),
   });
   const run = (work: () => Promise<unknown>, done: string, then?: () => void) =>

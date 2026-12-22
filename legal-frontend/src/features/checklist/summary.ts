@@ -5,9 +5,6 @@ export const ALL = "All";
 export const isApplicable = ({ item }: ChecklistEntry) =>
   item.applicability === "applies" && item.status !== "Not applicable";
 
-export const needsEvidence = ({ requirement }: ChecklistEntry) =>
-  requirement.evidenceRules.some((rule) => rule.required);
-
 // "Unknown" and "Not applicable" items are never counted.
 export function progress(entries: ChecklistEntry[]) {
   const applicable = entries.filter(isApplicable);

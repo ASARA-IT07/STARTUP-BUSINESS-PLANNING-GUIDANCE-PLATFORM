@@ -1,8 +1,6 @@
 import type {
   AuditEntry,
-  EvidenceReview,
   PublishChoice,
-  QueuedEvidence,
   SourceQueue,
   VersionReview,
 } from "@/types/review";
@@ -21,11 +19,5 @@ export interface ReviewService {
   approveTemplate(templateId: string): Promise<void>;
   returnTemplate(templateId: string, comment: string): Promise<void>;
   archiveTemplate(templateId: string, reason: string): Promise<void>;
-  listEvidenceQueue(): Promise<QueuedEvidence[]>;
-  // Writes an audit entry each time it is called.
-  openEvidence(evidenceId: string): Promise<EvidenceReview>;
-  getEvidenceFile(evidenceId: string, versionId: string): Promise<Blob | null>;
-  acceptEvidence(evidenceId: string): Promise<void>;
-  returnEvidence(evidenceId: string, comment: string): Promise<void>;
   listAudit(): Promise<AuditEntry[]>;
 }

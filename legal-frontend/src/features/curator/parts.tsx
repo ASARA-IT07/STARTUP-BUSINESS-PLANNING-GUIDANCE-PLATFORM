@@ -42,7 +42,7 @@ export function Badges({ version }: { version: SourceVersion }) {
 export function ReturnedNote({ comment }: { comment: string | null }) {
   if (!comment) return null;
   return (
-    <Card title="Reviewer comments">
+    <Card title="Administrator comments">
       <p className="text-sm break-words">{comment}</p>
     </Card>
   );

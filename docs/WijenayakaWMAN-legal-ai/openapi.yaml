@@ -457,71 +457,6 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
-  /businesses/{businessId}/evidence/{evidenceId}/submit:
-    post:
-      operationId: evidence.submitEvidence
-      tags:
-        - evidence
-      x-role: OWNER
-      description: Refused while evidence review is off (D2).
-      parameters:
-        - name: businessId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: evidenceId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Evidence'
-        '400':
-          $ref: '#/components/responses/Refused'
-        '401':
-          $ref: '#/components/responses/SignedOut'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /businesses/{businessId}/evidence/{evidenceId}/withdraw:
-    post:
-      operationId: evidence.withdrawEvidence
-      tags:
-        - evidence
-      x-role: OWNER
-      parameters:
-        - name: businessId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: evidenceId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Evidence'
-        '400':
-          $ref: '#/components/responses/Refused'
-        '401':
-          $ref: '#/components/responses/SignedOut'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
   /businesses/{businessId}/actions:
     get:
       operationId: actions.listActions
@@ -2175,7 +2110,7 @@ paths:
       operationId: review.getVersionFile
       tags:
         - review
-      x-role: REVIEWER
+      x-role: ADMIN
       parameters:
         - name: versionId
           in: path
@@ -2210,7 +2145,7 @@ paths:
       operationId: review.getTemplateFile
       tags:
         - review
-      x-role: REVIEWER
+      x-role: ADMIN
       parameters:
         - name: templateId
           in: path
@@ -2245,7 +2180,7 @@ paths:
       operationId: review.listSourceQueue
       tags:
         - review
-      x-role: REVIEWER
+      x-role: ADMIN
       responses:
         '200':
           description: Success
@@ -2266,7 +2201,7 @@ paths:
       operationId: review.getVersionReview
       tags:
         - review
-      x-role: REVIEWER
+      x-role: ADMIN
       description: Drafts are not found.
       parameters:
         - name: versionId
@@ -2294,7 +2229,7 @@ paths:
       operationId: review.startReview
       tags:
         - review
-      x-role: REVIEWER
+      x-role: ADMIN
       parameters:
         - name: versionId
           in: path
@@ -2317,7 +2252,7 @@ paths:
       operationId: review.approveVersion
       tags:
         - review
-      x-role: REVIEWER
+      x-role: ADMIN
       description: Never the submitter; the same for every decision.
       parameters:
         - name: versionId
@@ -2341,7 +2276,7 @@ paths:
       operationId: review.returnVersion
       tags:
         - review
-      x-role: REVIEWER
+      x-role: ADMIN
       parameters:
         - name: versionId
           in: path
@@ -2376,7 +2311,7 @@ paths:
       operationId: review.publishVersion
       tags:
         - review
-      x-role: REVIEWER
+      x-role: ADMIN
       parameters:
         - name: versionId
           in: path
@@ -2417,7 +2352,7 @@ paths:
       operationId: review.archiveVersion
       tags:
         - review
-      x-role: REVIEWER
+      x-role: ADMIN
       parameters:
         - name: versionId
           in: path
@@ -2452,7 +2387,7 @@ paths:
       operationId: review.approveTemplate
       tags:
         - review
-      x-role: REVIEWER
+      x-role: ADMIN
       parameters:
         - name: templateId
           in: path
@@ -2475,7 +2410,7 @@ paths:
       operationId: review.returnTemplate
       tags:
         - review
-      x-role: REVIEWER
+      x-role: ADMIN
       parameters:
         - name: templateId
           in: path
@@ -2510,7 +2445,7 @@ paths:
       operationId: review.archiveTemplate
       tags:
         - review
-      x-role: REVIEWER
+      x-role: ADMIN
       parameters:
         - name: templateId
           in: path
@@ -2540,163 +2475,12 @@ paths:
           $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
-  /review/evidence:
-    get:
-      operationId: review.listEvidenceQueue
-      tags:
-        - review
-      x-role: COMPLIANCE_REVIEWER
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/QueuedEvidence'
-        '400':
-          $ref: '#/components/responses/Refused'
-        '401':
-          $ref: '#/components/responses/SignedOut'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /review/evidence/{evidenceId}:
-    get:
-      operationId: review.openEvidence
-      tags:
-        - review
-      x-role: COMPLIANCE_REVIEWER
-      description: Writes an audit entry each time.
-      parameters:
-        - name: evidenceId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/EvidenceReview'
-        '400':
-          $ref: '#/components/responses/Refused'
-        '401':
-          $ref: '#/components/responses/SignedOut'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /review/evidence/{evidenceId}/versions/{versionId}/file:
-    get:
-      operationId: review.getEvidenceFile
-      tags:
-        - review
-      x-role: COMPLIANCE_REVIEWER
-      parameters:
-        - name: evidenceId
-          in: path
-          required: true
-          schema:
-            type: string
-        - name: versionId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '200':
-          description: Success
-          content:
-            application/json:
-              schema:
-                type: object
-                description: A download link that stops working after 5 minutes.
-                required:
-                  - url
-                  - expiresAt
-                properties:
-                  url:
-                    type: string
-                  expiresAt:
-                    type: string
-                    format: date-time
-        '400':
-          $ref: '#/components/responses/Refused'
-        '401':
-          $ref: '#/components/responses/SignedOut'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /review/evidence/{evidenceId}/accept:
-    post:
-      operationId: review.acceptEvidence
-      tags:
-        - review
-      x-role: COMPLIANCE_REVIEWER
-      parameters:
-        - name: evidenceId
-          in: path
-          required: true
-          schema:
-            type: string
-      responses:
-        '204':
-          description: Success
-        '400':
-          $ref: '#/components/responses/Refused'
-        '401':
-          $ref: '#/components/responses/SignedOut'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
-  /review/evidence/{evidenceId}/return:
-    post:
-      operationId: review.returnEvidence
-      tags:
-        - review
-      x-role: COMPLIANCE_REVIEWER
-      parameters:
-        - name: evidenceId
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - comment
-              properties:
-                comment:
-                  type: string
-                  minLength: 1
-      responses:
-        '204':
-          description: Success
-        '400':
-          $ref: '#/components/responses/Refused'
-        '401':
-          $ref: '#/components/responses/SignedOut'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
   /review/audit:
     get:
       operationId: review.listAudit
       tags:
         - review
-      x-role: REVIEWER
+      x-role: ADMIN
       responses:
         '200':
           description: Success
@@ -2964,8 +2748,6 @@ components:
                 - Not started
                 - In progress
                 - Evidence required
-                - Under review
-                - Needs attention
                 - Completed
                 - Not applicable
             applicability:
@@ -3018,8 +2800,6 @@ components:
         - mimeType
         - sizeBytes
         - uploadedAt
-        - submittedAt
-        - reviewComment
       properties:
         id:
           type: string
@@ -3034,15 +2814,6 @@ components:
         uploadedAt:
           type: string
           format: date
-        submittedAt:
-          anyOf:
-            - type: string
-              format: date
-            - type: 'null'
-        reviewComment:
-          anyOf:
-            - type: string
-            - type: 'null'
     EvidenceDetails:
       type: object
       required:
@@ -3084,7 +2855,6 @@ components:
             - issueDate
             - expiryDate
             - checklistItemId
-            - status
             - versions
             - history
           properties:
@@ -3107,19 +2877,6 @@ components:
                 - type: 'null'
             checklistItemId:
               type: string
-            status:
-              type: string
-              enum:
-                - Draft
-                - Submitted
-                - Under review
-                - Accepted
-                - Returned
-                - Replaced
-            submittedBy:
-              anyOf:
-                - type: string
-                - type: 'null'
             versions:
               type: array
               items:
@@ -3224,7 +2981,6 @@ components:
               type: string
               enum:
                 - gap
-                - returned_evidence
                 - deadline
                 - manual
             evidenceId:
@@ -4048,8 +3804,7 @@ components:
               enum:
                 - OWNER
                 - CURATOR
-                - REVIEWER
-                - COMPLIANCE_REVIEWER
+                - ADMIN
             action:
               type: string
             entityType:

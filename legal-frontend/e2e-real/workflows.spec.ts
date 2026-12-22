@@ -90,8 +90,8 @@ test("W2 curator prepares a source and submits it", async ({ page }) => {
   await createAndSubmitSource(page, "Demo Signs Act (fictional)");
 });
 
-test("W3 reviewer publishes, but not their own work", async ({ page }) => {
-  await as(page, "CURATOR,REVIEWER");
+test("W3 administrator publishes, but not their own work", async ({ page }) => {
+  await as(page, "CURATOR,ADMIN");
   await createAndSubmitSource(page, "Demo Own Work Act (fictional)");
   await open(page, "/legal/review/sources");
   const own = main(page)
@@ -100,7 +100,7 @@ test("W3 reviewer publishes, but not their own work", async ({ page }) => {
   await expect(own).toContainText("You submitted this");
   await expect(own.getByRole("link")).toHaveCount(0);
 
-  await as(page, "REVIEWER");
+  await as(page, "ADMIN");
   await openReview(page, /Demo Signs Act/);
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: /^Open official PDF/ }).click();
@@ -116,7 +116,9 @@ test("W3 reviewer publishes, but not their own work", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("W4 evidence is returned, fixed and accepted", async ({ page }) => {
+test("W4 owner uploads evidence, then confirms the requirement", async ({
+  page,
+}) => {
   await as(page, "OWNER");
   const requirement = await addressOf(
     page,
@@ -131,41 +133,11 @@ test("W4 evidence is returned, fixed and accepted", async ({ page }) => {
   await main(page).getByLabel("Title").fill("Premises scan");
   await button(page, "Save evidence").click();
   await page.waitForURL(/evidence\/(?!new)[^/?]+$/);
-  const evidence = new URL(page.url()).pathname;
-  const submit = async () => {
-    await button(page, "Submit for review").click();
-    await confirm(page, "Submit");
-    await expect(button(page, "Withdraw")).toBeVisible();
-  };
-  await submit();
-
-  const openSubmitted = async () => {
-    await as(page, "COMPLIANCE_REVIEWER");
-    await open(page, "/legal/review/evidence");
-    await main(page).getByRole("link", { name: "Premises scan" }).click();
-  };
-  await openSubmitted();
-  await button(page, "Return").click();
-  await page.getByRole("dialog").getByRole("textbox").fill("Scan is cut off.");
-  await confirm(page, "Return to owner");
-  await page.waitForURL(/review\/evidence$/);
-
-  await as(page, "OWNER");
-  await open(page, evidence);
-  await expect(main(page).getByText("Scan is cut off.").first()).toBeVisible();
-  await button(page, "Replace file").click();
-  await page
-    .getByRole("dialog")
-    .locator('input[type="file"]')
-    .setInputFiles(pdf("scan-2.pdf"));
-  await submit();
-
-  await openSubmitted();
-  await button(page, "Accept").click();
-  await confirm(page, "Accept");
-  await page.waitForURL(/review\/evidence$/);
-  await as(page, "OWNER");
+  // Saving evidence never completes a requirement.
   await open(page, requirement);
+  await expect(main(page).getByText("Completed")).toHaveCount(0);
+  await button(page, "Confirm complete").click();
+  await confirm(page, "Confirm");
   await expect(main(page).getByText("Completed").first()).toBeVisible();
 });
 
@@ -197,7 +169,7 @@ test("W5 and W6 a new version is returned, then published", async ({
   await submitVersion(page);
 
   const review = async () => {
-    await as(page, "REVIEWER");
+    await as(page, "ADMIN");
     await openReview(page, /Registration Act.*version 3/);
   };
   await review();

@@ -5,10 +5,8 @@ import { DemoRibbon } from "@/components/legal/DemoRibbon";
 import { StatCard } from "@/components/ui/Card";
 import { PageHeader } from "@/components/ui/layout";
 import { ErrorState } from "@/components/ui/states";
-import { useAuth } from "@/context/AuthContext";
-import { useReviewSetting } from "@/context/review-setting";
 import { LINK } from "@/features/curator/parts";
-import { useEvidenceQueue, useSourceQueue } from "@/features/review/queries";
+import { useSourceQueue } from "@/features/review/queries";
 
 function Count({
   label,
@@ -34,13 +32,7 @@ function Count({
 }
 
 export function ReviewHome() {
-  const { hasAnyRole } = useAuth();
-  const { reviewOn } = useReviewSetting();
-  const reviewer = hasAnyRole(["REVIEWER"]);
-  const compliance = hasAnyRole(["COMPLIANCE_REVIEWER"]);
-  const sources = useSourceQueue(reviewer);
-  const evidence = useEvidenceQueue(compliance);
-  const failed = sources.error ?? evidence.error;
+  const sources = useSourceQueue();
   return (
     <>
       <PageHeader
@@ -48,44 +40,25 @@ export function ReviewHome() {
         description="Check what others submitted."
         actions={<DemoRibbon />}
       />
-      {failed && (
+      {sources.error && (
         <ErrorState
-          message={failed.message}
-          onRetry={() => {
-            if (reviewer) void sources.refetch();
-            if (compliance) void evidence.refetch();
-          }}
+          message={sources.error.message}
+          onRetry={() => void sources.refetch()}
         />
       )}
-      <div className="grid gap-4 sm:grid-cols-3">
-        {reviewer && (
-          <>
-            <Count
-              label="Sources awaiting review"
-              value={sources.data?.waiting.length}
-              href="/legal/review/sources"
-              linkText="Review sources"
-            />
-            <Count
-              label="Templates awaiting review"
-              value={sources.data?.templates.length}
-              href="/legal/review/sources"
-              linkText="Review templates"
-            />
-          </>
-        )}
-        {compliance && (
-          <Count
-            label={
-              reviewOn
-                ? "Evidence awaiting review"
-                : "Evidence review is switched off"
-            }
-            value={reviewOn ? evidence.data?.length : 0}
-            href="/legal/review/evidence"
-            linkText="Review evidence"
-          />
-        )}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Count
+          label="Sources awaiting review"
+          value={sources.data?.waiting.length}
+          href="/legal/review/sources"
+          linkText="Review sources"
+        />
+        <Count
+          label="Templates awaiting review"
+          value={sources.data?.templates.length}
+          href="/legal/review/sources"
+          linkText="Review templates"
+        />
       </div>
     </>
   );

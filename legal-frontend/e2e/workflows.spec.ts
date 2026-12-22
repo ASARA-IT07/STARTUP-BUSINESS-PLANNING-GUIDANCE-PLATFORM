@@ -65,7 +65,7 @@ test("W2 curator prepares a source and submits it", async ({ page }) => {
   await expect(main(page).getByText("Structure (locked)")).toBeVisible();
 });
 
-test("W3 reviewer publishes, but not their own work", async ({ page }) => {
+test("W3 administrator publishes, but not their own work", async ({ page }) => {
   await signIn(page, "b");
   await open(page, "/legal/review/sources/ver-waste-1");
   await expect(
@@ -83,51 +83,25 @@ test("W3 reviewer publishes, but not their own work", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("W4 evidence is returned, fixed and accepted", async ({ page }) => {
+test("W4 owner uploads evidence, then confirms the requirement", async ({
+  page,
+}) => {
   const pdf = {
     name: "scan.pdf",
     mimeType: "application/pdf",
     buffer: Buffer.from("%PDF-1.4 demo"),
   };
-  await signIn(page);
+  await signIn(page, "a", "OWNER");
   await open(page, "/legal/evidence/new?requirement=req-premises");
   await main(page).locator('input[type="file"]').setInputFiles(pdf);
   await main(page).getByLabel("Title").fill("Premises scan");
   await button(page, "Save evidence").click();
   await page.waitForURL(/evidence\/evd-/);
-  const evidence = new URL(page.url()).pathname;
-  const submit = async () => {
-    await button(page, "Submit for review").click();
-    await confirm(page, "Submit");
-    await expect(button(page, "Withdraw")).toBeVisible();
-  };
-  await submit();
-
-  await signIn(page, "b");
-  await open(page, "/legal/review/evidence");
-  await main(page).getByRole("link", { name: "Premises scan" }).click();
-  await button(page, "Return").click();
-  await page.getByRole("dialog").getByRole("textbox").fill("Scan is cut off.");
-  await confirm(page, "Return to owner");
-  await page.waitForURL(/review\/evidence$/);
-
-  await signIn(page, "a");
-  await open(page, evidence);
-  await expect(main(page).getByText("Scan is cut off.").first()).toBeVisible();
-  await button(page, "Replace file").click();
-  await page
-    .getByRole("dialog")
-    .locator('input[type="file"]')
-    .setInputFiles(pdf);
-  await submit();
-
-  await signIn(page, "b");
-  await open(page, "/legal/review/evidence");
-  await main(page).getByRole("link", { name: "Premises scan" }).click();
-  await button(page, "Accept").click();
-  await confirm(page, "Accept");
-  await page.waitForURL(/review\/evidence$/);
+  // Saving evidence never completes a requirement.
   await open(page, "/legal/checklist/req-premises");
+  await expect(main(page).getByText("Completed")).toHaveCount(0);
+  await button(page, "Confirm complete").click();
+  await confirm(page, "Confirm");
   await expect(main(page).getByText("Completed").first()).toBeVisible();
 });
 

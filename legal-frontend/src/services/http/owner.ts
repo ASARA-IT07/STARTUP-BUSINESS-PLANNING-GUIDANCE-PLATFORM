@@ -62,16 +62,6 @@ export const evidence: EvidenceService = {
     }),
   deleteEvidence: (businessId, evidenceId) =>
     request(proof(businessId, evidenceId), { method: "DELETE", role }),
-  submitEvidence: (businessId, evidenceId) =>
-    request(`${proof(businessId, evidenceId)}/submit`, {
-      method: "POST",
-      role,
-    }),
-  withdrawEvidence: (businessId, evidenceId) =>
-    request(`${proof(businessId, evidenceId)}/withdraw`, {
-      method: "POST",
-      role,
-    }),
   getFile: (businessId, evidenceId, versionId) =>
     download(
       `${proof(businessId, evidenceId)}/versions/${id(versionId)}/file`,

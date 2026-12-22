@@ -281,7 +281,7 @@ function Editor({
           }
           message={
             confirm === "submit"
-              ? "The version and its requirements lock until a reviewer returns it or you withdraw it."
+              ? "The version and its requirements lock until an administrator returns it or you withdraw it."
               : "It goes back to draft and leaves the review queue."
           }
           confirmLabel={confirm === "submit" ? "Submit" : "Withdraw"}

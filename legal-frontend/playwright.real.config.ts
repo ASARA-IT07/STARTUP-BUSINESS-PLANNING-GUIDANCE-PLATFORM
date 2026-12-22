@@ -34,7 +34,6 @@ export default defineConfig({
         NEXT_PUBLIC_API_MODE: "http",
         NEXT_PUBLIC_API_URL: API,
         NEXT_PUBLIC_TEST_BUILD: "on",
-        NEXT_PUBLIC_EVIDENCE_REVIEW: "on",
         // So the Docker demo's sign-in switcher is tested too.
         NEXT_PUBLIC_DEMO_SIGN_IN: "on",
         NEXT_TELEMETRY_DISABLED: "1",

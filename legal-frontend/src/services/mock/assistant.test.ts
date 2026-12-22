@@ -4,11 +4,7 @@ import { NotFoundError } from "@/services/errors";
 import { createMockServices } from "@/services/mock";
 
 const [A, B] = ["demo-biz-a", "demo-biz-b"];
-const fresh = () =>
-  createMockServices(
-    () => new Date("2030-06-15T00:00:00Z"),
-    () => false,
-  );
+const fresh = () => createMockServices(() => new Date("2030-06-15T00:00:00Z"));
 const quiet = { onStart: () => {}, onText: () => {} };
 
 async function ask(
@@ -97,7 +93,6 @@ describe("assistant", () => {
     let down = true;
     const services = createMockServices(
       () => new Date("2030-06-15T00:00:00Z"),
-      () => false,
       () => down,
     );
     const { reply } = await ask("register", null, services);

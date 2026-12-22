@@ -88,7 +88,6 @@ export function Gallery() {
               "Not started",
               "In progress",
               "Evidence required",
-              "Needs attention",
               "Completed",
             ] as const
           ).map((status) => (

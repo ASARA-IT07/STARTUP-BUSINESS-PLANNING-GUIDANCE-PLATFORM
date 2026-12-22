@@ -3,7 +3,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { Select } from "@/components/ui/fields";
-import { REVIEW_DEFAULT, USER_KEY, USERS } from "@/config/features";
+import { USER_KEY, USERS } from "@/config/features";
 import { useAuth } from "@/context/AuthContext";
 import { useBusiness } from "@/context/BusinessContext";
 import { createSessionStore } from "@/context/session-store";
@@ -37,24 +37,13 @@ const ACCOUNTS: Account[] = [
     USERS[1].value,
   ),
   account("curator", "Content curator", ["CURATOR"], "/legal/curator"),
-  account("reviewer", "Reviewer", ["REVIEWER"], "/legal/review"),
+  account("admin", "System Administrator", ["ADMIN"], "/legal/review"),
   account(
     "both",
-    "Curator and reviewer",
-    ["CURATOR", "REVIEWER"],
+    "Curator and administrator",
+    ["CURATOR", "ADMIN"],
     "/legal/curator",
   ),
-  // Only useful while evidence review is switched on (D2).
-  ...(REVIEW_DEFAULT === "on"
-    ? [
-        account(
-          "compliance",
-          "Compliance reviewer",
-          ["COMPLIANCE_REVIEWER"],
-          "/legal/review",
-        ),
-      ]
-    : []),
 ];
 
 // The Docker demo's stand-in for a login. It is not security.

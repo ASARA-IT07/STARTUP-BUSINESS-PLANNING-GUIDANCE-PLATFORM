@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { StatusBadge } from "@/components/legal/badges";
 import { DemoRibbon } from "@/components/legal/DemoRibbon";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
@@ -15,7 +14,6 @@ import { ConfirmDialog, Modal } from "@/components/ui/overlays";
 import { QueryState } from "@/components/ui/QueryState";
 import { EmptyState } from "@/components/ui/states";
 import { useToast } from "@/components/ui/Toast";
-import { useReviewSetting } from "@/context/review-setting";
 import { useChecklist } from "@/features/checklist/queries";
 import {
   DetailsFields,
@@ -30,8 +28,6 @@ import {
   type EvidenceChange,
 } from "@/features/evidence/queries";
 import {
-  canChange,
-  canDelete,
   detailsSchema,
   fileError,
   latestVersion,
@@ -41,29 +37,6 @@ import type { Evidence } from "@/types/evidence";
 import type { EvidenceRule } from "@/types/requirement";
 
 const LINK = "font-semibold text-brand-text underline";
-
-const CONFIRMS = {
-  submit: {
-    title: "Submit for review?",
-    message:
-      "A compliance reviewer will be able to see this evidence. You cannot edit it while it is submitted.",
-    label: "Submit",
-    done: "Submitted",
-  },
-  withdraw: {
-    title: "Withdraw this evidence?",
-    message: "It returns to draft and the reviewer can no longer see it.",
-    label: "Withdraw",
-    done: "Withdrawn",
-  },
-  delete: {
-    title: "Delete this evidence?",
-    message: "The record and all its file versions are removed for good.",
-    label: "Delete",
-    done: "Evidence deleted",
-  },
-};
-type Confirm = keyof typeof CONFIRMS;
 
 function EditForm({
   evidence,
@@ -100,9 +73,8 @@ function Detail({ evidence }: { evidence: Evidence }) {
   const [viewing, setViewing] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [replacing, setReplacing] = useState(false);
-  const [confirm, setConfirm] = useState<Confirm | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const [problem, setProblem] = useState<string>();
-  const { reviewOn } = useReviewSetting();
   const change = useEvidenceChange(evidence.id);
   const checklist = useChecklist();
   const router = useRouter();
@@ -112,8 +84,6 @@ function Detail({ evidence }: { evidence: Evidence }) {
   const requirement = checklist.data?.find(
     (e) => e.item.id === evidence.checklistItemId,
   )?.requirement;
-  // A comment stays on the version it was written about.
-  const comments = evidence.versions.filter((v) => v.reviewComment);
 
   const run = (next: EvidenceChange, done: string) =>
     change.mutate(next, {
@@ -132,54 +102,24 @@ function Detail({ evidence }: { evidence: Evidence }) {
       <PageHeader
         title={evidence.title}
         description={requirement?.title}
-        actions={
-          <>
-            {evidence.isDemo && <DemoRibbon />}
-            {reviewOn && <StatusBadge status={evidence.status} />}
-          </>
-        }
+        actions={evidence.isDemo && <DemoRibbon />}
       />
-      {reviewOn && comments.length > 0 && (
-        <Card title="Reviewer comments">
-          {comments.map((v) => (
-            <p key={v.id} className="text-sm">
-              Version {v.versionNo}: {v.reviewComment}
-            </p>
-          ))}
-        </Card>
-      )}
       <div className="flex flex-wrap gap-2">
-        {canChange(evidence) && (
-          <>
-            {reviewOn && evidence.status === "Draft" && (
-              <Button onClick={() => setConfirm("submit")}>
-                Submit for review
-              </Button>
-            )}
-            <Button variant="secondary" onClick={() => setEditing(true)}>
-              Edit details
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setProblem(undefined);
-                setReplacing(true);
-              }}
-            >
-              Replace file
-            </Button>
-          </>
-        )}
-        {reviewOn && evidence.status === "Submitted" && (
-          <Button variant="secondary" onClick={() => setConfirm("withdraw")}>
-            Withdraw
-          </Button>
-        )}
-        {canDelete(evidence) && (
-          <Button variant="danger" onClick={() => setConfirm("delete")}>
-            Delete
-          </Button>
-        )}
+        <Button variant="secondary" onClick={() => setEditing(true)}>
+          Edit details
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={() => {
+            setProblem(undefined);
+            setReplacing(true);
+          }}
+        >
+          Replace file
+        </Button>
+        <Button variant="danger" onClick={() => setDeleting(true)}>
+          Delete
+        </Button>
       </div>
       <SplitPane
         main={
@@ -291,14 +231,14 @@ function Detail({ evidence }: { evidence: Evidence }) {
           }}
         />
       </Modal>
-      {confirm && (
+      {deleting && (
         <ConfirmDialog
           open
-          onClose={() => setConfirm(null)}
-          title={CONFIRMS[confirm].title}
-          message={CONFIRMS[confirm].message}
-          confirmLabel={CONFIRMS[confirm].label}
-          onConfirm={() => run({ type: confirm }, CONFIRMS[confirm].done)}
+          onClose={() => setDeleting(false)}
+          title="Delete this evidence?"
+          message="The record and all its file versions are removed for good."
+          confirmLabel="Delete"
+          onConfirm={() => run({ type: "delete" }, "Evidence deleted")}
         />
       )}
     </>

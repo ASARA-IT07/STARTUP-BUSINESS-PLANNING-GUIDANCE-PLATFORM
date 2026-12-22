@@ -33,8 +33,6 @@ export function useEvidenceFile(evidenceId: string, versionId: string) {
 export type EvidenceChange =
   | { type: "update"; details: EvidenceDetails }
   | { type: "replace"; file: File }
-  | { type: "submit" }
-  | { type: "withdraw" }
   | { type: "delete" };
 
 // Refreshes everything for this business, except records that were just deleted.
@@ -79,12 +77,6 @@ export function useEvidenceChange(evidenceId: string) {
           break;
         case "replace":
           await api.replaceFile(businessId, evidenceId, change.file);
-          break;
-        case "submit":
-          await api.submitEvidence(businessId, evidenceId);
-          break;
-        case "withdraw":
-          await api.withdrawEvidence(businessId, evidenceId);
           break;
         case "delete":
           await api.deleteEvidence(businessId, evidenceId);

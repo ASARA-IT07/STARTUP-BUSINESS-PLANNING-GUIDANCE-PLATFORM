@@ -23,7 +23,7 @@ export interface SourceVersion extends Entity {
   submittedBy: string | null;
   reviewedBy: string | null;
   publishedAt: string | null;
-  // The reviewer's words when a version is returned.
+  // The administrator's words when a version is returned.
   comment: string | null;
   revision: number;
   // Published, but the assistant cannot yet search it by meaning.

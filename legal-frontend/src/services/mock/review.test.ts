@@ -6,11 +6,10 @@ import { createMockServices } from "@/services/mock";
 
 const A = "demo-person-a";
 const B = "demo-person-b";
-const fresh = (reviewOn = false) => {
+const fresh = () => {
   const session = { user: A };
   const services = createMockServices(
     () => new Date("2030-06-15T00:00:00Z"),
-    () => reviewOn,
     () => false,
     () => session.user,
   );
@@ -164,70 +163,6 @@ describe("source review", () => {
   });
 });
 
-describe("evidence review", () => {
-  const submitted = async (s: ReturnType<typeof fresh>) => {
-    const made = await s.evidence.createEvidence(
-      "demo-biz-a",
-      "req-premises",
-      details,
-      file(),
-    );
-    await s.evidence.submitEvidence("demo-biz-a", made.id);
-    return made.id;
-  };
-
-  it("is closed while review is off", async () => {
-    const s = fresh();
-    expect(await s.review.listEvidenceQueue()).toEqual([]);
-    await expect(s.review.openEvidence("evd-a2")).rejects.toThrow(
-      "switched on",
-    );
-  });
-
-  it("shows submitted evidence only, and logs each view", async () => {
-    const s = fresh(true);
-    await expect(s.review.openEvidence("evd-a2")).rejects.toThrow();
-    const id = await submitted(s);
-    await expect(s.review.openEvidence(id)).rejects.toThrow("someone else");
-    s.session.user = B;
-    await s.review.openEvidence(id);
-    await s.review.openEvidence(id);
-    const views = (await s.review.listAudit()).filter(
-      (e) => e.action === "Viewed",
-    );
-    expect(views).toHaveLength(2);
-    expect(views[0]).toMatchObject({ actorId: B, businessId: "demo-biz-a" });
-  });
-
-  it("completes the requirement when the evidence is accepted", async () => {
-    const s = fresh(true);
-    const id = await submitted(s);
-    s.session.user = B;
-    await s.review.acceptEvidence(id);
-    const { item } = await s.requirements.getChecklistEntry(
-      "demo-biz-a",
-      "req-premises",
-    );
-    expect(item.status).toBe("Completed");
-  });
-
-  it("returns evidence with a comment", async () => {
-    const s = fresh(true);
-    const id = await submitted(s);
-    s.session.user = B;
-    await expect(s.review.returnEvidence(id, "")).rejects.toThrow("comment");
-    await s.review.returnEvidence(id, "Scan is cut off.");
-    const row = await s.evidence.getEvidence("demo-biz-a", id);
-    expect(row.status).toBe("Returned");
-    expect(row.versions[0].reviewComment).toBe("Scan is cut off.");
-    const { item } = await s.requirements.getChecklistEntry(
-      "demo-biz-a",
-      "req-premises",
-    );
-    expect(item.status).toBe("Needs attention");
-  });
-});
-
 describe("review helpers", () => {
   it("works out applicability", () => {
     const rule = { allOf: [{ fact: "handlesFood", equals: "yes" }] };
@@ -250,16 +185,14 @@ describe("review helpers", () => {
     expect(diffProvisions([one], [])).toMatchObject([{ type: "Removed" }]);
   });
 
-  it("keeps each reviewer page to its role", () => {
-    expect(rolesFor("/legal/review/sources/x")).toEqual(["REVIEWER"]);
-    expect(rolesFor("/legal/review/audit")).toEqual(["REVIEWER"]);
-    expect(rolesFor("/legal/review/evidence/x")).toEqual([
-      "COMPLIANCE_REVIEWER",
-    ]);
+  it("keeps every administration page to the administrator", () => {
+    expect(rolesFor("/legal/review")).toEqual(["ADMIN"]);
+    expect(rolesFor("/legal/review/sources/x")).toEqual(["ADMIN"]);
+    expect(rolesFor("/legal/review/audit")).toEqual(["ADMIN"]);
   });
 });
 
-describe("evidence rules and template archiving", () => {
+describe("template archiving and evidence rules", () => {
   it("accepts only a rule of that requirement", async () => {
     const { evidence } = fresh();
     for (const ruleId of ["", "ev-register"]) {
@@ -274,8 +207,8 @@ describe("evidence rules and template archiving", () => {
     }
   });
 
-  it("needs every required rule covered before completing", async () => {
-    const s = fresh(true);
+  it("keeps existing rule ids when a new version adds a rule", async () => {
+    const s = fresh();
     const id = await s.curator.newVersion("src-food");
     const { requirements } = await s.curator.getSource("src-food");
     const draft = requirements.find(
@@ -301,24 +234,7 @@ describe("evidence rules and template archiving", () => {
     );
     // The rule that was already there keeps its id.
     expect(requirement.evidenceRules[0].id).toBe("ev-premises");
-    const accept = async (ruleId: string) => {
-      s.session.user = A;
-      const made = await s.evidence.createEvidence(
-        "demo-biz-a",
-        "req-premises",
-        { ...details, ruleId },
-        file(),
-      );
-      await s.evidence.submitEvidence("demo-biz-a", made.id);
-      s.session.user = B;
-      await s.review.acceptEvidence(made.id);
-      return (
-        await s.requirements.getChecklistEntry("demo-biz-a", "req-premises")
-      ).item.status;
-    };
-    expect(await accept("ev-premises")).not.toBe("Completed");
-    expect(await accept("ev-premises")).not.toBe("Completed");
-    expect(await accept(requirement.evidenceRules[1].id)).toBe("Completed");
+    expect(requirement.evidenceRules).toHaveLength(2);
   });
 
   it("archives a template, with a reason", async () => {

@@ -129,11 +129,11 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               onNavigate={onNavigate}
             />
           )}
-          {hasAnyRole(["REVIEWER", "COMPLIANCE_REVIEWER"]) && (
+          {hasAnyRole(["ADMIN"]) && (
             <LegalItem
               href="/legal/review"
               icon={ShieldCheck}
-              label="Legal review"
+              label="Administration"
               active={inReview}
               onNavigate={onNavigate}
             />

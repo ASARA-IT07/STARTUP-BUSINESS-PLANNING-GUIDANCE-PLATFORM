@@ -8,7 +8,6 @@ import { useToast } from "@/components/ui/Toast";
 import { useAuth } from "@/context/AuthContext";
 import { useBusiness } from "@/context/BusinessContext";
 import { ASSISTANT_DOWN_KEY, USER_KEY, USERS } from "@/config/features";
-import { useReviewSetting } from "@/context/review-setting";
 import { createSessionStore } from "@/context/session-store";
 import { SCENARIO_KEY, SCENARIOS } from "@/services/mock/scenario";
 import { ROLE_LABELS, ROLES } from "@/types/auth";
@@ -37,7 +36,6 @@ export function DevSwitcher() {
   const [scenario, setScenario] = useStoredScenario();
   const [down, setDown] = useStoredDown();
   const [person, setPerson] = useStoredPerson();
-  const { reviewOn, setValue: setReview } = useReviewSetting();
 
   return (
     <details className="print:hidden border-b border-dashed border-amber-600 px-4 py-2 text-sm sm:px-8">
@@ -104,14 +102,6 @@ export function DevSwitcher() {
             }}
           />
         </div>
-        <Checkbox
-          label="Evidence review on (resets demo data)"
-          checked={reviewOn}
-          onChange={(event) => {
-            setReview(event.target.checked ? "on" : "off");
-            resetDemo();
-          }}
-        />
         <Checkbox
           label="Assistant unavailable"
           checked={down === "on"}

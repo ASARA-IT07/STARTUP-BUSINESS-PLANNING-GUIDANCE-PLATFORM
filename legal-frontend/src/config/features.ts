@@ -25,17 +25,6 @@ export function testValue(key: string): string | null {
   }
 }
 
-// Evidence review (D2) is not approved yet, so it is off unless switched on.
-// To switch it on: NEXT_PUBLIC_EVIDENCE_REVIEW=on. The real backend needs the same setting.
-export const REVIEW_KEY = "legal.dev.review";
-export const REVIEW_DEFAULT =
-  process.env.NEXT_PUBLIC_EVIDENCE_REVIEW === "on" ? "on" : "off";
-
-export function isReviewOn(): boolean {
-  // The test toggle, where allowed, wins over the setting.
-  return (testValue(REVIEW_KEY) || REVIEW_DEFAULT) === "on";
-}
-
 // Test switch: makes the demo assistant fail.
 export const ASSISTANT_DOWN_KEY = "legal.dev.assistant-down";
 

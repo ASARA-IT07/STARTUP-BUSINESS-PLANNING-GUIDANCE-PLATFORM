@@ -1,13 +1,9 @@
-import { needsEvidence } from "@/features/checklist/summary";
-import { latestVersion, uncovered } from "@/features/evidence/rules";
 import { NotFoundError } from "@/services/errors";
 import type { Log } from "@/services/mock/audit-store";
 import { respond } from "@/services/mock/scenario";
 import type { ReviewService } from "@/services/review.service";
 import type { RequirementDraft } from "@/types/curator";
-import type { Evidence } from "@/types/evidence";
 import type { AuditEntry } from "@/types/review";
-import type { ChecklistEntry, ChecklistItem } from "@/types/requirement";
 import type { LegalSource, Provision, SourceVersion } from "@/types/source";
 import type { DocumentTemplate } from "@/types/template";
 
@@ -17,30 +13,17 @@ interface Context {
   provisions: () => Provision[];
   drafts: () => RequirementDraft[];
   templates: () => DocumentTemplate[];
-  evidence: () => Evidence[];
-  entry: (businessId: string, requirementId: string) => ChecklistEntry;
-  items: () => ChecklistItem[];
-  businessName: (businessId: string) => string;
-  getFile: (
-    businessId: string,
-    evidenceId: string,
-    versionId: string,
-  ) => Promise<Blob | null>;
   audit: () => AuditEntry[];
   log: Log;
   user: () => string;
   today: () => string;
-  reviewOn: () => boolean;
   // Saves the legal content after a decision.
   save: () => void;
-  saveEvidence: (item?: ChecklistItem) => void;
   // Brings requirements and checklists in line with what is now published.
   applyPublication: (version: SourceVersion) => void;
 }
 
-const WAITING = ["Submitted", "Under review"];
-
-// The stand-in has no sign-in, so the pages check the reviewer roles.
+// The stand-in has no sign-in, so the pages check the administrator role.
 // The real backend must check them, and every rule here, on each call.
 export function createMockReview(context: Context): ReviewService {
   const { sources, versions, provisions, templates, user, today, log } =
@@ -77,7 +60,7 @@ export function createMockReview(context: Context): ReviewService {
   const decide = (row: SourceVersion, action: string, text = action) => {
     row.updatedAt = today();
     row.history.push({ id: crypto.randomUUID(), at: today(), text });
-    log("REVIEWER", action, "source_version", row.id, label(row));
+    log("ADMIN", action, "source_version", row.id, label(row));
     context.save();
   };
 
@@ -90,7 +73,7 @@ export function createMockReview(context: Context): ReviewService {
   };
   const decideTemplate = (template: DocumentTemplate, action: string) => {
     log(
-      "REVIEWER",
+      "ADMIN",
       action,
       "template",
       template.id,
@@ -106,40 +89,6 @@ export function createMockReview(context: Context): ReviewService {
         template,
         own: template.submittedBy === user(),
       }));
-
-  // A reviewer only ever reaches evidence the owner has submitted.
-  const reviewable = (id: string) => {
-    if (!context.reviewOn())
-      throw new Error("Evidence review is not switched on.");
-    const row = found(context.evidence(), id);
-    if (!WAITING.includes(row.status)) throw new NotFoundError();
-    notOwn(row.submittedBy);
-    return row;
-  };
-  const item = (row: Evidence) => found(context.items(), row.checklistItemId);
-  const entryOf = (row: Evidence) =>
-    context.entry(row.businessId, item(row).requirementId);
-  const describe = (row: Evidence) => ({
-    evidence: row,
-    businessName: context.businessName(row.businessId),
-    requirementTitle: entryOf(row).requirement.title,
-    own: row.submittedBy === user(),
-  });
-  const logEvidence = (row: Evidence, action: string) =>
-    log(
-      "COMPLIANCE_REVIEWER",
-      action,
-      "evidence",
-      row.id,
-      row.title,
-      row.businessId,
-    );
-  const note = (row: Evidence, text: string) => {
-    row.updatedAt = today();
-    row.history.push({ id: crypto.randomUUID(), at: today(), text });
-  };
-  const noteItem = (target: ChecklistItem, text: string) =>
-    target.history.push({ id: crypto.randomUUID(), at: today(), text });
 
   return {
     listSourceQueue: () =>
@@ -161,7 +110,7 @@ export function createMockReview(context: Context): ReviewService {
     getVersionReview: (versionId) =>
       respond(() => {
         const row = found(versions(), versionId);
-        // Drafts are never visible to a reviewer.
+        // Drafts are never visible to an administrator.
         if (row.status === "Draft") throw new NotFoundError();
         const live = versions().find(
           (v) =>
@@ -259,82 +208,9 @@ export function createMockReview(context: Context): ReviewService {
         template.status = "Archived";
         decideTemplate(template, "Archived");
       }),
-    listEvidenceQueue: () =>
-      respond(
-        () =>
-          context.reviewOn()
-            ? context
-                .evidence()
-                .filter((e) => WAITING.includes(e.status))
-                .map(describe)
-            : [],
-        [],
-      ),
-    openEvidence: (evidenceId) =>
-      respond(() => {
-        const row = reviewable(evidenceId);
-        if (row.status === "Submitted") {
-          row.status = "Under review";
-          note(row, "Opened by a reviewer");
-          context.saveEvidence();
-        }
-        logEvidence(row, "Viewed");
-        return {
-          ...describe(row),
-          rules: entryOf(row).requirement.evidenceRules,
-        };
-      }),
     // The demo keeps file names only.
     getVersionFile: async () => null,
     getTemplateFile: async () => null,
-    getEvidenceFile: async (evidenceId, versionId) => {
-      const row = reviewable(evidenceId);
-      return context.getFile(row.businessId, row.id, versionId);
-    },
-    acceptEvidence: (evidenceId) =>
-      respond(() => {
-        const row = reviewable(evidenceId);
-        row.status = "Accepted";
-        note(row, "Accepted by Nova reviewer");
-        logEvidence(row, "Accepted");
-        const target = item(row);
-        const entry = entryOf(row);
-        noteItem(target, `Evidence accepted: ${row.title}`);
-        const all = context
-          .evidence()
-          .filter((e) => e.checklistItemId === target.id);
-        const missing = uncovered(entry.requirement.evidenceRules, all);
-        const blocked = all.some((e) =>
-          [...WAITING, "Returned"].includes(e.status),
-        );
-        if (needsEvidence(entry) && !missing.length && !blocked) {
-          target.status = "Completed";
-          target.completedAt = today();
-          target.guidanceUpdated = false;
-          log(
-            "COMPLIANCE_REVIEWER",
-            "Completed by accepted evidence",
-            "requirement",
-            entry.requirement.id,
-            entry.requirement.title,
-            row.businessId,
-          );
-        }
-        context.saveEvidence(target);
-      }),
-    returnEvidence: (evidenceId, comment) =>
-      respond(() => {
-        const row = reviewable(evidenceId);
-        const text = required(comment, "A comment");
-        row.status = "Returned";
-        latestVersion(row).reviewComment = text;
-        note(row, `Returned: ${text}`);
-        logEvidence(row, "Returned");
-        const target = item(row);
-        if (target.status !== "Completed") target.status = "Needs attention";
-        noteItem(target, `Evidence returned: ${row.title}`);
-        context.saveEvidence(target);
-      }),
     listAudit: () => respond(() => [...context.audit()].reverse(), []),
   };
 }

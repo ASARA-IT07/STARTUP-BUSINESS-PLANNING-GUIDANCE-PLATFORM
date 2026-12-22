@@ -41,14 +41,16 @@ describe("stand-in sign-in", () => {
       "dev-other-owner",
     );
     expect(devToken("CURATOR", ["CURATOR"])).toBe("dev-curator");
-    expect(devToken("REVIEWER", ["CURATOR", "REVIEWER"])).toBe(
-      "dev-curator-reviewer",
-    );
-    expect(devToken(null, ["COMPLIANCE_REVIEWER"])).toBe("dev-compliance");
+    expect(devToken("ADMIN", ["ADMIN"])).toBe("dev-admin");
+    expect(devToken("ADMIN", ["CURATOR", "ADMIN"])).toBe("dev-curator-admin");
   });
 
   it("never picks a role that was not chosen", () => {
-    expect(devToken("REVIEWER", ["OWNER"], "demo-person-a")).toBe("dev-owner");
+    expect(devToken("ADMIN", ["OWNER"], "demo-person-a")).toBe("dev-owner");
+  });
+
+  it("sends a token the server refuses when no role is chosen", () => {
+    expect(devToken("OWNER", [])).toBe("no-role");
   });
 });
 

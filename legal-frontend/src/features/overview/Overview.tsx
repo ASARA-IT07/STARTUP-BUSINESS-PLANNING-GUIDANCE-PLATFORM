@@ -1,20 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { DeadlineChip, StatusBadge } from "@/components/legal/badges";
+import { DeadlineChip } from "@/components/legal/badges";
 import { DemoRibbon } from "@/components/legal/DemoRibbon";
 import { Disclaimer } from "@/components/legal/Disclaimer";
 import { Card, StatCard } from "@/components/ui/Card";
 import { ProgressBar } from "@/components/ui/Progress";
 import { QueryState } from "@/components/ui/QueryState";
 import { useBusiness } from "@/context/BusinessContext";
-import { useReviewSetting } from "@/context/review-setting";
 import { useActions } from "@/features/action-plan/queries";
 import { useChecklist } from "@/features/checklist/queries";
 import { categories, progress } from "@/features/checklist/summary";
 import { useDeadlines } from "@/features/deadlines/queries";
 import { deadlineState, needingAttention } from "@/features/deadlines/state";
-import { useEvidenceList } from "@/features/evidence/queries";
 import { useSources } from "@/features/knowledge/queries";
 import { daysBetween, todayIso } from "@/lib/dates";
 import { greetingFor } from "@/lib/greeting";
@@ -26,11 +24,9 @@ const Nothing = ({ text }: { text: string }) => (
 
 export function Overview() {
   const { business } = useBusiness();
-  const { reviewOn } = useReviewSetting();
   const checklist = useChecklist();
   const deadlines = useDeadlines();
   const actions = useActions();
-  const evidence = useEvidenceList();
   const sources = useSources();
   const today = todayIso();
   const total = checklist.data && progress(checklist.data);
@@ -136,32 +132,6 @@ export function Overview() {
             }}
           </QueryState>
         </Card>
-        {reviewOn && (
-          <Card title="Returned evidence">
-            <QueryState query={evidence}>
-              {(all) => {
-                const rows = all.filter((e) => e.status === "Returned");
-                return rows.length === 0 ? (
-                  <Nothing text="Nothing has been returned." />
-                ) : (
-                  <ul className="divide-y divide-row text-sm">
-                    {rows.map((e) => (
-                      <li
-                        key={e.id}
-                        className="flex flex-wrap items-center justify-between gap-2 py-3"
-                      >
-                        <Link href={`/legal/evidence/${e.id}`} className={LINK}>
-                          {e.title}
-                        </Link>
-                        <StatusBadge status={e.status} />
-                      </li>
-                    ))}
-                  </ul>
-                );
-              }}
-            </QueryState>
-          </Card>
-        )}
         <Card title="Recently updated guidance">
           <QueryState query={sources}>
             {(all) => {

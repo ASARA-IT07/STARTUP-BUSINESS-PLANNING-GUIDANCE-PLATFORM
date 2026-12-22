@@ -1,6 +1,6 @@
 import { testValue, USER_KEY, USERS } from "@/config/features";
 import { NotFoundError } from "@/services/errors";
-import type { Role } from "@/types/auth";
+import { isRole, type Role } from "@/types/auth";
 
 // Where the Legal server is. Its addresses all start with /api/legal.
 const ORIGIN = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:4000";
@@ -9,20 +9,23 @@ const ORIGIN = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:4000";
 // of the server's test tokens. The server still checks what the token may do.
 export function devToken(
   needs: Role | null,
-  roles = (testValue("legal.dev.roles") ?? "OWNER").split(",").filter(Boolean),
+  roles: Role[] = (testValue("legal.dev.roles") ?? "OWNER")
+    .split(",")
+    .filter(isRole),
   person = testValue(USER_KEY) ?? USERS[0].value,
 ) {
   // Without the needed role, send another one, so the server refuses it.
-  const role = needs && roles.includes(needs) ? needs : (roles[0] ?? "OWNER");
+  const role = needs && roles.includes(needs) ? needs : roles[0];
+  // No role at all is a guest: a token the server does not know, so 401.
+  if (!role) return "no-role";
   if (
-    (role === "CURATOR" || role === "REVIEWER") &&
+    (role === "CURATOR" || role === "ADMIN") &&
     roles.includes("CURATOR") &&
-    roles.includes("REVIEWER")
+    roles.includes("ADMIN")
   )
-    return "dev-curator-reviewer";
+    return "dev-curator-admin";
   if (role === "CURATOR") return "dev-curator";
-  if (role === "REVIEWER") return "dev-reviewer";
-  if (role === "COMPLIANCE_REVIEWER") return "dev-compliance";
+  if (role === "ADMIN") return "dev-admin";
   return person === USERS[0].value ? "dev-owner" : "dev-other-owner";
 }
 

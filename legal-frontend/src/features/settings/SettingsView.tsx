@@ -16,8 +16,7 @@ const useStoredPerson = createSessionStore(USER_KEY, USERS[0].value);
 const ROLE_NAMES: Record<Role, string> = {
   OWNER: "Business owner",
   CURATOR: "Content curator",
-  REVIEWER: "Reviewer",
-  COMPLIANCE_REVIEWER: "Compliance reviewer",
+  ADMIN: "System Administrator",
 };
 const LABELS = {
   light: "Light",

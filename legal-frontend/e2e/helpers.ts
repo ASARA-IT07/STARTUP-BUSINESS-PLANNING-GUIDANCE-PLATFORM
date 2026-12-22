@@ -1,6 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 
-export const ROLES = "OWNER,CURATOR,REVIEWER,COMPLIANCE_REVIEWER";
+export const ROLES = "OWNER,CURATOR,ADMIN";
 
 // Stands in for sign-in: the same per-tab settings the development switcher writes.
 export async function signIn(
@@ -50,7 +50,6 @@ export const STAFF_PAGES = [
   "/legal/review",
   "/legal/review/sources",
   "/legal/review/sources/ver-waste-1",
-  "/legal/review/evidence",
   "/legal/review/audit",
 ];
 

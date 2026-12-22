@@ -2,11 +2,7 @@ import { describe, expect, it } from "vitest";
 import { rolesFor } from "@/config/navigation";
 import { createMockServices } from "@/services/mock";
 
-const fresh = () =>
-  createMockServices(
-    () => new Date("2030-06-15T00:00:00Z"),
-    () => false,
-  );
+const fresh = () => createMockServices(() => new Date("2030-06-15T00:00:00Z"));
 const source = {
   title: "Demo Signs Act (fictional)",
   type: "Act" as const,

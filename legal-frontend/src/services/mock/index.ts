@@ -1,9 +1,8 @@
-import { isApplicable, needsEvidence } from "@/features/checklist/summary";
-import { currentUser, isAssistantDown, isReviewOn } from "@/config/features";
+import { isApplicable } from "@/features/checklist/summary";
+import { currentUser, isAssistantDown } from "@/config/features";
 import { businessFacts, publishRequirements } from "@/features/review/publish";
 import { AUDIT_KEY, createLog } from "@/services/mock/audit-store";
 import { createMockReview } from "@/services/mock/review";
-import { saveEvidence } from "@/services/mock/evidence-store";
 import { UNAVAILABLE } from "@/features/assistant/answer";
 import { todayIso } from "@/lib/dates";
 import { NotFoundError } from "@/services/errors";
@@ -42,7 +41,6 @@ const REQUIREMENTS_KEY = "legal.demo.requirements";
 const ITEMS_KEY = "legal.demo.checklist-rows";
 export function createMockServices(
   now: () => Date = () => new Date(todayIso()),
-  reviewOn: () => boolean = isReviewOn,
   assistantDown: () => boolean = isAssistantDown,
   user: () => string = currentUser,
 ): Services {
@@ -51,7 +49,7 @@ export function createMockServices(
   // Built on first use, not at import, so no date is read while pages are pre-built.
   const db = () => {
     if (!cached) {
-      cached = createDemoData(now(), reviewOn());
+      cached = createDemoData(now());
       cached.requirements = savedRows(REQUIREMENTS_KEY) ?? cached.requirements;
       cached.checklist = savedRows(ITEMS_KEY) ?? cached.checklist;
       applySaved(cached.checklist);
@@ -164,11 +162,6 @@ export function createMockServices(
   ) => {
     const found = entry(businessId, requirementId);
     const { item } = found;
-    if (reviewOn() && needsEvidence(found)) {
-      throw new Error(
-        "This requirement is completed when its evidence is accepted.",
-      );
-    }
     if (!isApplicable(found))
       throw new Error("This requirement does not currently apply.");
     if ((item.status === "Completed") === complete) {
@@ -204,8 +197,6 @@ export function createMockServices(
     items: () => db().checklist,
     entry,
     today: () => todayIso(now()),
-    reviewOn,
-    user,
     log,
   });
 
@@ -216,26 +207,14 @@ export function createMockServices(
       provisions: () => db().provisions,
       drafts: () => db().requirementDrafts,
       templates: () => db().templates,
-      evidence: () => db().evidence,
-      entry,
-      items: () => db().checklist,
-      businessName: (id) =>
-        DEMO_BUSINESSES.find((b) => b.businessId === id)?.name ?? id,
-      getFile: (businessId, id, versionId) =>
-        evidence.getFile(businessId, id, versionId),
       audit: allAudit,
       log,
       user,
       today: () => todayIso(now()),
-      reviewOn,
       save: () => {
         saveRows(CURATOR_KEYS.sources, db().sources);
         saveRows(CURATOR_KEYS.versions, db().versions);
         saveRows(CURATOR_KEYS.templates, db().templates);
-      },
-      saveEvidence: (item) => {
-        saveEvidence(db().evidence);
-        if (item) save(item);
       },
       applyPublication,
     }),
@@ -283,7 +262,6 @@ export function createMockServices(
       evidence: () => db().evidence,
       actions: () => db().actions,
       today: () => todayIso(now()),
-      reviewOn,
     }),
     knowledge: createMockKnowledge({
       sources: () => db().sources,

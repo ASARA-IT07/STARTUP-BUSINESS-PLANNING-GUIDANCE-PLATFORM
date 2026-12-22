@@ -1,5 +1,4 @@
 import type { BusinessOwned } from "@/types/common";
-import type { EvidenceStatus } from "@/types/status";
 
 export const EVIDENCE_FILE_TYPES = ["pdf", "jpg", "png", "docx"] as const;
 export const EVIDENCE_MAX_BYTES = 10 * 1024 * 1024;
@@ -19,8 +18,6 @@ export interface EvidenceVersion {
   mimeType: string;
   sizeBytes: number;
   uploadedAt: string;
-  submittedAt: string | null;
-  reviewComment: string | null;
 }
 
 // What the owner types. Empty strings mean "not given".
@@ -37,9 +34,6 @@ export interface EvidenceDetails {
 
 export interface Evidence extends BusinessOwned, EvidenceDetails {
   checklistItemId: string;
-  status: EvidenceStatus;
-  // Who sent it for review; they may not review it themselves.
-  submittedBy?: string | null;
   // Oldest first. Every version except the last has been replaced.
   versions: EvidenceVersion[];
   history: { id: string; at: string; text: string }[];

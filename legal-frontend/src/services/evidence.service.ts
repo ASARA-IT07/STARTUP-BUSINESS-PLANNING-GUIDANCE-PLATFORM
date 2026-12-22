@@ -20,8 +20,6 @@ export interface EvidenceService {
     file: File,
   ): Promise<Evidence>;
   deleteEvidence(businessId: string, evidenceId: string): Promise<void>;
-  submitEvidence(businessId: string, evidenceId: string): Promise<Evidence>;
-  withdrawEvidence(businessId: string, evidenceId: string): Promise<Evidence>;
   // null when the file itself is not available.
   getFile(
     businessId: string,

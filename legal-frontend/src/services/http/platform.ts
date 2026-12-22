@@ -1,3 +1,4 @@
+import type { Role } from "@/types/auth";
 import type { CuratorService } from "@/services/curator.service";
 import { download, id, request, upload } from "@/services/http/client";
 import type { KnowledgeService } from "@/services/knowledge.service";
@@ -129,13 +130,11 @@ export const curator: CuratorService = {
     }),
 };
 
-const check = "REVIEWER";
-const comply = "COMPLIANCE_REVIEWER";
+const check = "ADMIN";
 const reviewed = (versionId: string) => `/review/versions/${id(versionId)}`;
 const reviewedTemplate = (templateId: string) =>
   `/review/templates/${id(templateId)}`;
-const submitted = (evidenceId: string) => `/review/evidence/${id(evidenceId)}`;
-const post = (path: string, role: "REVIEWER" | typeof comply, body?: unknown) =>
+const post = (path: string, role: Role, body?: unknown) =>
   request<void>(path, { method: "POST", role, body });
 
 export const review: ReviewService = {
@@ -159,14 +158,5 @@ export const review: ReviewService = {
     post(`${reviewedTemplate(templateId)}/return`, check, { comment }),
   archiveTemplate: (templateId, reason) =>
     post(`${reviewedTemplate(templateId)}/archive`, check, { reason }),
-  listEvidenceQueue: () => request("/review/evidence", { role: comply }),
-  openEvidence: (evidenceId) =>
-    request(submitted(evidenceId), { role: comply }),
-  getEvidenceFile: (evidenceId, versionId) =>
-    download(`${submitted(evidenceId)}/versions/${id(versionId)}/file`, comply),
-  acceptEvidence: (evidenceId) =>
-    post(`${submitted(evidenceId)}/accept`, comply),
-  returnEvidence: (evidenceId, comment) =>
-    post(`${submitted(evidenceId)}/return`, comply, { comment }),
   listAudit: () => request("/review/audit", { role: check }),
 };

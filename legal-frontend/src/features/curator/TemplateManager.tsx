@@ -148,7 +148,7 @@ export function TemplateManager() {
     <>
       <PageHeader
         title="Template manager"
-        description="A template is shown to owners only after a reviewer publishes it."
+        description="A template is shown to owners only after an administrator publishes it."
         actions={
           <>
             <DemoRibbon />
@@ -173,7 +173,7 @@ export function TemplateManager() {
                       {t.fileName} · {t.businessTypes.join(", ")} ·{" "}
                       {t.versionDate}
                     </p>
-                    {t.comment && <p>Reviewer: {t.comment}</p>}
+                    {t.comment && <p>Administrator: {t.comment}</p>}
                     <div className="flex flex-wrap gap-2">
                       {canEdit(t.status) && (
                         <>
@@ -250,7 +250,7 @@ export function TemplateManager() {
           open
           onClose={() => setSubmitting(null)}
           title="Submit for review?"
-          message="The template locks until a reviewer returns it or you withdraw it."
+          message="The template locks until an administrator returns it or you withdraw it."
           confirmLabel="Submit"
           onConfirm={() =>
             action.run(

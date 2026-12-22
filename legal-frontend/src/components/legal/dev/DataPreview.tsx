@@ -70,11 +70,7 @@ export function DataPreview() {
           query={checklist}
           line={(e) => `${e.requirement.title}: ${e.item.status}`}
         />
-        <Section
-          title="Evidence"
-          query={evidence}
-          line={(e) => `${e.title}: ${e.status}`}
-        />
+        <Section title="Evidence" query={evidence} line={(e) => e.title} />
         <Section
           title="Actions"
           query={actions}

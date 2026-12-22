@@ -12,7 +12,6 @@ import { PageHeader } from "@/components/ui/layout";
 import { ConfirmDialog, Modal } from "@/components/ui/overlays";
 import { QueryState } from "@/components/ui/QueryState";
 import { useToast } from "@/components/ui/Toast";
-import { useReviewSetting } from "@/context/review-setting";
 import { ActionForm } from "@/features/action-plan/ActionForm";
 import {
   ACTION_STATUSES,
@@ -30,7 +29,6 @@ import { useChecklist } from "@/features/checklist/queries";
 import { ALL } from "@/features/checklist/summary";
 import { useDeadlines } from "@/features/deadlines/queries";
 import { ReminderButton } from "@/features/deadlines/ReminderButton";
-import { useEvidenceList } from "@/features/evidence/queries";
 import { todayIso } from "@/lib/dates";
 import type { LegalAction } from "@/types/action";
 import type { ChecklistEntry } from "@/types/requirement";
@@ -39,7 +37,6 @@ import type { ActionStatus } from "@/types/status";
 const LINK = "font-semibold text-brand-text underline";
 const ORIGINS = {
   gap: "Suggested from a gap",
-  returned_evidence: "From returned evidence",
   deadline: "From a deadline",
   manual: "Added by you",
 };
@@ -61,9 +58,7 @@ function Board({
   const [removing, setRemoving] = useState<LegalAction | null>(null);
   const change = useActionChange();
   const toast = useToast();
-  const { reviewOn } = useReviewSetting();
   const deadlines = useDeadlines();
-  const evidence = useEvidenceList();
   const today = todayIso();
   const run = (next: ActionChange, done: string) =>
     change.mutate(next, {
@@ -77,9 +72,7 @@ function Board({
   const shown = actions
     .filter((a) => priority === ALL || a.priority === priority)
     .sort(byUrgency);
-  const suggested = evidence.data
-    ? suggestions(entries, actions, evidence.data, reviewOn)
-    : [];
+  const suggested = suggestions(entries, actions);
 
   return (
     <>
@@ -116,7 +109,7 @@ function Board({
                         details: s.details,
                         source: {
                           origin: s.origin,
-                          evidenceId: s.evidenceId,
+                          evidenceId: null,
                         },
                       },
                       "Added to your plan",
@@ -150,12 +143,7 @@ function Board({
                 const entry = entries.find(
                   (e) => e.requirement.id === action.requirementId,
                 );
-                const reasons = urgency(
-                  action,
-                  deadlines.data ?? [],
-                  evidence.data ?? [],
-                  today,
-                );
+                const reasons = urgency(action, deadlines.data ?? [], today);
                 return (
                   <article
                     key={action.id}

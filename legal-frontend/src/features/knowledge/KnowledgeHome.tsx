@@ -145,7 +145,7 @@ export function KnowledgeHome() {
             rows.length === 0 ? (
               <EmptyState
                 title="Nothing published yet"
-                message="Sources appear here once a reviewer publishes them."
+                message="Sources appear here once an administrator publishes them."
               />
             ) : (
               <Browse sources={rows} />

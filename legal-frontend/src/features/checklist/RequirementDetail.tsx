@@ -20,10 +20,9 @@ import { ConfirmDialog } from "@/components/ui/overlays";
 import { QueryState } from "@/components/ui/QueryState";
 import { EmptyState } from "@/components/ui/states";
 import { useToast } from "@/components/ui/Toast";
-import { useReviewSetting } from "@/context/review-setting";
 import { useActions } from "@/features/action-plan/queries";
 import { useCompletion, useRequirement } from "@/features/checklist/queries";
-import { isApplicable, needsEvidence } from "@/features/checklist/summary";
+import { isApplicable } from "@/features/checklist/summary";
 import { useDeadlines } from "@/features/deadlines/queries";
 import { ReminderButton } from "@/features/deadlines/ReminderButton";
 import { useEvidenceList } from "@/features/evidence/queries";
@@ -41,13 +40,11 @@ function Completion({ entry }: { entry: ChecklistEntry }) {
   const toast = useToast();
   const completion = useCompletion(entry.requirement.id);
   const done = entry.item.status === "Completed";
-  const { reviewOn } = useReviewSetting();
   const evidence = useEvidenceList();
   const noFile =
     uncovered(
       entry.requirement.evidenceRules,
       (evidence.data ?? []).filter((r) => r.checklistItemId === entry.item.id),
-      () => true,
     ).length > 0;
 
   if (entry.item.applicability === "unknown") {
@@ -55,13 +52,6 @@ function Completion({ entry }: { entry: ChecklistEntry }) {
   }
   if (!isApplicable(entry))
     return <p className="text-sm">This does not apply to you.</p>;
-  if (reviewOn && needsEvidence(entry)) {
-    return (
-      <p className="text-sm">
-        This is completed when its evidence is accepted.
-      </p>
-    );
-  }
 
   return (
     <RoleGate allow={["OWNER"]}>
@@ -79,7 +69,7 @@ function Completion({ entry }: { entry: ChecklistEntry }) {
         message={
           done
             ? "It will count as outstanding again."
-            : `You are confirming this yourself. No reviewer checks it.${noFile ? " Some required evidence has no file yet." : ""}`
+            : `You are confirming this yourself. Nobody else checks it.${noFile ? " Some required evidence has no file yet." : ""}`
         }
         confirmLabel={done ? "Reopen" : "Confirm"}
         onConfirm={() =>
@@ -101,7 +91,6 @@ function Detail({ entry }: { entry: ChecklistEntry }) {
   const evidence = useEvidenceList();
   const deadlines = useDeadlines();
   const actions = useActions();
-  const { reviewOn } = useReviewSetting();
   const today = todayIso();
 
   return (
@@ -197,9 +186,6 @@ function Detail({ entry }: { entry: ChecklistEntry }) {
                                   (rule) => rule.id === record.ruleId,
                                 )?.description ?? "No longer asked for"}
                               </span>
-                              {reviewOn && (
-                                <StatusBadge status={record.status} />
-                              )}
                             </li>
                           ))}
                         </ul>

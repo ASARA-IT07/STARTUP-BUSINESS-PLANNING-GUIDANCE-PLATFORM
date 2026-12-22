@@ -13,7 +13,7 @@ export interface ActionDetails {
 }
 
 export interface LegalAction extends BusinessOwned, ActionDetails {
-  origin: "gap" | "returned_evidence" | "deadline" | "manual";
+  origin: "gap" | "deadline" | "manual";
   evidenceId: string | null;
   status: ActionStatus;
   completedAt: string | null;

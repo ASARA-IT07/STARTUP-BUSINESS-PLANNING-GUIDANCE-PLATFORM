@@ -34,20 +34,11 @@ export const detailsSchema = z
 
 export type DetailsForm = z.infer<typeof detailsSchema>;
 
-export const canChange = ({ status }: Evidence) =>
-  status === "Draft" || status === "Returned";
-export const canDelete = (evidence: Evidence) =>
-  canChange(evidence) && evidence.versions.every((v) => !v.submittedAt);
 export const latestVersion = ({ versions }: Evidence) =>
   versions[versions.length - 1];
 
-// Required rules that no accepted piece of evidence covers yet.
-export const uncovered = (
-  rules: EvidenceRule[],
-  evidence: Evidence[],
-  counts: (e: Evidence) => boolean = (e) => e.status === "Accepted",
-) =>
+// Required rules that no piece of evidence has been stored for yet.
+export const uncovered = (rules: EvidenceRule[], evidence: Evidence[]) =>
   rules.filter(
-    (rule) =>
-      rule.required && !evidence.some((e) => e.ruleId === rule.id && counts(e)),
+    (rule) => rule.required && !evidence.some((e) => e.ruleId === rule.id),
   );

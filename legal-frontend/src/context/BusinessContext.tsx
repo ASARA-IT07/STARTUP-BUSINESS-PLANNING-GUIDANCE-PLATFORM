@@ -21,7 +21,7 @@ interface BusinessState {
 
 const BusinessContext = createContext<BusinessState | null>(null);
 
-// Curators and reviewers have no business of their own. Owner pages are closed
+// Curators and administrators have no business of their own. Owner pages are closed
 // to them, so nothing is ever read with this empty id.
 const NO_BUSINESS: BusinessSummary = {
   businessId: "",

@@ -4,17 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { isActiveTab, tabsFor } from "@/config/navigation";
 import { useAuth } from "@/context/AuthContext";
-import { useReviewSetting } from "@/context/review-setting";
 
 export function TabNav() {
   const pathname = usePathname();
   const { hasAnyRole } = useAuth();
-  const { reviewOn } = useReviewSetting();
-  const tabs = tabsFor(pathname).filter(
-    (tab) =>
-      hasAnyRole(tab.roles) &&
-      (reviewOn || tab.href !== "/legal/review/evidence"),
-  );
+  const tabs = tabsFor(pathname).filter((tab) => hasAnyRole(tab.roles));
   if (tabs.length === 0) return null;
 
   return (

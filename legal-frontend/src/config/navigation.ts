@@ -8,9 +8,7 @@ export interface NavItem {
 
 const OWNER: Role[] = ["OWNER"];
 const CURATOR: Role[] = ["CURATOR"];
-const REVIEWER: Role[] = ["REVIEWER"];
-const COMPLIANCE: Role[] = ["COMPLIANCE_REVIEWER"];
-const ANY_REVIEWER: Role[] = ["REVIEWER", "COMPLIANCE_REVIEWER"];
+const ADMIN: Role[] = ["ADMIN"];
 
 export const OWNER_TABS: NavItem[] = [
   { href: "/legal", label: "Overview", roles: OWNER },
@@ -30,10 +28,9 @@ export const CURATOR_TABS: NavItem[] = [
 ];
 
 export const REVIEW_TABS: NavItem[] = [
-  { href: "/legal/review", label: "Home", roles: ANY_REVIEWER },
-  { href: "/legal/review/sources", label: "Sources", roles: REVIEWER },
-  { href: "/legal/review/evidence", label: "Evidence", roles: COMPLIANCE },
-  { href: "/legal/review/audit", label: "Audit log", roles: REVIEWER },
+  { href: "/legal/review", label: "Home", roles: ADMIN },
+  { href: "/legal/review/sources", label: "Sources", roles: ADMIN },
+  { href: "/legal/review/audit", label: "Audit log", roles: ADMIN },
 ];
 
 const isWithin = (pathname: string, base: string) =>

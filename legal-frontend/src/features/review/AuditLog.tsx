@@ -18,6 +18,7 @@ const RECORDS: Record<AuditEntry["entityType"], string> = {
   template: "Template",
   evidence: "Evidence",
   requirement: "Requirement",
+  action: "Action",
 };
 const person = (id: string) => USERS.find((u) => u.value === id)?.label ?? id;
 

@@ -3,7 +3,6 @@ import { isApplicable } from "@/features/checklist/summary";
 import { daysBetween } from "@/lib/dates";
 import type { ActionDetails, LegalAction } from "@/types/action";
 import type { Deadline } from "@/types/deadline";
-import type { Evidence } from "@/types/evidence";
 import type { ChecklistEntry } from "@/types/requirement";
 import type { ActionStatus, Priority } from "@/types/status";
 
@@ -41,7 +40,6 @@ const plural = (days: number) => `${days} ${days === 1 ? "day" : "days"}`;
 export function urgency(
   action: LegalAction,
   deadlines: Deadline[],
-  evidence: Evidence[],
   today: string,
 ): string[] {
   if (!isOpen(action)) return [];
@@ -65,10 +63,6 @@ export function urgency(
     else if (days <= 30)
       reasons.push(`Its statutory deadline is ${deadline.dueDate}.`);
   }
-  if (
-    evidence.some((e) => e.id === action.evidenceId && e.status === "Returned")
-  )
-    reasons.push("Its evidence was returned.");
   return reasons;
 }
 
@@ -76,7 +70,6 @@ export interface Suggestion {
   key: string;
   reason: string;
   origin: LegalAction["origin"];
-  evidenceId: string | null;
   details: ActionDetails;
 }
 
@@ -84,8 +77,6 @@ export interface Suggestion {
 export function suggestions(
   entries: ChecklistEntry[],
   actions: LegalAction[],
-  evidence: Evidence[],
-  reviewOn: boolean,
 ): Suggestion[] {
   const covered = new Set(
     actions.filter((a) => a.status !== "Completed").map((a) => a.requirementId),
@@ -95,33 +86,22 @@ export function suggestions(
       (e) =>
         isApplicable(e) &&
         e.item.status !== "Completed" &&
-        e.item.status !== "Under review" &&
         !covered.has(e.requirement.id),
     )
-    .map(({ item, requirement }) => {
-      const returned = reviewOn
-        ? evidence.find(
-            (e) => e.checklistItemId === item.id && e.status === "Returned",
-          )
-        : undefined;
-      return {
-        key: item.id,
-        reason: returned
-          ? "Its evidence was returned."
-          : "This requirement is not completed.",
-        origin: returned ? "returned_evidence" : "gap",
-        evidenceId: returned?.id ?? null,
-        details: {
-          title: `${returned ? "Correct evidence for" : "Complete"}: ${requirement.title}`,
-          description: "",
-          priority: returned ? "High" : "Medium",
-          startDate: null,
-          dueDate: null,
-          requirementId: requirement.id,
-          notes: "",
-        },
-      };
-    });
+    .map(({ item, requirement }) => ({
+      key: item.id,
+      reason: "This requirement is not completed.",
+      origin: "gap",
+      details: {
+        title: `Complete: ${requirement.title}`,
+        description: "",
+        priority: "Medium",
+        startDate: null,
+        dueDate: null,
+        requirementId: requirement.id,
+        notes: "",
+      },
+    }));
 }
 
 const RANK: Record<Priority, number> = { High: 0, Medium: 1, Low: 2 };

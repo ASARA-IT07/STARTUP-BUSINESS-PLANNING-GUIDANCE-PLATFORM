@@ -23,7 +23,6 @@ interface Context {
   evidence: () => Evidence[];
   actions: () => LegalAction[];
   today: () => string;
-  reviewOn: () => boolean;
 }
 
 // Statutory dates come from date rules only, so no function here can set one.
@@ -34,7 +33,6 @@ export function createMockDeadlines({
   evidence,
   actions,
   today,
-  reviewOn,
 }: Context): DeadlineService {
   const item = (businessId: string, requirementId: string) =>
     items().find(
@@ -54,12 +52,7 @@ export function createMockDeadlines({
           : d,
       );
     const renewals = evidence()
-      .filter(
-        (e) =>
-          e.businessId === businessId &&
-          e.expiryDate &&
-          (!reviewOn() || e.status === "Accepted"),
-      )
+      .filter((e) => e.businessId === businessId && e.expiryDate)
       .map((e): Deadline => ({
         id: `ddl-exp-${e.id}`,
         businessId,

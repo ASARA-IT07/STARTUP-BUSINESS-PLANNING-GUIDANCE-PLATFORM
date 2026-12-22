@@ -51,7 +51,7 @@ function areaTitle(pathname: string): [string, string] {
   if (pathname.startsWith("/legal/curator"))
     return ["Content curation", "Prepare sources and templates"];
   if (pathname.startsWith("/legal/review"))
-    return ["Legal review", "Check and publish"];
+    return ["Administration", "Check and publish"];
   return ["Legal", "Documentation and compliance"];
 }
 
