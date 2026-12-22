@@ -68,7 +68,7 @@ export interface UpdateEquipmentInput {
   notes?: string | null;
 }
 
-type Body = Record<string, unknown>;
+type BodyRecord = Record<string, unknown>;
 
 const employmentTypes = ['Full-time', 'Part-time', 'Contract'] as const;
 const priorities = ['Urgent', 'Medium', 'Low'] as const;
@@ -80,18 +80,18 @@ const equipmentCategories = [
 ] as const;
 const equipmentStatuses = ['Missing', 'Owned'] as const;
 
-function bodyRecord(value: unknown): Body {
+function bodyRecord(value: unknown): BodyRecord {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     throw new BadRequestException('Request body must be a JSON object.');
   }
-  return value as Body;
+  return value as BodyRecord;
 }
 
-function has(body: Body, key: string): boolean {
+function has(body: BodyRecord, key: string): boolean {
   return Object.prototype.hasOwnProperty.call(body, key);
 }
 
-function requiredString(body: Body, key: string): string {
+function requiredString(body: BodyRecord, key: string): string {
   const value = body[key];
   if (typeof value !== 'string' || value.trim().length === 0) {
     throw new BadRequestException(`${key} is required.`);
@@ -99,7 +99,7 @@ function requiredString(body: Body, key: string): string {
   return value.trim();
 }
 
-function optionalString(body: Body, key: string): string | undefined {
+function optionalString(body: BodyRecord, key: string): string | undefined {
   if (!has(body, key)) return undefined;
   return requiredString(body, key);
 }
@@ -114,7 +114,7 @@ function currencyCode(value: string): string {
   return currency;
 }
 
-function numberValue(body: Body, key: string): number {
+function parseFiniteNumber(body: BodyRecord, key: string): number {
   const value = body[key];
   if (typeof value !== 'number' || !Number.isFinite(value)) {
     throw new BadRequestException(`${key} must be a finite number.`);
@@ -122,8 +122,8 @@ function numberValue(body: Body, key: string): number {
   return value;
 }
 
-function optionalNumber(body: Body, key: string): number | undefined {
-  return has(body, key) ? numberValue(body, key) : undefined;
+function optionalNumber(body: BodyRecord, key: string): number | undefined {
+  return has(body, key) ? parseFiniteNumber(body, key) : undefined;
 }
 
 function positiveId(value: unknown, key: string): number {
@@ -145,18 +145,20 @@ function skillNames(value: unknown, key: string): string[] {
     const skill = rawSkill.trim();
     if (!skill)
       throw new BadRequestException(`${key} cannot contain empty skills.`);
-    const normalized = skill.toLowerCase();
-    if (!unique.has(normalized)) unique.set(normalized, skill);
+    const normalizedSkillName = skill.toLowerCase();
+    if (!unique.has(normalizedSkillName)) {
+      unique.set(normalizedSkillName, skill);
+    }
   }
   return [...unique.values()];
 }
 
-function optionalSkills(body: Body, key: string): string[] | undefined {
+function optionalSkills(body: BodyRecord, key: string): string[] | undefined {
   return has(body, key) ? skillNames(body[key], key) : undefined;
 }
 
 function enumValue<const T extends readonly string[]>(
-  body: Body,
+  body: BodyRecord,
   key: string,
   allowed: T,
 ): T[number] {
@@ -170,14 +172,14 @@ function enumValue<const T extends readonly string[]>(
 }
 
 function optionalEnum<const T extends readonly string[]>(
-  body: Body,
+  body: BodyRecord,
   key: string,
   allowed: T,
 ): T[number] | undefined {
   return has(body, key) ? enumValue(body, key, allowed) : undefined;
 }
 
-function weeklyCapacity(value: number): number {
+function validateWeeklyCapacity(value: number): number {
   if (!Number.isInteger(value) || value < 1 || value > 168) {
     throw new BadRequestException(
       'weeklyCapacity must be an integer from 1 to 168.',
@@ -186,21 +188,21 @@ function weeklyCapacity(value: number): number {
   return value;
 }
 
-function workload(value: number): number {
+function validateWorkload(value: number): number {
   if (!Number.isInteger(value) || value < 0) {
     throw new BadRequestException('workload must be a non-negative integer.');
   }
   return value;
 }
 
-function quantity(value: number): number {
+function validateQuantity(value: number): number {
   if (!Number.isInteger(value) || value < 1) {
     throw new BadRequestException('quantity must be a positive integer.');
   }
   return value;
 }
 
-function unitCost(value: number): number {
+function validateUnitCost(value: number): number {
   if (
     value < 0 ||
     value > 9_999_999_999.99 ||
@@ -214,7 +216,7 @@ function unitCost(value: number): number {
 }
 
 function optionalNullableString(
-  body: Body,
+  body: BodyRecord,
   key: string,
 ): string | null | undefined {
   if (!has(body, key)) return undefined;
@@ -260,13 +262,13 @@ export function parseUpdateOrganization(
 export function parseCreateTeamMember(value: unknown): CreateTeamMemberInput {
   const body = bodyRecord(value);
   const capacity = optionalNumber(body, 'weeklyCapacity') ?? 40;
-  const enteredWorkload = optionalNumber(body, 'workload') ?? 0;
+  const enteredWorkloadPercent = optionalNumber(body, 'workload') ?? 0;
   const employmentType = enumValue(body, 'employmentType', employmentTypes);
   return {
     name: requiredString(body, 'name'),
     contact: requiredString(body, 'contact'),
-    weeklyCapacity: weeklyCapacity(capacity),
-    workload: workload(enteredWorkload),
+    weeklyCapacity: validateWeeklyCapacity(capacity),
+    workload: validateWorkload(enteredWorkloadPercent),
     employmentType,
     skills: has(body, 'skills') ? skillNames(body.skills, 'skills') : [],
   };
@@ -277,14 +279,14 @@ export function parseUpdateTeamMember(value: unknown): UpdateTeamMemberInput {
   const name = optionalString(body, 'name');
   const contact = optionalString(body, 'contact');
   const capacity = optionalNumber(body, 'weeklyCapacity');
-  const enteredWorkload = optionalNumber(body, 'workload');
+  const enteredWorkloadPercent = optionalNumber(body, 'workload');
   const employmentType = optionalEnum(body, 'employmentType', employmentTypes);
   const skills = optionalSkills(body, 'skills');
   if (
     name === undefined &&
     contact === undefined &&
     capacity === undefined &&
-    enteredWorkload === undefined &&
+    enteredWorkloadPercent === undefined &&
     employmentType === undefined &&
     skills === undefined
   ) {
@@ -297,10 +299,10 @@ export function parseUpdateTeamMember(value: unknown): UpdateTeamMemberInput {
     ...(contact === undefined ? {} : { contact }),
     ...(capacity === undefined
       ? {}
-      : { weeklyCapacity: weeklyCapacity(capacity) }),
-    ...(enteredWorkload === undefined
+      : { weeklyCapacity: validateWeeklyCapacity(capacity) }),
+    ...(enteredWorkloadPercent === undefined
       ? {}
-      : { workload: workload(enteredWorkload) }),
+      : { workload: validateWorkload(enteredWorkloadPercent) }),
     ...(employmentType === undefined ? {} : { employmentType }),
     ...(skills === undefined ? {} : { skills }),
   };
@@ -371,11 +373,11 @@ export function parseCreateEquipment(value: unknown): CreateEquipmentInput {
     category: enumValue(body, 'category', equipmentCategories),
     priority: enumValue(body, 'priority', priorities),
     status: enumValue(body, 'status', equipmentStatuses),
-    quantity: quantity(
-      has(body, 'quantity') ? numberValue(body, 'quantity') : 1,
+    quantity: validateQuantity(
+      has(body, 'quantity') ? parseFiniteNumber(body, 'quantity') : 1,
     ),
-    unitCost: unitCost(
-      has(body, 'unitCost') ? numberValue(body, 'unitCost') : 0,
+    unitCost: validateUnitCost(
+      has(body, 'unitCost') ? parseFiniteNumber(body, 'unitCost') : 0,
     ),
     notes: optionalNullableString(body, 'notes') ?? null,
   };
@@ -408,8 +410,12 @@ export function parseUpdateEquipment(value: unknown): UpdateEquipmentInput {
     ...(category === undefined ? {} : { category }),
     ...(priority === undefined ? {} : { priority }),
     ...(status === undefined ? {} : { status }),
-    ...(rawQuantity === undefined ? {} : { quantity: quantity(rawQuantity) }),
-    ...(rawUnitCost === undefined ? {} : { unitCost: unitCost(rawUnitCost) }),
+    ...(rawQuantity === undefined
+      ? {}
+      : { quantity: validateQuantity(rawQuantity) }),
+    ...(rawUnitCost === undefined
+      ? {}
+      : { unitCost: validateUnitCost(rawUnitCost) }),
     ...(notes === undefined ? {} : { notes }),
   };
 }

@@ -31,13 +31,13 @@ import type {
   TeamMemberView,
 } from './organization.types';
 
-const priorityRank: Record<RolePriority, number> = {
+const rolePriorityRank: Record<RolePriority, number> = {
   Urgent: 0,
   Medium: 1,
   Low: 2,
 };
 
-function normalized(value: string): string {
+function normalizeSkillName(value: string): string {
   return value.trim().toLowerCase();
 }
 
@@ -59,9 +59,9 @@ export class OrganizationService {
     return this.repository.listOrganizations();
   }
 
-  async getOrganization(id: number): Promise<OrganizationRecord> {
-    requirePositiveId(id, 'organizationId');
-    const organization = await this.repository.getOrganization(id);
+  async getOrganization(organizationId: number): Promise<OrganizationRecord> {
+    requirePositiveId(organizationId, 'organizationId');
+    const organization = await this.repository.getOrganization(organizationId);
     if (!organization) throw new NotFoundException('Organization not found.');
     return organization;
   }
@@ -73,11 +73,14 @@ export class OrganizationService {
   }
 
   async updateOrganization(
-    id: number,
+    organizationId: number,
     input: UpdateOrganizationInput,
   ): Promise<OrganizationRecord> {
-    requirePositiveId(id, 'organizationId');
-    const organization = await this.repository.updateOrganization(id, input);
+    requirePositiveId(organizationId, 'organizationId');
+    const organization = await this.repository.updateOrganization(
+      organizationId,
+      input,
+    );
     if (!organization) throw new NotFoundException('Organization not found.');
     return organization;
   }
@@ -103,14 +106,17 @@ export class OrganizationService {
     }));
 
     const roles: RoleView[] = workspace.roles.map((role) => {
-      const required = new Set(role.requiredSkills.map(normalized));
-      const memberSkills = new Set(role.assignedMemberSkills.map(normalized));
+      const required = new Set(role.requiredSkills.map(normalizeSkillName));
+      const memberSkills = new Set(
+        role.assignedMemberSkills.map(normalizeSkillName),
+      );
       const missingSkills = [...required]
         .filter((skill) => !memberSkills.has(skill))
         .map(
           (skill) =>
-            role.requiredSkills.find((name) => normalized(name) === skill) ??
-            skill,
+            role.requiredSkills.find(
+              (name) => normalizeSkillName(name) === skill,
+            ) ?? skill,
         );
       const unassigned = role.assignedMemberId === null;
       const match = unassigned
@@ -175,7 +181,7 @@ export class OrganizationService {
     }
     gaps.sort(
       (first, second) =>
-        priorityRank[first.priority] - priorityRank[second.priority] ||
+        rolePriorityRank[first.priority] - rolePriorityRank[second.priority] ||
         first.description.localeCompare(second.description),
     );
 

@@ -33,14 +33,14 @@ export default function OrganizationOverview() {
     error,
   } = useOrganizationData();
   const [search, setSearch] = useState("");
-  const [modalOpen, setModalOpen] = useState(false);
-  const [roleDialogOpen, setRoleDialogOpen] = useState(false);
+  const [isMemberDialogOpen, setIsMemberDialogOpen] = useState(false);
+  const [isRoleDialogOpen, setIsRoleDialogOpen] = useState(false);
   const [editingMember, setEditingMember] = useState<TeamMember | null>(null);
   const [editingRole, setEditingRole] = useState<Role | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [notice, setNotice] = useState("");
 
-  const showNotice = useCallback((feature: string) => {
+  const showUnavailableFeatureNotice = useCallback((feature: string) => {
     setNotice(`${feature} is not connected in this local screen.`);
   }, []);
 
@@ -77,7 +77,7 @@ export default function OrganizationOverview() {
       setNotice(
         editingRole ? `${input.title} was updated.` : `${input.title} was added.`,
       );
-      setRoleDialogOpen(false);
+      setIsRoleDialogOpen(false);
       setEditingRole(null);
     }
     return saved;
@@ -114,13 +114,13 @@ export default function OrganizationOverview() {
   return (
     <div className="min-h-screen bg-[#e5ebdf] text-[#223f30]">
       <OrganizationSidebar
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
       />
       <OrganizationHeader
-        onMenuClick={() => setSidebarOpen(true)}
+        onMenuClick={() => setIsSidebarOpen(true)}
         onSearchChange={setSearch}
-        onUnavailable={showNotice}
+        onUnavailable={showUnavailableFeatureNotice}
         searchPlaceholder="Search roles and team"
         search={search}
       />
@@ -130,22 +130,22 @@ export default function OrganizationOverview() {
             members={members}
             onAddMember={() => {
               setEditingMember(null);
-              setModalOpen(true);
+              setIsMemberDialogOpen(true);
             }}
             onAddRole={() => {
               setEditingRole(null);
-              setRoleDialogOpen(true);
+              setIsRoleDialogOpen(true);
             }}
             onAssignRole={assignRole}
             onDeleteMember={removeMember}
             onDeleteRole={removeRole}
             onEditMember={(member) => {
               setEditingMember(member);
-              setModalOpen(true);
+              setIsMemberDialogOpen(true);
             }}
             onEditRole={(role) => {
               setEditingRole(role);
-              setRoleDialogOpen(true);
+              setIsRoleDialogOpen(true);
             }}
             roles={roles}
             saving={saving}
@@ -153,23 +153,23 @@ export default function OrganizationOverview() {
           />
         </div>
       </main>
-      {modalOpen && (
+      {isMemberDialogOpen && (
         <AddTeamMemberDialog
           isOpen
           key={editingMember?.id ?? "new-member"}
-          onClose={() => setModalOpen(false)}
+          onClose={() => setIsMemberDialogOpen(false)}
           initialMember={editingMember}
           isSaving={saving}
           onSave={saveMember}
           saveError={error}
         />
       )}
-      {roleDialogOpen && (
+      {isRoleDialogOpen && (
         <AddRoleDialog
           initialRole={editingRole}
           isSaving={saving}
           onClose={() => {
-            setRoleDialogOpen(false);
+            setIsRoleDialogOpen(false);
             setEditingRole(null);
           }}
           onSave={saveRole}

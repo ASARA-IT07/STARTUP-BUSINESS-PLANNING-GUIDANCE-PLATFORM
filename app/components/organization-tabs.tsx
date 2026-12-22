@@ -28,7 +28,7 @@ export function OrganizationTabs({ active }: OrganizationTabsProps) {
     error,
     clearError,
   } = useOrganizationData();
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [dialogMode, setDialogMode] = useState<"create" | "edit">("create");
   const [name, setName] = useState("");
   const [currency, setCurrency] = useState("LKR");
@@ -39,7 +39,7 @@ export function OrganizationTabs({ active }: OrganizationTabsProps) {
     setName(mode === "edit" ? organization?.name ?? "" : "");
     setCurrency(mode === "edit" ? organization?.currency ?? "LKR" : "LKR");
     setFormError("");
-    setDialogOpen(true);
+    setIsDialogOpen(true);
   }
 
   async function saveOrganization(event: FormEvent<HTMLFormElement>) {
@@ -57,7 +57,7 @@ export function OrganizationTabs({ active }: OrganizationTabsProps) {
       } else {
         saved = await createOrganization({ name: trimmedName, currency });
       }
-      if (saved) setDialogOpen(false);
+      if (saved) setIsDialogOpen(false);
     } catch (saveError) {
       setFormError(
         saveError instanceof Error
@@ -156,7 +156,7 @@ export function OrganizationTabs({ active }: OrganizationTabsProps) {
           Loading organization data…
         </p>
       )}
-      {dialogOpen && (
+      {isDialogOpen && (
         <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/45 p-4">
           <section
             aria-labelledby="organization-form-title"
@@ -204,7 +204,7 @@ export function OrganizationTabs({ active }: OrganizationTabsProps) {
                 <button
                   className="h-10 rounded-lg border border-[#cbd7d0] px-4 text-sm text-[#305f49]"
                   disabled={saving}
-                  onClick={() => setDialogOpen(false)}
+                  onClick={() => setIsDialogOpen(false)}
                   type="button"
                 >
                   Cancel

@@ -77,7 +77,7 @@ export function AddTeamMemberDialog({
     const trimmedName = name.trim();
     const trimmedContact = contact.trim();
     const capacity = Number(weeklyCapacity);
-    const enteredWorkload = Number(workload);
+    const enteredWorkloadPercent = Number(workload);
     const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedContact);
     const isPhone = /^\+?[\d\s().-]{7,}$/.test(trimmedContact);
 
@@ -93,7 +93,10 @@ export function AddTeamMemberDialog({
     ) {
       nextErrors.capacity = "Enter a capacity between 1 and 168 hours.";
     }
-    if (!Number.isInteger(enteredWorkload) || enteredWorkload < 0) {
+    if (
+      !Number.isInteger(enteredWorkloadPercent) ||
+      enteredWorkloadPercent < 0
+    ) {
       nextErrors.workload = "Enter a non-negative whole-number workload.";
     }
 
@@ -105,7 +108,7 @@ export function AddTeamMemberDialog({
       contact: trimmedContact,
       skills,
       weeklyCapacity: weeklyCapacity ? capacity : 40,
-      workload: enteredWorkload,
+      workload: enteredWorkloadPercent,
       employmentType,
     });
     if (saved) close();

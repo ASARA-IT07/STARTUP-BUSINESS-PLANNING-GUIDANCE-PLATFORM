@@ -91,11 +91,11 @@ export function OrganizationDataProvider({
   const dashboardRequestRef = useRef(0);
 
   useEffect(() => {
-    let active = true;
+    let isActive = true;
     organizationApi
       .listOrganizations()
       .then((result) => {
-        if (!active) return;
+        if (!isActive) return;
         setOrganizations(result);
         const savedId = window.localStorage.getItem(
           selectedOrganizationStorageKey,
@@ -118,24 +118,24 @@ export function OrganizationDataProvider({
         setError(null);
       })
       .catch((requestError: unknown) => {
-        if (active) setError(messageFrom(requestError));
+        if (isActive) setError(messageFrom(requestError));
       })
       .finally(() => {
-        if (active) setOrganizationsLoading(false);
+        if (isActive) setOrganizationsLoading(false);
       });
     return () => {
-      active = false;
+      isActive = false;
     };
   }, []);
 
-  const loadDashboard = useCallback(async (id: number) => {
-    if (selectedOrganizationRef.current !== id) return;
+  const loadDashboard = useCallback(async (organizationId: number) => {
+    if (selectedOrganizationRef.current !== organizationId) return;
     const requestId = ++dashboardRequestRef.current;
     setDashboardLoading(true);
     try {
-      const result = await organizationApi.getDashboard(id);
+      const result = await organizationApi.getDashboard(organizationId);
       if (
-        selectedOrganizationRef.current === id &&
+        selectedOrganizationRef.current === organizationId &&
         dashboardRequestRef.current === requestId
       ) {
         setDashboard(result);
@@ -143,7 +143,7 @@ export function OrganizationDataProvider({
       }
     } catch (requestError) {
       if (
-        selectedOrganizationRef.current === id &&
+        selectedOrganizationRef.current === organizationId &&
         dashboardRequestRef.current === requestId
       ) {
         setDashboard(null);
@@ -158,7 +158,7 @@ export function OrganizationDataProvider({
   }, []);
 
   useEffect(() => {
-    let active = true;
+    let isActive = true;
     if (organizationId === null) {
       dashboardRequestRef.current += 1;
       return;
@@ -169,7 +169,7 @@ export function OrganizationDataProvider({
       .getDashboard(organizationId)
       .then((result) => {
         if (
-          active &&
+          isActive &&
           selectedOrganizationRef.current === organizationId &&
           dashboardRequestRef.current === requestId
         ) {
@@ -179,7 +179,7 @@ export function OrganizationDataProvider({
       })
       .catch((requestError: unknown) => {
         if (
-          active &&
+          isActive &&
           selectedOrganizationRef.current === organizationId &&
           dashboardRequestRef.current === requestId
         ) {
@@ -188,12 +188,12 @@ export function OrganizationDataProvider({
         }
       })
       .finally(() => {
-        if (active && dashboardRequestRef.current === requestId) {
+        if (isActive && dashboardRequestRef.current === requestId) {
           setDashboardLoading(false);
         }
       });
     return () => {
-      active = false;
+      isActive = false;
     };
   }, [organizationId]);
 
@@ -203,22 +203,31 @@ export function OrganizationDataProvider({
   }, [loadDashboard, organizationId]);
 
   const selectOrganization = useCallback(
-    (id: number) => {
-      if (!organizations.some((organization) => organization.id === id)) {
+    (organizationId: number) => {
+      if (
+        !organizations.some(
+          (organization) => organization.id === organizationId,
+        )
+      ) {
         throw new Error("Select an organization from the available list.");
       }
       setDashboard(null);
       setError(null);
-      setDashboardLoading(id !== null);
-      selectedOrganizationRef.current = id;
-      setOrganizationId(id);
-      window.localStorage.setItem(selectedOrganizationStorageKey, String(id));
+      setDashboardLoading(organizationId !== null);
+      selectedOrganizationRef.current = organizationId;
+      setOrganizationId(organizationId);
+      window.localStorage.setItem(
+        selectedOrganizationStorageKey,
+        String(organizationId),
+      );
     },
     [organizations],
   );
 
   const runMutation = useCallback(
-    async (operation: (id: number) => Promise<void>): Promise<boolean> => {
+    async (
+      operation: (organizationId: number) => Promise<void>,
+    ): Promise<boolean> => {
       if (organizationId === null) {
         const message = "Create or select an organization before saving changes.";
         setError(message);
@@ -270,8 +279,9 @@ export function OrganizationDataProvider({
 
   const updateOrganization = useCallback(
     async (input: Partial<CreateOrganizationInput>): Promise<boolean> => {
-      return runMutation(async (id) => {
-        const updated = await organizationApi.updateOrganization(id, input);
+      return runMutation(async (organizationId) => {
+        const updated =
+          await organizationApi.updateOrganization(organizationId, input);
         setOrganizations((current) =>
           current.map((organization) =>
             organization.id === updated.id ? updated : organization,

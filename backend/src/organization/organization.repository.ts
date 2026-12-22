@@ -17,12 +17,12 @@ export const ORGANIZATION_REPOSITORY = Symbol('ORGANIZATION_REPOSITORY');
 
 export interface OrganizationRepository {
   listOrganizations(): Promise<OrganizationRecord[]>;
-  getOrganization(id: number): Promise<OrganizationRecord | null>;
+  getOrganization(organizationId: number): Promise<OrganizationRecord | null>;
   createOrganization(
     input: CreateOrganizationInput,
   ): Promise<OrganizationRecord>;
   updateOrganization(
-    id: number,
+    organizationId: number,
     input: UpdateOrganizationInput,
   ): Promise<OrganizationRecord | null>;
   getWorkspace(organizationId: number): Promise<OrganizationWorkspace | null>;

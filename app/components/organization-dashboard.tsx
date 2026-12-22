@@ -169,11 +169,11 @@ export default function OrganizationDashboard() {
     createRole,
     createEquipment,
   } = useOrganizationData();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [bannerVisible, setBannerVisible] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isBannerVisible, setIsBannerVisible] = useState(true);
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
-  const suggestionActionTaken = useRef(false);
+  const hasHandledSuggestedSetup = useRef(false);
   const missingItems = items.filter((item) => item.status === "Missing");
   const moneyNeeded = missingItems.reduce(
     (total, item) => total + item.unitCost * item.quantity,
@@ -188,8 +188,8 @@ export default function OrganizationDashboard() {
   ).length;
 
   async function applySuggestedSetup() {
-    if (suggestionActionTaken.current) return;
-    suggestionActionTaken.current = true;
+    if (hasHandledSuggestedSetup.current) return;
+    hasHandledSuggestedSetup.current = true;
 
     const newRoles = suggestedRoles.filter(
       (suggestedRole) => !roles.some((role) => role.title === suggestedRole.title),
@@ -206,7 +206,7 @@ export default function OrganizationDashboard() {
       const saved = await createEquipment(item);
       if (!saved) return;
     }
-    setBannerVisible(false);
+    setIsBannerVisible(false);
     setNotice(
       newRoles.length + newEquipment.length > 0
         ? "Suggested setup applied."
@@ -215,12 +215,12 @@ export default function OrganizationDashboard() {
   }
 
   function skipSuggestedSetup() {
-    if (suggestionActionTaken.current) return;
-    suggestionActionTaken.current = true;
-    setBannerVisible(false);
+    if (hasHandledSuggestedSetup.current) return;
+    hasHandledSuggestedSetup.current = true;
+    setIsBannerVisible(false);
   }
 
-  const showNotice = useCallback((feature: string) => {
+  const showUnavailableFeatureNotice = useCallback((feature: string) => {
     setNotice(`${feature} is not available in this development screen.`);
   }, []);
 
@@ -233,13 +233,13 @@ export default function OrganizationDashboard() {
   return (
     <div className="min-h-screen bg-[#e5ebdf] text-[#223f30]">
       <OrganizationSidebar
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
       />
       <OrganizationHeader
-        onMenuClick={() => setSidebarOpen(true)}
+        onMenuClick={() => setIsSidebarOpen(true)}
         onSearchChange={setSearch}
-        onUnavailable={showNotice}
+        onUnavailable={showUnavailableFeatureNotice}
         searchPlaceholder="Search roles and team"
         search={search}
         title="Organization"
@@ -255,7 +255,7 @@ export default function OrganizationDashboard() {
               Review your team, equipment, and current organization gaps.
             </p>
           </div>
-          {bannerVisible && (
+          {isBannerVisible && (
             <section className="mb-3 flex flex-col gap-2 rounded-[12px] bg-[#dde9dc] px-4 py-3 shadow-[0_1px_2px_rgba(0,0,0,0.1)] lg:min-h-[68px] lg:flex-row lg:items-center lg:justify-between lg:gap-3">
               <div>
                 <h2 className="text-[16px] font-bold leading-[22px] text-[#223f30]">

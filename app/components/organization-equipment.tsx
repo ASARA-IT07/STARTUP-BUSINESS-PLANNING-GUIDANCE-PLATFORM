@@ -47,13 +47,13 @@ function AddEquipmentDialog({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const cost = Number(estimatedCost);
+    const unitCost = Number(estimatedCost);
     const itemQuantity = Number(quantity);
     if (!name.trim()) {
       setError("Enter an item name.");
       return;
     }
-    if (!Number.isFinite(cost) || cost < 0 || !estimatedCost) {
+    if (!Number.isFinite(unitCost) || unitCost < 0 || !estimatedCost) {
       setError("Enter a valid estimated cost.");
       return;
     }
@@ -67,7 +67,7 @@ function AddEquipmentDialog({
       priority,
       status,
       quantity: itemQuantity,
-      unitCost: cost,
+      unitCost,
       notes: notes.trim(),
     });
     if (saved) onClose();
@@ -218,8 +218,8 @@ export default function OrganizationEquipment() {
     useOrganizationEquipmentItems();
   const { organization, saving, error } = useOrganizationData();
   const missingItems = items.filter((item) => item.status === "Missing");
-  const [dialogOpen, setDialogOpen] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [drafts, setDrafts] = useState<
     Record<number, Partial<Omit<EquipmentItem, "id">>>
@@ -312,11 +312,11 @@ export default function OrganizationEquipment() {
   return (
     <div className="min-h-screen bg-[#e5ebdf] text-[#223f30]">
       <OrganizationSidebar
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
       />
       <OrganizationHeader
-        onMenuClick={() => setSidebarOpen(true)}
+        onMenuClick={() => setIsSidebarOpen(true)}
         onSearchChange={setSearch}
         onUnavailable={(feature) => setNotice(`${feature} is not available in this local screen.`)}
         searchPlaceholder="Search equipment"
@@ -336,7 +336,7 @@ export default function OrganizationEquipment() {
             <button
               className="h-10 rounded-[9px] bg-[#4b7f5b] px-4 text-sm font-semibold text-white hover:bg-[#3f704f]"
               disabled={saving}
-              onClick={() => setDialogOpen(true)}
+              onClick={() => setIsDialogOpen(true)}
               type="button"
             >
               Add item
@@ -465,9 +465,11 @@ export default function OrganizationEquipment() {
                             disabled={saving}
                             onBlur={() => void saveDraft(item)}
                             onChange={(event) => {
-                              const cost = Number(event.target.value);
-                              if (!Number.isFinite(cost) || cost < 0) return;
-                              changeDraft(item, { unitCost: cost });
+                              const unitCost = Number(event.target.value);
+                              if (!Number.isFinite(unitCost) || unitCost < 0) {
+                                return;
+                              }
+                              changeDraft(item, { unitCost });
                             }}
                             type="number"
                             value={displayed.unitCost}
@@ -549,11 +551,11 @@ export default function OrganizationEquipment() {
           </div>
         </div>
       </main>
-      {dialogOpen && (
+      {isDialogOpen && (
         <AddEquipmentDialog
           currency={currency}
           isSaving={saving}
-          onClose={() => setDialogOpen(false)}
+          onClose={() => setIsDialogOpen(false)}
           onSave={addEquipment}
           saveError={error}
         />

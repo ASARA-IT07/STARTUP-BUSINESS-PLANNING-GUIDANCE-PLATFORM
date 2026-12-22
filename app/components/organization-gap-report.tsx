@@ -181,8 +181,8 @@ function SummaryCard({
 
 export default function OrganizationGapReport() {
   const { items, roles, gaps, organization } = useOrganizationData();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [dialogOpen, setDialogOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
   const [printOptions, setPrintOptions] = useState<ExportOptions>({
@@ -218,7 +218,7 @@ export default function OrganizationGapReport() {
   const currency = organization?.currency ?? "LKR";
 
   function exportReport(format: "PDF" | "CSV", options: ExportOptions) {
-    setDialogOpen(false);
+    setIsExportDialogOpen(false);
     if (format === "PDF") {
       setPrintOptions(options);
       window.setTimeout(() => window.print(), 50);
@@ -279,11 +279,11 @@ export default function OrganizationGapReport() {
   return (
     <div className="min-h-screen bg-[#e5ebdf] text-[#223f30]">
       <OrganizationSidebar
-        isOpen={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
       />
       <OrganizationHeader
-        onMenuClick={() => setSidebarOpen(true)}
+        onMenuClick={() => setIsSidebarOpen(true)}
         onSearchChange={setSearch}
         onUnavailable={(feature) => setNotice(`${feature} is not available in this local screen.`)}
         searchPlaceholder="Search gaps"
@@ -304,7 +304,7 @@ export default function OrganizationGapReport() {
             </div>
             <button
               className="h-10 rounded-[9px] border border-[#91af9a] bg-white px-4 text-sm font-semibold text-[#305f49] hover:bg-[#f5f8f6] print:hidden"
-              onClick={() => setDialogOpen(true)}
+              onClick={() => setIsExportDialogOpen(true)}
               type="button"
             >
               Export
@@ -418,12 +418,12 @@ export default function OrganizationGapReport() {
           </p>
         </div>
       </main>
-      {dialogOpen && (
+      {isExportDialogOpen && (
         <ExportDialog
           currency={currency}
           gapCount={rows.length}
           moneyNeeded={totalMoney}
-          onClose={() => setDialogOpen(false)}
+          onClose={() => setIsExportDialogOpen(false)}
           onExport={exportReport}
         />
       )}

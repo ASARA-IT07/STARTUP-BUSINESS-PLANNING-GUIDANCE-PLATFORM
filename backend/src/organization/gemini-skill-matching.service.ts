@@ -15,7 +15,7 @@ export interface SkillMatchSuggestion {
   explanation: string;
 }
 
-function normalizeSkill(skill: string): string {
+function normalizeSkillName(skill: string): string {
   return skill.trim().toLowerCase();
 }
 
@@ -236,15 +236,19 @@ export class GeminiSkillMatchingService {
       const requestedRequiredSkill = item.requiredSkill;
       const memberSkill = memberSkills.find(
         (skill) =>
-          normalizeSkill(skill) === normalizeSkill(requestedMemberSkill),
+          normalizeSkillName(skill) ===
+          normalizeSkillName(requestedMemberSkill),
       );
       const requiredSkill = requiredSkills.find(
         (skill) =>
-          normalizeSkill(skill) === normalizeSkill(requestedRequiredSkill),
+          normalizeSkillName(skill) ===
+          normalizeSkillName(requestedRequiredSkill),
       );
 
       if (!memberSkill || !requiredSkill) continue;
-      if (normalizeSkill(memberSkill) === normalizeSkill(requiredSkill)) {
+      if (
+        normalizeSkillName(memberSkill) === normalizeSkillName(requiredSkill)
+      ) {
         continue;
       }
 

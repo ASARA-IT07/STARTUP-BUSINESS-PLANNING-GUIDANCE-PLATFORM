@@ -103,8 +103,10 @@ export class PrismaOrganizationRepository implements OrganizationRepository {
     return rows.map(organizationRecord);
   }
 
-  async getOrganization(id: number): Promise<OrganizationRecord | null> {
-    const row = await db.orm.public.Organization.first({ id });
+  async getOrganization(
+    organizationId: number,
+  ): Promise<OrganizationRecord | null> {
+    const row = await db.orm.public.Organization.first({ id: organizationId });
     return row ? organizationRecord(row) : null;
   }
 
@@ -116,10 +118,12 @@ export class PrismaOrganizationRepository implements OrganizationRepository {
   }
 
   async updateOrganization(
-    id: number,
+    organizationId: number,
     input: UpdateOrganizationInput,
   ): Promise<OrganizationRecord | null> {
-    const row = await db.orm.public.Organization.where({ id }).update(input);
+    const row = await db.orm.public.Organization.where({
+      id: organizationId,
+    }).update(input);
     return row ? organizationRecord(row) : null;
   }
 
