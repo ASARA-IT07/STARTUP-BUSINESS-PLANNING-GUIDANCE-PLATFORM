@@ -145,6 +145,83 @@ describe('OrganizationService', () => {
     },
   );
 
+  it('preserves dashboard response calculations and priority ordering', async () => {
+    repository.getWorkspace.mockResolvedValue({
+      ...workspace,
+      members: [{ ...workspace.members[0], workload: 101 }],
+      roles: [
+        {
+          id: 20,
+          organizationId: 1,
+          title: 'Marketing lead',
+          priority: 'Urgent',
+          assignedMemberId: 10,
+          assignedMemberName: 'Asha',
+          assignedMemberSkills: ['mArKeTiNg'],
+          requiredSkills: ['Marketing'],
+        },
+        {
+          id: 21,
+          organizationId: 1,
+          title: 'Cashier',
+          priority: 'Medium',
+          assignedMemberId: null,
+          assignedMemberName: null,
+          assignedMemberSkills: [],
+          requiredSkills: ['Sales'],
+        },
+        {
+          id: 22,
+          organizationId: 1,
+          title: 'Bookkeeper',
+          priority: 'Urgent',
+          assignedMemberId: 10,
+          assignedMemberName: 'Asha',
+          assignedMemberSkills: ['Marketing'],
+          requiredSkills: ['Accounting'],
+        },
+      ],
+      equipmentItems: [
+        {
+          id: 30,
+          organizationId: 1,
+          name: 'POS tablet',
+          category: 'Sales',
+          priority: 'Low',
+          status: 'Missing',
+          quantity: 2,
+          unitCost: 50,
+          notes: '',
+        },
+      ],
+    });
+
+    await expect(service.getDashboard(1)).resolves.toMatchObject({
+      members: [{ id: 10, roleCount: 2, workload: 101 }],
+      roles: [
+        { id: 20, match: 'Good match', missingSkills: [] },
+        { id: 21, match: 'Gap', assignedTo: 'Unassigned' },
+        { id: 22, match: 'Partial match', missingSkills: ['Accounting'] },
+      ],
+      gaps: [
+        { id: 'skill-22', priority: 'Urgent', estimatedCost: null },
+        { id: 'role-21', priority: 'Medium', estimatedCost: null },
+        { id: 'equipment-30', priority: 'Low', estimatedCost: 100 },
+      ],
+      summary: {
+        teamMembers: 1,
+        roles: 3,
+        assignedRoles: 2,
+        unassignedRoles: 1,
+        missingEquipment: 1,
+        missingEquipmentCost: 100,
+        overloadedMembers: 1,
+        skillMismatches: 1,
+        gapsByPriority: { Urgent: 1, Medium: 1, Low: 1 },
+      },
+    });
+  });
+
   it('assigns and unassigns roles using database member IDs', async () => {
     await service.createRole(1, {
       title: 'Marketing Lead',

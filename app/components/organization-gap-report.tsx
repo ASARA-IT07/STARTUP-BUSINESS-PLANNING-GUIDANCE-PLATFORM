@@ -4,29 +4,19 @@ import { useEffect, useState, type FormEvent } from "react";
 import { OrganizationHeader } from "./organization-header";
 import { OrganizationSidebar } from "./organization-sidebar";
 import { OrganizationTabs } from "./organization-tabs";
+import { formatCurrency } from "./organization-formatters";
 import {
-  formatCurrency,
-} from "./organization-equipment-data";
+  buildGapReportCsv,
+  type GapReportExportOptions,
+} from "./organization-gap-report-export";
 import { useOrganizationData } from "./use-organization-data";
 import { DEFAULT_CURRENCY } from "./organization-constants";
-
-type ExportOptions = {
-  unassignedRoles: boolean;
-  skillMismatches: boolean;
-  missingEquipment: boolean;
-  priorityRanking: boolean;
-  costTotals: boolean;
-};
 
 const priorityClasses = {
   Urgent: "bg-[#fbe3df] text-[#b3261e]",
   Medium: "bg-[#fff1d4] text-[#885400]",
   Low: "bg-[#e1eee5] text-[#305f49]",
 };
-
-function escapeCsv(value: string) {
-  return `"${value.replaceAll('"', '""')}"`;
-}
 
 function ExportDialog({
   onClose,
@@ -36,20 +26,23 @@ function ExportDialog({
   currency,
 }: {
   onClose: () => void;
-  onExport: (format: "PDF" | "CSV", options: ExportOptions) => void;
+  onExport: (format: "PDF" | "CSV", options: GapReportExportOptions) => void;
   gapCount: number;
   moneyNeeded: number;
   currency: string;
 }) {
   const [format, setFormat] = useState<"PDF" | "CSV">("CSV");
-  const [options, setOptions] = useState<ExportOptions>({
+  const [options, setOptions] = useState<GapReportExportOptions>({
     unassignedRoles: true,
     skillMismatches: true,
     missingEquipment: true,
     priorityRanking: true,
     costTotals: true,
   });
-  const includeOptions: { key: keyof ExportOptions; label: string }[] = [
+  const includeOptions: {
+    key: keyof GapReportExportOptions;
+    label: string;
+  }[] = [
     { key: "unassignedRoles", label: "Unassigned roles" },
     { key: "skillMismatches", label: "Skill mismatches" },
     { key: "missingEquipment", label: "Missing equipment" },
@@ -181,12 +174,12 @@ function SummaryCard({
 }
 
 export default function OrganizationGapReport() {
-  const { items, roles, gaps, organization } = useOrganizationData();
+  const { gaps, organization, summary } = useOrganizationData();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isExportDialogOpen, setIsExportDialogOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
-  const [printOptions, setPrintOptions] = useState<ExportOptions>({
+  const [printOptions, setPrintOptions] = useState<GapReportExportOptions>({
     unassignedRoles: true,
     skillMismatches: true,
     missingEquipment: true,
@@ -205,20 +198,16 @@ export default function OrganizationGapReport() {
       (row.type === "Skill mismatch" && printOptions.skillMismatches) ||
       (row.type === "Equipment" && printOptions.missingEquipment),
   );
-  const unassignedRoleCount = roles.filter(
-    (role) => role.assignedTo === "Unassigned",
-  ).length;
-  const missingEquipmentCount = items.filter(
-    (item) => item.status === "Missing",
-  ).length;
-  const totalMoney = rows.reduce(
-    (sum, row) => sum + (row.estimatedCost ?? 0),
-    0,
-  );
+  const unassignedRoleCount = summary?.unassignedRoles ?? 0;
+  const missingEquipmentCount = summary?.missingEquipment ?? 0;
+  const totalMoney = summary?.missingEquipmentCost ?? 0;
   const urgentCount = rows.filter((row) => row.priority === "Urgent").length;
   const currency = organization?.currency ?? DEFAULT_CURRENCY;
 
-  function exportReport(format: "PDF" | "CSV", options: ExportOptions) {
+  function exportReport(
+    format: "PDF" | "CSV",
+    options: GapReportExportOptions,
+  ) {
     setIsExportDialogOpen(false);
     // The output uses the currently filtered gaps and the selected export
     // options, rather than every gap in the organization workspace.
@@ -228,44 +217,7 @@ export default function OrganizationGapReport() {
       return;
     }
 
-    const exportRows = filteredRows.filter(
-      (row) =>
-        (row.type === "Role" && options.unassignedRoles) ||
-        (row.type === "Skill mismatch" && options.skillMismatches) ||
-        (row.type === "Equipment" && options.missingEquipment),
-    );
-    const headings = [
-      "#",
-      "Gap",
-      "Type",
-      ...(options.priorityRanking ? ["Priority"] : []),
-      ...(options.costTotals ? [`Estimated total (${currency})`] : []),
-    ];
-    const exportTotal = exportRows.reduce(
-      (sum, row) => sum + (row.estimatedCost ?? 0),
-      0,
-    );
-    const csvRows = exportRows.map((row, index) => [
-      String(index + 1),
-      row.description,
-      row.type,
-      ...(options.priorityRanking ? [row.priority] : []),
-      ...(options.costTotals
-        ? [row.estimatedCost === null ? "N/A" : String(row.estimatedCost)]
-        : []),
-    ]);
-    if (options.costTotals) {
-      csvRows.push([
-        "",
-        "Total money needed",
-        "",
-        ...(options.priorityRanking ? [""] : []),
-        String(exportTotal),
-      ]);
-    }
-    const csv = [headings, ...csvRows]
-      .map((row) => row.map(escapeCsv).join(","))
-      .join("\r\n");
+    const csv = buildGapReportCsv(filteredRows, options, currency);
     const url = URL.createObjectURL(
       new Blob([csv], { type: "text/csv;charset=utf-8" }),
     );

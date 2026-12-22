@@ -5,10 +5,8 @@ import Link from "next/link";
 import { OrganizationHeader } from "./organization-header";
 import { OrganizationSidebar } from "./organization-sidebar";
 import { OrganizationTabs } from "./organization-tabs";
-import {
-  formatCurrency,
-  suggestedSetupEquipment,
-} from "./organization-equipment-data";
+import { suggestedSetupEquipment } from "./organization-equipment-data";
+import { formatCurrency } from "./organization-formatters";
 import { suggestedRoles } from "./organization-data";
 import { useOrganizationData } from "./use-organization-data";
 import type { Role, TeamMember } from "./organization-types";
@@ -169,6 +167,7 @@ export default function OrganizationDashboard() {
     items,
     roles,
     members,
+    summary,
     organization,
     createRole,
     createEquipment,
@@ -178,18 +177,10 @@ export default function OrganizationDashboard() {
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
   const hasHandledSuggestedSetup = useRef(false);
-  const missingItems = items.filter((item) => item.status === "Missing");
-  const moneyNeeded = missingItems.reduce(
-    (total, item) => total + item.unitCost * item.quantity,
-    0,
-  );
+  const moneyNeeded = summary?.missingEquipmentCost ?? 0;
   const currency = organization?.currency ?? DEFAULT_CURRENCY;
-  const assignedRoleCount = roles.filter(
-    (role) => role.assignedTo !== "Unassigned",
-  ).length;
-  const overloadedCount = members.filter(
-    (member) => member.workload > WORKLOAD_OVERLOAD_THRESHOLD,
-  ).length;
+  const assignedRoleCount = summary?.assignedRoles ?? 0;
+  const overloadedCount = summary?.overloadedMembers ?? 0;
 
   async function applySuggestedSetup() {
     // The ref makes setup application or dismissal a one-time action while
@@ -305,7 +296,7 @@ export default function OrganizationDashboard() {
             <SummaryCard
               title="Equipment"
               value={String(items.length)}
-              detail={`${missingItems.length} still missing`}
+              detail={`${summary?.missingEquipment ?? 0} still missing`}
             />
             <SummaryCard
               title="Money needed"

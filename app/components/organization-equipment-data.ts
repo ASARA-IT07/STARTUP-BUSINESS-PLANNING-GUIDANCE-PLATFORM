@@ -91,11 +91,3 @@ export const suggestedEquipment = [
   { name: "Security camera", category: "Operations" },
   { name: "Shopping bags", category: "Sales" },
 ] as const;
-
-export function formatCurrency(amount: number, currency: string) {
-  return new Intl.NumberFormat("en-LK", {
-    style: "currency",
-    currency,
-    maximumFractionDigits: 2,
-  }).format(amount);
-}

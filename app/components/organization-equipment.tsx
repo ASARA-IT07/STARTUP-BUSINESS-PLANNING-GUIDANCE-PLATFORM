@@ -5,13 +5,13 @@ import { OrganizationHeader } from "./organization-header";
 import { OrganizationSidebar } from "./organization-sidebar";
 import { OrganizationTabs } from "./organization-tabs";
 import {
-  formatCurrency,
   suggestedEquipment,
   type EquipmentItem,
   type EquipmentCategory,
   type EquipmentPriority,
   type EquipmentStatus,
 } from "./organization-equipment-data";
+import { formatCurrency } from "./organization-formatters";
 import { useOrganizationEquipmentItems } from "./use-organization-data";
 import { useOrganizationData } from "./use-organization-data";
 import {
