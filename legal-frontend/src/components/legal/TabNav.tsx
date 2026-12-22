@@ -14,7 +14,7 @@ export function TabNav() {
   return (
     <nav
       aria-label="Legal sections"
-      className="overflow-x-auto border-b border-edge bg-card print:hidden"
+      className="overflow-x-auto bg-page print:hidden"
     >
       <ul className="flex gap-2 px-4 py-2 sm:px-8">
         {tabs.map((tab) => {
@@ -24,7 +24,7 @@ export function TabNav() {
               <Link
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
-                className={`block whitespace-nowrap rounded-xl px-4 py-2 text-sm ${active ? "bg-brand-soft font-semibold text-white" : "text-brand-text hover:bg-tint"}`}
+                className={`block whitespace-nowrap rounded-full border px-4 py-2 text-sm ${active ? "border-brand bg-brand font-bold text-white" : "border-card-edge bg-card text-title hover:bg-tint"}`}
               >
                 {tab.label}
               </Link>
