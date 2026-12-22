@@ -63,23 +63,18 @@ describe("access control on every address", () => {
   it("refuses another owner and other roles on a business", async () => {
     const list = under("businesses/{businessId}");
     expect(list.length).toBeGreaterThan(30);
-    for (const token of [
-      "dev-other-owner",
-      "dev-curator",
-      "dev-reviewer",
-      "dev-compliance",
-    ])
+    for (const token of ["dev-other-owner", "dev-curator", "dev-admin"])
       expect(await notRefused(list, 403, token)).toEqual([]);
   });
 
   it("keeps curator addresses for curators", async () => {
     const list = under("curator");
     expect(list.length).toBeGreaterThan(10);
-    for (const token of ["dev-owner", "dev-reviewer", "dev-compliance"])
+    for (const token of ["dev-owner", "dev-admin"])
       expect(await notRefused(list, 403, token)).toEqual([]);
   });
 
-  it("keeps review addresses for reviewers", async () => {
+  it("keeps review addresses for administrators", async () => {
     const list = under("review");
     expect(list.length).toBeGreaterThan(10);
     for (const token of ["dev-owner", "dev-curator"])

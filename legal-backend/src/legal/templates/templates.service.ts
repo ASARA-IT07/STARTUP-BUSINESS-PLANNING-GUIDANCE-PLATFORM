@@ -205,7 +205,7 @@ export class TemplatesService {
         comment: null,
       });
       await this.decision(tx, user, row, "approved", "");
-      await this.log(tx, user, "REVIEWER", "Published", id);
+      await this.log(tx, user, "ADMIN", "Published", id);
     });
   }
 
@@ -218,7 +218,7 @@ export class TemplatesService {
         comment,
       });
       await this.decision(tx, user, row, "returned", comment);
-      await this.log(tx, user, "REVIEWER", "Returned", id);
+      await this.log(tx, user, "ADMIN", "Returned", id);
     });
   }
 
@@ -229,7 +229,7 @@ export class TemplatesService {
         status: "Archived",
         comment: reason,
       });
-      await this.log(tx, user, "REVIEWER", "Archived", id);
+      await this.log(tx, user, "ADMIN", "Archived", id);
     });
   }
 

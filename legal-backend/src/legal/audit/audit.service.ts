@@ -17,7 +17,7 @@ export interface AuditRecord {
   after?: Prisma.InputJsonValue;
 }
 
-// Reviewers of legal sources may not read a business's evidence or plans, so
+// Administrators of legal sources may not read a business's evidence or plans, so
 // the list keeps who, what kind and when, without titles or file names.
 const PRIVATE: Record<string, string> = {
   evidence: "Private evidence",

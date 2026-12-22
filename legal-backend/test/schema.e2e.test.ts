@@ -11,8 +11,8 @@ afterAll(() => db.$disconnect());
 const by = { createdBy: "test" };
 const review = {
   ...by,
-  targetType: "evidence",
-  targetId: demoId("evd-a1"),
+  targetType: "source_version",
+  targetId: demoId("ver-reg-1"),
 } as const;
 const wrongBusiness = {
   ...by,

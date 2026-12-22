@@ -1,11 +1,8 @@
 import {
   ConflictException,
-  Inject,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { ENV } from "../../config/config.module.js";
-import type { Env } from "../../config/env.js";
 import { PrismaService } from "../../database/prisma.service.js";
 import type {
   ChecklistItem,
@@ -62,7 +59,6 @@ export class ChecklistService {
     private readonly db: PrismaService,
     private readonly audit: AuditService,
     private readonly businesses: BusinessContext,
-    @Inject(ENV) private readonly env: Env,
   ) {}
 
   async list(user: CurrentUser, businessId: string) {
@@ -111,13 +107,6 @@ export class ChecklistService {
         businessId,
         requirementId,
       );
-      if (
-        this.env.EVIDENCE_REVIEW === "on" &&
-        requirement.evidenceRules.some((r) => r.required)
-      )
-        throw new ConflictException(
-          "This requirement is completed when its evidence is accepted.",
-        );
       if (
         requirement.status !== "Published" ||
         item.applicability !== "applies" ||

@@ -59,7 +59,7 @@ export function requirementView(revision: Revision, status: string) {
   };
 }
 
-// The drafts inside some versions, as the Curator and Reviewer see them.
+// The drafts inside some versions, as the Curator and Administrator see them.
 export async function draftViews(
   db: Prisma.TransactionClient,
   versionIds: string[],

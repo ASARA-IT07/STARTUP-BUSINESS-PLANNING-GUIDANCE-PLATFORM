@@ -8,14 +8,11 @@ import { startApi, type Api } from "./api.js";
 // Needs the containers: docker compose up -d --wait
 // Demo facts: biz-a registered 2026-01-10, biz-b 2025-12-01, biz-c not said.
 let api: Api;
-let reviewed: Api;
 beforeAll(async () => {
   api = await startApi();
-  reviewed = await startApi({ EVIDENCE_REVIEW: "on" });
 });
 afterAll(async () => {
   await api.app.close();
-  await reviewed.app.close();
 });
 
 const owner = "dev-owner";
@@ -197,13 +194,7 @@ describe("renewals", () => {
     expect(await auto()).toEqual([]);
   });
 
-  it("waits for acceptance while review is on", async () => {
-    const saved = await evidence("Unaccepted duty", later);
-    const rows = await deadlines(A, reviewed);
-    expect(rows.filter((d) => d.evidenceId === saved.id)).toEqual([]);
-  });
-
-  it("lets draft evidence be deleted with its renewal and links", async () => {
+  it("lets evidence be deleted with its renewal and links", async () => {
     const saved = await evidence("Deleted duty", later);
     const renewal = (await deadlines()).find((d) => d.evidenceId === saved.id)!;
     const action = await api
@@ -274,7 +265,7 @@ describe("your own deadlines and reminders", () => {
     await api.call("delete", other(`reminders/${note.id}`), owner).expect(404);
     expect((await reminders(B)).map((r) => r.id)).not.toContain(note.id);
     await api.call("get", path("deadlines"), "dev-other-owner").expect(403);
-    await api.call("get", path("reminders"), api.reviewer).expect(403);
+    await api.call("get", path("reminders"), api.admin).expect(403);
   });
 
   it("takes today or later, and drops reminders whose target went", async () => {

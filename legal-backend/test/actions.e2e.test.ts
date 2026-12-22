@@ -85,7 +85,7 @@ describe("actions", () => {
       .call("put", path(`/${made.id}/status`), owner)
       .send({ status: "Completed" })
       .expect(200);
-    const log = await api.call("get", "/review/audit", api.reviewer);
+    const log = await api.call("get", "/review/audit", api.admin);
     const mine = (log.body as { entityId: string }[]).filter(
       (e) => e.entityId === made.id,
     );

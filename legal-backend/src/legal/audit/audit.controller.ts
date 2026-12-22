@@ -5,7 +5,7 @@ import { AuditService } from "./audit.service.js";
 
 // There is deliberately no way to change or delete an entry.
 @ApiTags("review")
-@Roles("REVIEWER")
+@Roles("ADMIN")
 @Controller("review/audit")
 export class AuditController {
   constructor(private readonly audit: AuditService) {}

@@ -25,7 +25,7 @@ export const createActionSchema = z.object({
   details: actionSchema,
   source: z
     .object({
-      origin: z.enum(["gap", "returned_evidence", "deadline", "manual"]),
+      origin: z.enum(["gap", "deadline", "manual"]),
       evidenceId: z.guid().nullable(),
     })
     .optional(),

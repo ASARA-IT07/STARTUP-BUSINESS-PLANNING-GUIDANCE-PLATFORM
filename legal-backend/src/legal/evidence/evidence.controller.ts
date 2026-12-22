@@ -102,26 +102,6 @@ export class EvidenceController {
     return this.evidence.replaceFile(user, businessId, evidenceId, file);
   }
 
-  @Post(":evidenceId/submit")
-  @HttpCode(200)
-  submit(
-    @User() user: CurrentUser,
-    @Param("businessId") businessId: string,
-    @Param("evidenceId", IdPipe) evidenceId: string,
-  ) {
-    return this.evidence.submit(user, businessId, evidenceId);
-  }
-
-  @Post(":evidenceId/withdraw")
-  @HttpCode(200)
-  withdraw(
-    @User() user: CurrentUser,
-    @Param("businessId") businessId: string,
-    @Param("evidenceId", IdPipe) evidenceId: string,
-  ) {
-    return this.evidence.withdraw(user, businessId, evidenceId);
-  }
-
   @Get(":evidenceId/versions/:versionId/file")
   @ApiOperation({ summary: "A download link that lasts 5 minutes" })
   file(

@@ -259,7 +259,7 @@ export class ReviewService {
     await addHistory(tx, version.id, change.note ?? change.action);
     await this.audit.record(tx, {
       actorId: user.userId,
-      role: "REVIEWER",
+      role: "ADMIN",
       action: change.action,
       entityType: "source_version",
       entityId: version.id,

@@ -94,7 +94,7 @@ export class CuratorTemplatesController {
 }
 
 @ApiTags("review")
-@Roles("REVIEWER")
+@Roles("ADMIN")
 @Controller("review/templates")
 export class ReviewTemplatesController {
   constructor(private readonly templates: TemplatesService) {}

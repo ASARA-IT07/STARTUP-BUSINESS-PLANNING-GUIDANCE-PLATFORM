@@ -21,7 +21,3 @@ export const detailsSchema = z
     message: "Expiry date cannot be before the issue date.",
   });
 export type EvidenceDetails = z.infer<typeof detailsSchema>;
-
-export const returnSchema = z.object({
-  comment: z.string().trim().min(1, "A comment is required.").max(1000),
-});

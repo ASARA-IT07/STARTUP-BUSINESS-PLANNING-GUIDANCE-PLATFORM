@@ -8,16 +8,9 @@ const USERS = new Map<string, CurrentUser>([
   ["dev-owner", { userId: "demo-user", roles: ["OWNER"] }],
   ["dev-other-owner", { userId: "demo-other-user", roles: ["OWNER"] }],
   ["dev-curator", { userId: "demo-curator", roles: ["CURATOR"] }],
-  ["dev-reviewer", { userId: "demo-reviewer", roles: ["REVIEWER"] }],
+  ["dev-admin", { userId: "demo-admin", roles: ["ADMIN"] }],
   // Holds both roles, to show that even they cannot approve their own work.
-  [
-    "dev-curator-reviewer",
-    { userId: "demo-both", roles: ["CURATOR", "REVIEWER"] },
-  ],
-  [
-    "dev-compliance",
-    { userId: "demo-compliance", roles: ["COMPLIANCE_REVIEWER"] },
-  ],
+  ["dev-curator-admin", { userId: "demo-both", roles: ["CURATOR", "ADMIN"] }],
 ]);
 
 @Injectable()

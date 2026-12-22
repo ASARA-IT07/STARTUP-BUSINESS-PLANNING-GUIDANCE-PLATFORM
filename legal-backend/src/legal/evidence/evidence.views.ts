@@ -1,6 +1,5 @@
 import type { Prisma } from "../../generated/prisma/client.js";
 import { isoDate } from "../common/dates.js";
-import { statusText } from "../sources/source.views.js";
 
 // The shapes in the frontend's types/evidence.ts.
 export const evidenceParts = {
@@ -25,7 +24,6 @@ export async function evidenceViews(
   return rows.map(({ ruleKey, versions, ...row }) => ({
     ...row,
     ruleId: ruleKey,
-    status: statusText(row.status),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
     issueDate: row.issueDate ? isoDate(row.issueDate) : "",
@@ -37,8 +35,6 @@ export async function evidenceViews(
       mimeType: v.file.mimeType,
       sizeBytes: v.file.sizeBytes,
       uploadedAt: v.createdAt.toISOString(),
-      submittedAt: v.submittedAt && v.submittedAt.toISOString(),
-      reviewComment: v.reviewComment,
     })),
     history: history
       .filter((h) => h.targetId === row.id)
@@ -62,22 +58,13 @@ export async function noteEvidence(
   });
 }
 
-// Notes it on the requirement too, and may move the requirement's status. A
-// completed or not applicable requirement is never moved from here.
+// Notes it on the requirement too. Evidence never changes the requirement's
+// status (D3): only the owner confirms it.
 export async function noteItem(
   db: Prisma.TransactionClient,
   evidence: { checklistItemId: string; businessId: string },
   text: string,
-  status?: "Under_review" | "Evidence_required" | "Needs_attention",
 ) {
-  if (status)
-    await db.checklistItem.updateMany({
-      where: {
-        id: evidence.checklistItemId,
-        status: { notIn: ["Completed", "Not_applicable"] },
-      },
-      data: { status },
-    });
   await db.historyEntry.create({
     data: {
       targetType: "checklist_item",

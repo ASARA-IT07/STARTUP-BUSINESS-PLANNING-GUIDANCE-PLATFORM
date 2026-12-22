@@ -25,7 +25,7 @@ const versions = async (sourceId: string) => {
 const step = (
   versionId: string,
   action: string,
-  token = api.reviewer,
+  token = api.admin,
   body?: object,
 ) =>
   api.call("post", `/review/versions/${versionId}/${action}`, token).send(body);
@@ -35,14 +35,14 @@ const publishNow = { effectiveFrom: "2026-01-01", previous: "Superseded" };
 
 describe("review", () => {
   it("is closed to other roles", async () => {
-    for (const token of ["dev-owner", api.curator, "dev-compliance"]) {
+    for (const token of ["dev-owner", api.curator]) {
       await api.call("get", "/review/queue", token).expect(403);
       await api.call("get", "/review/audit", token).expect(403);
     }
   });
 
-  it("refuses the submitter, even with the Reviewer role", async () => {
-    const both = "dev-curator-reviewer";
+  it("refuses the submitter, even with the Admin role", async () => {
+    const both = "dev-curator-admin";
     const { sourceId, versionId } = await api.draft("Own (fictional)", both);
     await submit(versionId, both);
     // Starting does nothing for your own submission.
@@ -54,7 +54,7 @@ describe("review", () => {
     await step(versionId, "return", both, { comment: "no" }).expect(403);
     await step(versionId, "approve").expect(204);
     await step(versionId, "publish", both, publishNow).expect(403);
-    await step(versionId, "publish", api.reviewer, publishNow).expect(204);
+    await step(versionId, "publish", api.admin, publishNow).expect(204);
     await step(versionId, "archive", both, { reason: "no" }).expect(403);
   });
 
@@ -63,8 +63,8 @@ describe("review", () => {
     await submit(versionId);
     await step(versionId, "approve").expect(409);
     await step(versionId, "start").expect(204);
-    await step(versionId, "return", api.reviewer, { comment: " " }).expect(400);
-    await step(versionId, "return", api.reviewer, { comment: "Fix it" }).expect(
+    await step(versionId, "return", api.admin, { comment: " " }).expect(400);
+    await step(versionId, "return", api.admin, { comment: "Fix it" }).expect(
       204,
     );
     expect((await versions(sourceId))[0]).toMatchObject({
@@ -74,18 +74,18 @@ describe("review", () => {
     await submit(versionId);
   });
 
-  it("hides drafts from a reviewer", async () => {
+  it("hides drafts from a admin", async () => {
     const { versionId } = await api.draft("Hidden (fictional)");
     await api
-      .call("get", `/review/versions/${versionId}`, api.reviewer)
+      .call("get", `/review/versions/${versionId}`, api.admin)
       .expect(404);
   });
 
   it("will not publish unapproved or future-dated versions", async () => {
     const { versionId } = await api.draft("Early (fictional)");
     await submit(versionId);
-    await step(versionId, "publish", api.reviewer, publishNow).expect(409);
-    await step(versionId, "publish", api.reviewer, {
+    await step(versionId, "publish", api.admin, publishNow).expect(409);
+    await step(versionId, "publish", api.admin, {
       ...publishNow,
       effectiveFrom: "2999-01-01",
     }).expect(400);
@@ -111,12 +111,8 @@ describe("review", () => {
   it("records every step in the audit log", async () => {
     const { versionId } = await api.draft("Audit (fictional)");
     await api.publish(versionId);
-    await step(versionId, "archive", api.reviewer, { reason: "Old" }).expect(
-      204,
-    );
-    const log = await api
-      .call("get", "/review/audit", api.reviewer)
-      .expect(200);
+    await step(versionId, "archive", api.admin, { reason: "Old" }).expect(204);
+    const log = await api.call("get", "/review/audit", api.admin).expect(200);
     const mine = (
       log.body as { entityId: string; action: string; actorId: string }[]
     ).filter((e) => e.entityId === versionId);
@@ -130,6 +126,6 @@ describe("review", () => {
       "Published",
       "Archived",
     ]);
-    expect(mine[0].actorId).toBe("demo-reviewer");
+    expect(mine[0].actorId).toBe("demo-admin");
   });
 });

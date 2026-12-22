@@ -1,14 +1,11 @@
 import {
   BadRequestException,
   ConflictException,
-  Inject,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { ENV } from "../../config/config.module.js";
-import type { Env } from "../../config/env.js";
 import { PrismaService } from "../../database/prisma.service.js";
-import type { EvidenceStatus, Prisma } from "../../generated/prisma/client.js";
+import type { Prisma } from "../../generated/prisma/client.js";
 import { AuditService } from "../audit/audit.service.js";
 import type { CurrentUser } from "../auth/current-user.js";
 import { ChecklistService } from "../checklist/checklist.service.js";
@@ -17,7 +14,6 @@ import type { UploadedFileData } from "../files/file-check.js";
 import { FileLinks } from "../files/file-links.js";
 import { FileStorage } from "../files/file-storage.js";
 import { withStoredFile } from "../files/stored-file.js";
-import { statusText } from "../sources/source.views.js";
 import type { EvidenceDetails } from "./evidence.schemas.js";
 import {
   evidenceParts,
@@ -28,8 +24,6 @@ import {
 } from "./evidence.views.js";
 
 type Tx = Prisma.TransactionClient;
-
-const CHANGEABLE: EvidenceStatus[] = ["Draft", "Returned"];
 
 const columns = ({ ruleId, ...details }: EvidenceDetails) => ({
   ...details,
@@ -48,7 +42,6 @@ export class EvidenceService {
     private readonly checklist: ChecklistService,
     private readonly storage: FileStorage,
     private readonly links: FileLinks,
-    @Inject(ENV) private readonly env: Env,
   ) {}
 
   async list(businessId: string) {
@@ -117,9 +110,7 @@ export class EvidenceService {
     );
     this.checkRule(requirement.evidenceRules, details.ruleId);
     return this.db.$transaction(async (tx) => {
-      await this.change(tx, businessId, evidenceId, CHANGEABLE, {
-        ...columns(details),
-      });
+      await this.change(tx, businessId, evidenceId, columns(details));
       await this.record(tx, user, row, "Details edited");
       return this.view(tx, businessId, evidenceId);
     });
@@ -134,9 +125,7 @@ export class EvidenceService {
   ) {
     const row = await this.find(this.db, businessId, evidenceId);
     return this.upload(user, file, async (tx, fileId, name) => {
-      await this.change(tx, businessId, evidenceId, CHANGEABLE, {
-        status: "Draft",
-      });
+      await this.change(tx, businessId, evidenceId, { updatedAt: new Date() });
       const count = await tx.evidenceVersion.count({ where: { evidenceId } });
       await tx.evidenceVersion.create({
         data: {
@@ -152,16 +141,11 @@ export class EvidenceService {
     });
   }
 
-  // Only evidence that was never sent for review.
   async remove(user: CurrentUser, businessId: string, evidenceId: string) {
     const keys = await this.db.$transaction(async (tx) => {
-      // Locks the row, so it cannot be submitted while we delete it.
-      await this.change(tx, businessId, evidenceId, CHANGEABLE, {
-        updatedAt: new Date(),
-      });
+      // Locks the row, so two deletes cannot both run.
+      await this.change(tx, businessId, evidenceId, { updatedAt: new Date() });
       const row = await this.find(tx, businessId, evidenceId);
-      if (row.versions.some((v) => v.submittedAt))
-        throw new ConflictException("Submitted evidence cannot be deleted.");
       await unlinkEvidence(tx, businessId, evidenceId);
       await tx.evidence.delete({ where: { id: evidenceId } });
       await tx.storedFile.deleteMany({
@@ -173,59 +157,6 @@ export class EvidenceService {
     });
     // After the database has agreed, so a failure cannot lose a file.
     for (const key of keys) await this.storage.delete(key);
-  }
-
-  async submit(user: CurrentUser, businessId: string, evidenceId: string) {
-    this.needsReview();
-    return this.db.$transaction(async (tx) => {
-      await this.change(tx, businessId, evidenceId, ["Draft"], {
-        status: "Submitted",
-        submittedBy: user.userId,
-      });
-      const row = await this.find(tx, businessId, evidenceId);
-      await tx.evidenceVersion.update({
-        where: { id: row.versions.at(-1)!.id },
-        data: { submittedAt: new Date() },
-      });
-      await this.record(tx, user, row, "Submitted for review");
-      await noteItem(
-        tx,
-        row,
-        `Evidence submitted: ${row.title}`,
-        "Under_review",
-      );
-      return this.view(tx, businessId, evidenceId);
-    });
-  }
-
-  async withdraw(user: CurrentUser, businessId: string, evidenceId: string) {
-    this.needsReview();
-    return this.db.$transaction(async (tx) => {
-      await this.change(tx, businessId, evidenceId, ["Submitted"], {
-        status: "Draft",
-        submittedBy: null,
-      });
-      const row = await this.find(tx, businessId, evidenceId);
-      // Withdrawn before review, so it counts as never submitted.
-      await tx.evidenceVersion.update({
-        where: { id: row.versions.at(-1)!.id },
-        data: { submittedAt: null },
-      });
-      await this.record(tx, user, row, "Withdrawn by owner");
-      const waiting = await tx.evidence.count({
-        where: {
-          checklistItemId: row.checklistItemId,
-          status: { in: ["Submitted", "Under_review"] },
-        },
-      });
-      await noteItem(
-        tx,
-        row,
-        `Evidence withdrawn: ${row.title}`,
-        waiting ? undefined : "Evidence_required",
-      );
-      return this.view(tx, businessId, evidenceId);
-    });
   }
 
   async fileLink(
@@ -243,11 +174,6 @@ export class EvidenceService {
       this.log(tx, user, row, "File opened by owner"),
     );
     return this.links.create(version.fileId);
-  }
-
-  private needsReview() {
-    if (this.env.EVIDENCE_REVIEW !== "on")
-      throw new ConflictException("Evidence review is not switched on.");
   }
 
   private checkRule(rules: { id: string }[], ruleId: string) {
@@ -289,21 +215,18 @@ export class EvidenceService {
     return (await evidenceViews(tx, [row]))[0];
   }
 
-  // Changes it only if it is still in one of the expected states.
+  // Changes it only if it exists in this business, in one statement.
   private async change(
     tx: Tx,
     businessId: string,
     evidenceId: string,
-    from: EvidenceStatus[],
     data: Prisma.EvidenceUpdateManyMutationInput,
   ) {
     const { count } = await tx.evidence.updateMany({
-      where: { id: evidenceId, businessId, status: { in: from } },
+      where: { id: evidenceId, businessId },
       data,
     });
-    if (count) return;
-    const { status } = await this.find(tx, businessId, evidenceId);
-    throw new ConflictException(`This evidence is ${statusText(status)}.`);
+    if (!count) throw new NotFoundException();
   }
 
   private async record(

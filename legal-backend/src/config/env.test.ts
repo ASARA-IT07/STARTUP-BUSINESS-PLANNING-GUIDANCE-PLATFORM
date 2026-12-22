@@ -13,7 +13,6 @@ describe("settings", () => {
       ...good,
       PORT: 4000,
       HOST: "127.0.0.1",
-      EVIDENCE_REVIEW: "off",
       FILE_STORAGE_DIR: "storage",
       ASSISTANT_PER_MINUTE: 10,
       ASSISTANT_PER_DAY: 100,

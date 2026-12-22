@@ -35,7 +35,7 @@ const many = (count: number) =>
 
 describe("curator sources", () => {
   it("is closed to other roles", async () => {
-    for (const token of ["dev-owner", api.reviewer, "dev-compliance"]) {
+    for (const token of ["dev-owner", api.admin]) {
       await api.call("get", "/curator/sources", token).expect(403);
       await api.create({}, token).expect(403);
     }
@@ -86,7 +86,7 @@ describe("curator sources", () => {
     await api.attach(versionId).expect(409);
 
     const link = await api
-      .call("get", `/review/versions/${next}/file`, api.reviewer)
+      .call("get", `/review/versions/${next}/file`, api.admin)
       .expect(200);
     const file = await request(api.app.getHttpServer())
       .get((link.body as { url: string }).url)

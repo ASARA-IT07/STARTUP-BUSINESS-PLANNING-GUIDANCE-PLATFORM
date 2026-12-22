@@ -24,8 +24,7 @@ export interface BusinessSummary {
 }
 
 export abstract class BusinessContext {
-  // Only for a Compliance Reviewer's list: the name of a business that has
-  // submitted evidence. To be agreed with the Business Profile owner (D4).
+  // The business name, used when the assistant says whose records it used.
   abstract nameOf(businessId: string): Promise<string>;
   abstract listOwnedBy(userId: string): Promise<BusinessSummary[]>;
   // null both for someone else's business and for one that does not exist.

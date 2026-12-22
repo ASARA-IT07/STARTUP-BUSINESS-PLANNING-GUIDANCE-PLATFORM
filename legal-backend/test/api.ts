@@ -54,7 +54,6 @@ export async function startApi(
     .useValue({
       ...loadEnv(),
       DATABASE_URL: testDatabaseUrl("legal_test_api"),
-      EVIDENCE_REVIEW: "off",
       // High, so only the rate limit test meets the limit.
       ASSISTANT_PER_MINUTE: 1000,
       ASSISTANT_PER_DAY: 100000,
@@ -79,7 +78,7 @@ export async function startApi(
     return sent.set("Authorization", `Bearer ${token}`);
   };
   const curator = "dev-curator";
-  const reviewer = "dev-reviewer";
+  const admin = "dev-admin";
 
   const create = (changes: object = {}, token = curator) =>
     call("post", "/curator/sources", token)
@@ -113,12 +112,10 @@ export async function startApi(
       204,
     );
     for (const step of ["start", "approve"])
-      await call(
-        "post",
-        `/review/versions/${versionId}/${step}`,
-        reviewer,
-      ).expect(204);
-    await call("post", `/review/versions/${versionId}/publish`, reviewer)
+      await call("post", `/review/versions/${versionId}/${step}`, admin).expect(
+        204,
+      );
+    await call("post", `/review/versions/${versionId}/publish`, admin)
       .send({ effectiveFrom: "2026-01-01", previous: "Superseded" })
       .expect(204);
   }
@@ -155,7 +152,7 @@ export async function startApi(
     publish,
     requirement,
     curator,
-    reviewer,
+    admin,
   };
 }
 

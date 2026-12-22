@@ -48,7 +48,6 @@ services:
       DATABASE_URL: postgresql://legal:legal_demo_only@127.0.0.1:5432/legal
       REDIS_URL: redis://redis:6379
       AUTH_MODE: dev
-      EVIDENCE_REVIEW: ${DEMO_EVIDENCE_REVIEW:-off}
       FRONTEND_ORIGINS: http://localhost:3200,http://127.0.0.1:3200
       # "demo" sends nothing anywhere.
       LLM_PROVIDER: ${DEMO_LLM_PROVIDER:-demo}
@@ -71,7 +70,6 @@ services:
       context: ../legal-frontend
       args:
         NEXT_PUBLIC_API_URL: http://127.0.0.1:4200
-        NEXT_PUBLIC_EVIDENCE_REVIEW: ${DEMO_EVIDENCE_REVIEW:-off}
     ports:
       - "127.0.0.1:3200:3000"
     depends_on:

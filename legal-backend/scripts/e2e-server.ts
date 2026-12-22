@@ -25,7 +25,6 @@ Object.assign(process.env, {
   AUTH_MODE: "dev",
   // Nothing is sent to a real model.
   LLM_PROVIDER: "demo",
-  EVIDENCE_REVIEW: "on",
   FILE_STORAGE_DIR: STORAGE,
   ASSISTANT_PER_MINUTE: "1000",
   ASSISTANT_PER_DAY: "100000",

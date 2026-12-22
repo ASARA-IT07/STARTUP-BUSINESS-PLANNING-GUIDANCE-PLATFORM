@@ -83,7 +83,7 @@ describe("sign-in", () => {
 });
 
 describe("roles", () => {
-  it.each(["dev-curator", "dev-reviewer", "dev-compliance"])(
+  it.each(["dev-curator", "dev-admin"])(
     "%s cannot use owner addresses or reach evidence",
     async (token) => {
       await get("/businesses", token).expect(403);

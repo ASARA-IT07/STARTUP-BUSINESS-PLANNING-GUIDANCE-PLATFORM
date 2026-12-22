@@ -125,7 +125,7 @@ describe("answering", () => {
     expect(current.citations).toHaveLength(1);
 
     await api
-      .call("post", `/review/versions/${versionId}/archive`, api.reviewer)
+      .call("post", `/review/versions/${versionId}/archive`, api.admin)
       .send({ reason: "Demo" })
       .expect(204);
     expect((await ask("oldium")).reply.status).toBe("not_available");

@@ -100,7 +100,7 @@ describe("checklist", () => {
       status: "Not started",
       completedAt: null,
     });
-    const log = await api.call("get", "/review/audit", api.reviewer);
+    const log = await api.call("get", "/review/audit", api.admin);
     expect(
       (log.body as { entityId: string; businessId: string }[]).filter(
         (e) => e.entityId === requirement.id,
@@ -116,14 +116,15 @@ describe("checklist", () => {
       .expect(409);
   });
 
-  it("needs accepted evidence while review is on", async () => {
-    await publishOne("Reviewed duty", { evidenceRules: evidence });
-    const { requirement } = (await find("demo-biz-a", "Reviewed duty"))!;
-    const reviewed = await startApi({ EVIDENCE_REVIEW: "on" });
-    await reviewed
+  it("lets the owner confirm one that asks for evidence", async () => {
+    await publishOne("Evidence duty", { evidenceRules: evidence });
+    const { requirement } = (await find("demo-biz-a", "Evidence duty"))!;
+    await api
       .call("post", path("demo-biz-a", `/${requirement.id}/confirm`), owner)
-      .expect(409);
-    await reviewed.app.close();
+      .expect(200);
+    await api
+      .call("post", path("demo-biz-a", `/${requirement.id}/reopen`), owner)
+      .expect(200);
   });
 
   it("keeps progress and flags changed wording", async () => {
@@ -211,11 +212,7 @@ describe("checklist", () => {
     const source = await publishOne("Retired");
     const { requirement } = (await find("demo-biz-a", "Retired"))!;
     await api
-      .call(
-        "post",
-        `/review/versions/${source.versionId}/archive`,
-        api.reviewer,
-      )
+      .call("post", `/review/versions/${source.versionId}/archive`, api.admin)
       .send({ reason: "Old" })
       .expect(204);
     expect(await find("demo-biz-a", "Retired")).toBeUndefined();

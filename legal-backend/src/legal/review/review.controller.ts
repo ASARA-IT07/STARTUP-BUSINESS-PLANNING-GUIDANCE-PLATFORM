@@ -13,7 +13,7 @@ import {
 import { ReviewService } from "./review.service.js";
 
 @ApiTags("review")
-@Roles("REVIEWER")
+@Roles("ADMIN")
 @Controller("review")
 export class ReviewController {
   constructor(private readonly review: ReviewService) {}

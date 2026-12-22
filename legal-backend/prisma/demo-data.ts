@@ -1,6 +1,5 @@
 // Entirely fictional content for testing. None of this is real law, and no
-// authority here exists. Copied from the frontend's demo data, with evidence
-// review off (decision D2 is not yet confirmed), so all evidence is a draft.
+// authority here exists. Copied from the frontend's demo data.
 import { createHash } from "node:crypto";
 
 // The same name always gives the same UUID, so seeding twice adds nothing.
@@ -85,7 +84,7 @@ export function createDemoData(today: Date) {
       fileId: demoId(`file-${source}`),
       submittedBy:
         status === "Draft" ? null : waiting ? "demo-person-b" : "demo-curator",
-      reviewedBy: status === "Draft" || waiting ? null : "demo-reviewer",
+      reviewedBy: status === "Draft" || waiting ? null : "demo-admin",
       publishedAt: published ? day(-180) : null,
       comment:
         status === "Returned"
@@ -401,7 +400,7 @@ export function createDemoData(today: Date) {
         status: draft ? ("Draft" as const) : ("Published" as const),
         fileId: demoId(`file-${key}`),
         submittedBy: draft ? null : "demo-curator",
-        reviewedBy: draft ? null : "demo-reviewer",
+        reviewedBy: draft ? null : "demo-admin",
         requirements: { connect: [{ id: demoId(requirement) }] },
       };
     },

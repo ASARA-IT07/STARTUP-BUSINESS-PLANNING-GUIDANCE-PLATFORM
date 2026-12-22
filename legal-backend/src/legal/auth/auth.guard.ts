@@ -1,4 +1,5 @@
 import {
+  ForbiddenException,
   Injectable,
   UnauthorizedException,
   type CanActivate,
@@ -6,6 +7,7 @@ import {
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import { AuthProvider } from "./auth.provider.js";
+import { isRole } from "./current-user.js";
 import { IS_PUBLIC, type SignedInRequest } from "./decorators.js";
 
 // Check 1: are you signed in?
@@ -29,7 +31,11 @@ export class AuthGuard implements CanActivate {
         ? await this.auth.authenticate(token)
         : null;
     if (!user) throw new UnauthorizedException("Sign in to continue.");
-    request.user = user;
+    // Any role Legal does not know is dropped. Without a known one, refuse.
+    const roles = user.roles.filter(isRole);
+    if (roles.length === 0)
+      throw new ForbiddenException("Your role does not allow this.");
+    request.user = { ...user, roles };
     return true;
   }
 }

@@ -100,7 +100,7 @@ describe("curator requirements", () => {
       .call("delete", `/curator/requirements/${saved.id}`, api.curator)
       .expect(409);
     const review = await api
-      .call("get", `/review/versions/${source.versionId}`, api.reviewer)
+      .call("get", `/review/versions/${source.versionId}`, api.admin)
       .expect(200);
     expect((review.body as Detail).requirements).toHaveLength(1);
   });
@@ -126,7 +126,7 @@ describe("curator requirements", () => {
   });
 
   it("is closed to other roles", async () => {
-    for (const token of ["dev-owner", api.reviewer]) {
+    for (const token of ["dev-owner", api.admin]) {
       await api.call("get", "/curator/requirement-options", token).expect(403);
     }
   });

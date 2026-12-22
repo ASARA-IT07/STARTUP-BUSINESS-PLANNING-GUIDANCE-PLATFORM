@@ -1,11 +1,8 @@
 import {
   ConflictException,
-  Inject,
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { ENV } from "../../config/config.module.js";
-import type { Env } from "../../config/env.js";
 import { PrismaService } from "../../database/prisma.service.js";
 import type { Prisma } from "../../generated/prisma/client.js";
 import type { CurrentUser } from "../auth/current-user.js";
@@ -49,7 +46,6 @@ export class DeadlinesService {
     private readonly db: PrismaService,
     private readonly checklist: ChecklistService,
     private readonly businesses: BusinessContext,
-    @Inject(ENV) private readonly env: Env,
   ) {}
 
   async list(user: CurrentUser, businessId: string) {
@@ -203,10 +199,6 @@ export class DeadlinesService {
       where: {
         businessId,
         expiryDate: { not: null },
-        // With review on, only accepted evidence has a date worth tracking.
-        ...(this.env.EVIDENCE_REVIEW === "on"
-          ? { status: "Accepted" as const }
-          : {}),
       },
     });
     const items = await this.db.checklistItem.findMany({

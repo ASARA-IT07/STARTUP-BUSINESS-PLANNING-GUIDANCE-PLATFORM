@@ -41,12 +41,8 @@ async function draft(token = api.curator, changes: object = {}) {
 
 const curator = (id: string, action: string, token = api.curator) =>
   api.call("post", `/curator/templates/${id}/${action}`, token);
-const review = (
-  id: string,
-  action: string,
-  body?: object,
-  token = api.reviewer,
-) => api.call("post", `/review/templates/${id}/${action}`, token).send(body);
+const review = (id: string, action: string, body?: object, token = api.admin) =>
+  api.call("post", `/review/templates/${id}/${action}`, token).send(body);
 const publish = async (id: string) => {
   await curator(id, "submit").expect(204);
   await review(id, "approve").expect(204);
@@ -72,12 +68,12 @@ describe("templates", () => {
     const mine = `/knowledge/templates/${template.id}/file?businessType=Food%20retail`;
     expect(await visible()).not.toContain(template.id);
     await api.call("get", mine, "dev-owner").expect(404);
-    // A reviewer cannot open a draft either.
+    // A admin cannot open a draft either.
     const reviewFile = `/review/templates/${template.id}/file`;
-    await api.call("get", reviewFile, api.reviewer).expect(404);
+    await api.call("get", reviewFile, api.admin).expect(404);
 
     await curator(template.id, "submit").expect(204);
-    const seen = await download(reviewFile, api.reviewer);
+    const seen = await download(reviewFile, api.admin);
     expect(seen.text).toBe(form.toString());
     await review(template.id, "approve").expect(204);
 
@@ -108,8 +104,8 @@ describe("templates", () => {
     await send({}, "form.pdf").expect(400);
   });
 
-  it("refuses self-approval, even with the Reviewer role", async () => {
-    const both = "dev-curator-reviewer";
+  it("refuses self-approval, even with the Admin role", async () => {
+    const both = "dev-curator-admin";
     const { template } = await draft();
     await curator(template.id, "submit", both).expect(204);
     await review(template.id, "approve", undefined, both).expect(403);
@@ -155,7 +151,7 @@ describe("templates", () => {
   it("shows templates in the review queue", async () => {
     const { template } = await draft();
     await curator(template.id, "submit").expect(204);
-    const queue = await api.call("get", "/review/queue", api.reviewer);
+    const queue = await api.call("get", "/review/queue", api.admin);
     const { templates } = queue.body as {
       templates: { template: Template; own: boolean }[];
     };
@@ -165,7 +161,7 @@ describe("templates", () => {
   });
 
   it("is closed to other roles", async () => {
-    for (const token of ["dev-owner", api.reviewer, "dev-compliance"])
+    for (const token of ["dev-owner", api.admin])
       await api.call("get", "/curator/templates", token).expect(403);
     await review("x", "approve", undefined, api.curator).expect(403);
   });

@@ -10,8 +10,6 @@ const schema = z
     REDIS_URL: z.url({ protocol: /^rediss?$/ }),
     // "dev" is the temporary stand-in sign-in. No default, so it is a choice.
     AUTH_MODE: z.enum(["dev"]),
-    // Whether a Compliance Reviewer may see submitted evidence (D2).
-    EVIDENCE_REVIEW: z.enum(["on", "off"]).default("off"),
     // Where uploaded files are saved on this PC.
     FILE_STORAGE_DIR: z.string().min(1).default("storage"),
     // How many questions one person may ask the assistant.
