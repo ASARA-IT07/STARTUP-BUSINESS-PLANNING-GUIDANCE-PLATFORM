@@ -18,6 +18,10 @@ import {
   ORGANIZATION_REPOSITORY,
   type OrganizationRepository,
 } from './organization.repository.js';
+import {
+  GeminiSkillMatchingService,
+  type SkillMatchSuggestion,
+} from './gemini-skill-matching.service.js';
 import type {
   GapView,
   OrganizationDashboard,
@@ -48,6 +52,7 @@ export class OrganizationService {
   constructor(
     @Inject(ORGANIZATION_REPOSITORY)
     private readonly repository: OrganizationRepository,
+    private readonly geminiSkillMatchingService: GeminiSkillMatchingService,
   ) {}
 
   listOrganizations(): Promise<OrganizationRecord[]> {
@@ -209,6 +214,36 @@ export class OrganizationService {
         gapsByPriority,
       },
     };
+  }
+
+  async compareTeamMemberToRoleSkills(
+    organizationId: number,
+    roleId: number,
+    teamMemberId: number,
+  ): Promise<SkillMatchSuggestion[]> {
+    requirePositiveId(organizationId, 'organizationId');
+    requirePositiveId(roleId, 'roleId');
+    requirePositiveId(teamMemberId, 'teamMemberId');
+
+    const workspace = await this.repository.getWorkspace(organizationId);
+    if (!workspace) throw new NotFoundException('Organization not found.');
+
+    const teamMember = workspace.members.find(
+      (member) => member.id === teamMemberId,
+    );
+    if (!teamMember) {
+      throw new NotFoundException('Team member not found in this organization.');
+    }
+
+    const role = workspace.roles.find((item) => item.id === roleId);
+    if (!role) {
+      throw new NotFoundException('Role not found in this organization.');
+    }
+
+    return this.geminiSkillMatchingService.suggestMatches(
+      teamMember.skills,
+      role.requiredSkills,
+    );
   }
 
   async createTeamMember(

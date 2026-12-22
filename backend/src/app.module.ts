@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { OrganizationModule } from './organization/organization.module.js';
 
 @Module({
-  imports: [OrganizationModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true }), OrganizationModule],
   controllers: [AppController],
   providers: [AppService],
 })

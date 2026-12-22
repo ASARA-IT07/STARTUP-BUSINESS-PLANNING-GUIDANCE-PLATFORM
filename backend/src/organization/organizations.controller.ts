@@ -16,6 +16,7 @@ import {
   parseCreateOrganization,
   parseCreateRole,
   parseCreateTeamMember,
+  parseSkillMatchRequest,
   parseUpdateEquipment,
   parseUpdateOrganization,
   parseUpdateRole,
@@ -117,6 +118,27 @@ export class OrganizationsController {
     return this.organizationService.getDashboard(organizationId).then(
       (dashboard) => dashboard.roles,
     );
+  }
+
+  @Post(':organizationId/roles/:roleId/skill-match')
+  async compareTeamMemberToRoleSkills(
+    @Param('organizationId', ParseIntPipe) organizationId: number,
+    @Param('roleId', ParseIntPipe) roleId: number,
+    @Body() body: unknown,
+  ) {
+    const { teamMemberId } = parseSkillMatchRequest(body);
+    const suggestions = await this.organizationService.compareTeamMemberToRoleSkills(
+      organizationId,
+      roleId,
+      teamMemberId,
+    );
+    return {
+      suggestions,
+      message:
+        suggestions.length === 0
+          ? 'No semantically related skill pairs were found.'
+          : 'Related skill suggestions found.',
+    };
   }
 
   @Post(':organizationId/roles')

@@ -325,6 +325,13 @@ export function parseAssignRole(value: unknown): { teamMemberId: number } {
   return { teamMemberId: positiveId(body.teamMemberId, 'teamMemberId') };
 }
 
+export function parseSkillMatchRequest(
+  body: unknown,
+): { teamMemberId: number } {
+  const request = bodyRecord(body);
+  return { teamMemberId: positiveId(request.teamMemberId, 'teamMemberId') };
+}
+
 export function parseCreateEquipment(value: unknown): CreateEquipmentInput {
   const body = bodyRecord(value);
   return {

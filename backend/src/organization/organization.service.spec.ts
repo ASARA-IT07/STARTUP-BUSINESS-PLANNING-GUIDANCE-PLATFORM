@@ -1,6 +1,7 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { OrganizationRepository } from './organization.repository';
 import { OrganizationService } from './organization.service';
+import type { GeminiSkillMatchingService } from './gemini-skill-matching.service';
 import {
   parseCreateEquipment,
   parseUpdateEquipment,
@@ -34,6 +35,9 @@ describe('OrganizationService', () => {
     equipmentItems: [],
   };
   let repository: jest.Mocked<OrganizationRepository>;
+  let geminiSkillMatchingService: jest.Mocked<
+    Pick<GeminiSkillMatchingService, 'suggestMatches'>
+  >;
   let service: OrganizationService;
 
   beforeEach(() => {
@@ -54,7 +58,57 @@ describe('OrganizationService', () => {
       updateEquipment: jest.fn().mockResolvedValue(true),
       deleteEquipment: jest.fn().mockResolvedValue(true),
     };
-    service = new OrganizationService(repository);
+    geminiSkillMatchingService = { suggestMatches: jest.fn() };
+    service = new OrganizationService(
+      repository,
+      geminiSkillMatchingService as unknown as GeminiSkillMatchingService,
+    );
+  });
+
+  it('sends the selected member and role skills to Gemini', async () => {
+    const selectedWorkspace: OrganizationWorkspace = {
+      ...workspace,
+      members: [{ ...workspace.members[0], skills: ['Market'] }],
+      roles: [
+        {
+          id: 16,
+          organizationId: 1,
+          title: 'Marketing Manager',
+          priority: 'Medium',
+          assignedMemberId: null,
+          assignedMemberName: null,
+          assignedMemberSkills: [],
+          requiredSkills: ['Market', 'Communication'],
+        },
+      ],
+    };
+    const suggestions = [
+      {
+        memberSkill: 'Market',
+        requiredSkill: 'Market',
+        explanation: 'The skill names are the same.',
+      },
+    ];
+    repository.getWorkspace.mockResolvedValue(selectedWorkspace);
+    geminiSkillMatchingService.suggestMatches.mockResolvedValue(suggestions);
+
+    await expect(
+      service.compareTeamMemberToRoleSkills(1, 16, 10),
+    ).resolves.toEqual(suggestions);
+    expect(geminiSkillMatchingService.suggestMatches).toHaveBeenCalledWith(
+      ['Market'],
+      ['Market', 'Communication'],
+    );
+  });
+
+  it('rejects a member or role outside the selected workspace without calling Gemini', async () => {
+    await expect(
+      service.compareTeamMemberToRoleSkills(1, 16, 99),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      service.compareTeamMemberToRoleSkills(1, 99, 10),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(geminiSkillMatchingService.suggestMatches).not.toHaveBeenCalled();
   });
 
   it('creates team members in the requested organization and returns scoped dashboard data', async () => {
