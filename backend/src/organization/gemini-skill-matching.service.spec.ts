@@ -132,6 +132,93 @@ describe('GeminiSkillMatchingService', () => {
     ).resolves.toEqual([]);
   });
 
+  it.each([
+    ['member', [], ['Marketing']],
+    ['required', ['Market'], []],
+  ])(
+    'skips the Gemini request when the %s skill list is empty',
+    async (_kind, memberSkills, requiredSkills) => {
+      await expect(
+        createService().suggestMatches(memberSkills, requiredSkills),
+      ).resolves.toEqual([]);
+
+      expect(mockGenerateContent).not.toHaveBeenCalled();
+      expect(jest.mocked(GoogleGenAI)).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    ['missing response text', undefined],
+    ['blank response text', '   '],
+    ['malformed JSON', '{not json'],
+    ['object instead of an array', '{"memberSkill":"Market"}'],
+    ['null instead of an array', 'null'],
+    ['a non-object suggestion item', '[null]'],
+    [
+      'a suggestion missing memberSkill',
+      '[{"requiredSkill":"Marketing","explanation":"Relevant."}]',
+    ],
+    [
+      'a suggestion missing requiredSkill',
+      '[{"memberSkill":"Market","explanation":"Relevant."}]',
+    ],
+    [
+      'a suggestion with non-string explanation',
+      '[{"memberSkill":"Market","requiredSkill":"Marketing","explanation":1}]',
+    ],
+    [
+      'a suggestion with blank explanation',
+      '[{"memberSkill":"Market","requiredSkill":"Marketing","explanation":"  "}]',
+    ],
+  ])('rejects %s with a safe invalid-response error', async (_case, text) => {
+    mockGenerateContent.mockResolvedValue({ text });
+    const warningLogger = jest.spyOn(Logger.prototype, 'warn');
+
+    await expect(
+      createService().suggestMatches(['Market'], ['Marketing']),
+    ).rejects.toThrow('Gemini returned an invalid skill-matching response.');
+    expect(warningLogger).toHaveBeenCalledWith(
+      'Gemini returned an invalid skill-matching response.',
+    );
+  });
+
+  it('filters suggestions containing an unrequested required skill', async () => {
+    mockGenerateContent.mockResolvedValue({
+      text: JSON.stringify([
+        {
+          memberSkill: 'Market',
+          requiredSkill: 'Invented requirement',
+          explanation: 'These skills are related.',
+        },
+      ]),
+    });
+
+    await expect(
+      createService().suggestMatches(['Market'], ['Marketing']),
+    ).resolves.toEqual([]);
+  });
+
+  it('returns requested skill spelling and trims accepted explanations', async () => {
+    const response = [
+      {
+        memberSkill: ' market ',
+        requiredSkill: ' MARKETING ',
+        explanation: '  Market experience applies to marketing work.  ',
+      },
+    ];
+    mockGenerateContent.mockResolvedValue({ text: JSON.stringify(response) });
+
+    await expect(
+      createService().suggestMatches(['Market'], ['Marketing']),
+    ).resolves.toEqual([
+      {
+        memberSkill: 'Market',
+        requiredSkill: 'Marketing',
+        explanation: 'Market experience applies to marketing work.',
+      },
+    ]);
+  });
+
   it('rejects invalid skill lists before calling Gemini', async () => {
     await expect(
       createService().suggestMatches([''], ['Marketing']),
@@ -173,6 +260,49 @@ describe('GeminiSkillMatchingService', () => {
     expect(loggedErrors).not.toContain('secret-token');
     expect(loggedErrors).not.toContain('env-secret');
   });
+
+  it('logs unknown SDK failures without exposing their object message', async () => {
+    const errorLogger = jest.spyOn(Logger.prototype, 'error');
+    mockGenerateContent.mockRejectedValue({
+      statusCode: 429,
+      message: 'Authorization token=opaque-secret',
+    });
+
+    await expect(
+      createService().suggestMatches(['Market'], ['Marketing']),
+    ).rejects.toMatchObject({
+      message:
+        'Gemini skill matching is temporarily unavailable. Please try again.',
+      status: 502,
+    });
+
+    const loggedErrors = JSON.stringify(errorLogger.mock.calls);
+    expect(loggedErrors).toContain('name=UnknownError, status=429');
+    expect(loggedErrors).toContain('Unknown Gemini SDK error.');
+    expect(loggedErrors).not.toContain('opaque-secret');
+  });
+
+  it.each([
+    [new Error(''), 'No error message provided.'],
+    ['private SDK detail', 'Unknown Gemini SDK error.'],
+  ])(
+    'uses a safe diagnostic for rejection value %p',
+    async (error, safeDiagnostic) => {
+      const errorLogger = jest.spyOn(Logger.prototype, 'error');
+      mockGenerateContent.mockRejectedValue(error);
+
+      await expect(
+        createService().suggestMatches(['Market'], ['Marketing']),
+      ).rejects.toMatchObject({
+        message:
+          'Gemini skill matching is temporarily unavailable. Please try again.',
+        status: 502,
+      });
+      const loggedErrors = JSON.stringify(errorLogger.mock.calls);
+      expect(loggedErrors).toContain(safeDiagnostic);
+      expect(loggedErrors).not.toContain('private SDK detail');
+    },
+  );
 
   it('returns a gateway timeout when Gemini exceeds the deadline', async () => {
     jest.useFakeTimers();
