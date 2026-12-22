@@ -9,6 +9,12 @@ import {
   type FormEvent,
 } from "react";
 import type { EmploymentType, TeamMember } from "./organization-types";
+import {
+  DEFAULT_WEEKLY_CAPACITY_HOURS,
+  EMPLOYMENT_TYPES,
+  MIN_WEEKLY_CAPACITY_HOURS,
+  MAX_WEEKLY_CAPACITY_HOURS,
+} from "./organization-constants";
 
 export type NewTeamMember = {
   name: string;
@@ -89,7 +95,9 @@ export function AddTeamMemberDialog({
     }
     if (
       weeklyCapacity &&
-      (!Number.isFinite(capacity) || capacity <= 0 || capacity > 168)
+      (!Number.isFinite(capacity) ||
+        capacity < MIN_WEEKLY_CAPACITY_HOURS ||
+        capacity > MAX_WEEKLY_CAPACITY_HOURS)
     ) {
       nextErrors.capacity = "Enter a capacity between 1 and 168 hours.";
     }
@@ -107,7 +115,9 @@ export function AddTeamMemberDialog({
       name: trimmedName,
       contact: trimmedContact,
       skills,
-      weeklyCapacity: weeklyCapacity ? capacity : 40,
+      weeklyCapacity: weeklyCapacity
+        ? capacity
+        : DEFAULT_WEEKLY_CAPACITY_HOURS,
       workload: enteredWorkloadPercent,
       employmentType,
     });
@@ -271,9 +281,9 @@ export function AddTeamMemberDialog({
                   }
                   value={employmentType}
                 >
-                  <option>Full-time</option>
-                  <option>Part-time</option>
-                  <option>Contract</option>
+                  {EMPLOYMENT_TYPES.map((type) => (
+                    <option key={type}>{type}</option>
+                  ))}
                 </select>
                 <Image
                   alt=""

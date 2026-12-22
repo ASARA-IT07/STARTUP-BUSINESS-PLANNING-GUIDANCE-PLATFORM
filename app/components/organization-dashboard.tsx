@@ -12,6 +12,10 @@ import {
 import { suggestedRoles } from "./organization-data";
 import { useOrganizationData } from "./use-organization-data";
 import type { Role, TeamMember } from "./organization-types";
+import {
+  DEFAULT_CURRENCY,
+  WORKLOAD_OVERLOAD_THRESHOLD,
+} from "./organization-constants";
 
 type SummaryCardProps = {
   title: string;
@@ -110,7 +114,7 @@ function NeedsAttention({
 }) {
   const attentionItems = [
     ...members
-      .filter((member) => member.workload > 100)
+      .filter((member) => member.workload > WORKLOAD_OVERLOAD_THRESHOLD)
       .map((member) => ({
         id: `workload-${member.id}`,
         text: `Overloaded: ${member.name} is at ${member.workload}% of weekly capacity.`,
@@ -179,12 +183,12 @@ export default function OrganizationDashboard() {
     (total, item) => total + item.unitCost * item.quantity,
     0,
   );
-  const currency = organization?.currency ?? "LKR";
+  const currency = organization?.currency ?? DEFAULT_CURRENCY;
   const assignedRoleCount = roles.filter(
     (role) => role.assignedTo !== "Unassigned",
   ).length;
   const overloadedCount = members.filter(
-    (member) => member.workload > 100,
+    (member) => member.workload > WORKLOAD_OVERLOAD_THRESHOLD,
   ).length;
 
   async function applySuggestedSetup() {

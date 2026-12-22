@@ -8,6 +8,7 @@ import {
   formatCurrency,
 } from "./organization-equipment-data";
 import { useOrganizationData } from "./use-organization-data";
+import { DEFAULT_CURRENCY } from "./organization-constants";
 
 type ExportOptions = {
   unassignedRoles: boolean;
@@ -215,7 +216,7 @@ export default function OrganizationGapReport() {
     0,
   );
   const urgentCount = rows.filter((row) => row.priority === "Urgent").length;
-  const currency = organization?.currency ?? "LKR";
+  const currency = organization?.currency ?? DEFAULT_CURRENCY;
 
   function exportReport(format: "PDF" | "CSV", options: ExportOptions) {
     setIsExportDialogOpen(false);
@@ -350,7 +351,9 @@ export default function OrganizationGapReport() {
                       <th className="w-[17%] px-1">Priority</th>
                     )}
                     {printOptions.costTotals && (
-                      <th className="w-[15%] px-1 text-right">Est. cost (LKR)</th>
+                      <th className="w-[15%] px-1 text-right">
+                        Est. cost ({currency})
+                      </th>
                     )}
                   </tr>
                 </thead>

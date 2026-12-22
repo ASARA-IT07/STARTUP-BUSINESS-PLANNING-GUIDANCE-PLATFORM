@@ -14,6 +14,13 @@ import {
 } from "./organization-equipment-data";
 import { useOrganizationEquipmentItems } from "./use-organization-data";
 import { useOrganizationData } from "./use-organization-data";
+import {
+  DEFAULT_CURRENCY,
+  DEFAULT_EQUIPMENT_QUANTITY,
+  EQUIPMENT_CATEGORIES,
+  EQUIPMENT_STATUSES,
+  ROLE_PRIORITIES,
+} from "./organization-constants";
 
 function AddEquipmentDialog({
   onClose,
@@ -32,7 +39,7 @@ function AddEquipmentDialog({
   const [category, setCategory] = useState<EquipmentCategory>("Sales");
   const [priority, setPriority] = useState<EquipmentPriority>("Urgent");
   const [status, setStatus] = useState<EquipmentStatus>("Missing");
-  const [quantity, setQuantity] = useState("1");
+  const [quantity, setQuantity] = useState(String(DEFAULT_EQUIPMENT_QUANTITY));
   const [estimatedCost, setEstimatedCost] = useState("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
@@ -114,7 +121,7 @@ function AddEquipmentDialog({
                 }
                 value={category}
               >
-                {["Sales", "Operations", "Marketing", "Finance"].map(
+                {EQUIPMENT_CATEGORIES.map(
                   (option) => (
                     <option key={option}>{option}</option>
                   ),
@@ -130,7 +137,7 @@ function AddEquipmentDialog({
                 }
                 value={priority}
               >
-                {(["Urgent", "Medium", "Low"] as const).map((option) => (
+                {ROLE_PRIORITIES.map((option) => (
                   <option key={option}>{option}</option>
                 ))}
               </select>
@@ -156,8 +163,9 @@ function AddEquipmentDialog({
                 }
                 value={status}
               >
-                <option>Missing</option>
-                <option>Owned</option>
+                {EQUIPMENT_STATUSES.map((option) => (
+                  <option key={option}>{option}</option>
+                ))}
               </select>
             </label>
             <label className="text-[12px] font-semibold text-[#405a4b]">
@@ -224,7 +232,7 @@ export default function OrganizationEquipment() {
   const [drafts, setDrafts] = useState<
     Record<number, Partial<Omit<EquipmentItem, "id">>>
   >({});
-  const currency = organization?.currency ?? "LKR";
+  const currency = organization?.currency ?? DEFAULT_CURRENCY;
   const missingTotal = missingItems.reduce(
     (total, item) => total + item.unitCost * item.quantity,
     0,
@@ -256,7 +264,7 @@ export default function OrganizationEquipment() {
       ...suggestion,
       priority: "Medium",
       status: "Missing",
-      quantity: 1,
+      quantity: DEFAULT_EQUIPMENT_QUANTITY,
       unitCost: 0,
       notes: "",
     });
@@ -390,7 +398,7 @@ export default function OrganizationEquipment() {
                             }}
                             value={displayed.category}
                           >
-                            {["Sales", "Operations", "Marketing", "Finance"].map(
+                            {EQUIPMENT_CATEGORIES.map(
                               (category) => (
                                 <option key={category}>{category}</option>
                               ),
@@ -410,7 +418,7 @@ export default function OrganizationEquipment() {
                             }}
                             value={displayed.priority}
                           >
-                            {(["Urgent", "Medium", "Low"] as const).map(
+                            {ROLE_PRIORITIES.map(
                               (priority) => (
                                 <option key={priority}>{priority}</option>
                               ),
@@ -430,8 +438,9 @@ export default function OrganizationEquipment() {
                             }}
                             value={displayed.status}
                           >
-                            <option>Missing</option>
-                            <option>Owned</option>
+                            {EQUIPMENT_STATUSES.map((status) => (
+                              <option key={status}>{status}</option>
+                            ))}
                           </select>
                         </td>
                         <td className="px-2 text-right">
@@ -442,8 +451,12 @@ export default function OrganizationEquipment() {
                             min="1"
                             onBlur={() => {
                               if (displayed.quantity < 1) {
-                                changeDraft(item, { quantity: 1 });
-                                void saveDraft(item, { quantity: 1 });
+                                changeDraft(item, {
+                                  quantity: DEFAULT_EQUIPMENT_QUANTITY,
+                                });
+                                void saveDraft(item, {
+                                  quantity: DEFAULT_EQUIPMENT_QUANTITY,
+                                });
                               } else {
                                 void saveDraft(item);
                               }

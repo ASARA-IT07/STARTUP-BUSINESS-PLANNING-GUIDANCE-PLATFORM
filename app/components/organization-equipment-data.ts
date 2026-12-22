@@ -1,10 +1,11 @@
-export type EquipmentPriority = "Urgent" | "Medium" | "Low";
-export type EquipmentStatus = "Missing" | "Owned";
-export type EquipmentCategory =
-  | "Sales"
-  | "Operations"
-  | "Marketing"
-  | "Finance";
+import type {
+  EquipmentCategory,
+  EquipmentStatus,
+  RolePriority,
+} from "./organization-types";
+
+export type EquipmentPriority = RolePriority;
+export type { EquipmentCategory, EquipmentStatus };
 
 export type EquipmentItem = {
   id: number;

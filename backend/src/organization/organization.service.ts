@@ -30,6 +30,7 @@ import type {
   RoleView,
   TeamMemberView,
 } from './organization.types';
+import { WORKLOAD_OVERLOAD_THRESHOLD } from './organization.constants';
 
 const rolePriorityRank: Record<RolePriority, number> = {
   Urgent: 0,
@@ -231,8 +232,9 @@ export class OrganizationService {
         missingEquipment: missingEquipment.length,
         missingEquipmentCost,
         // The current UI and dashboard both treat workload above 100 as overloaded.
-        overloadedMembers: members.filter((member) => member.workload > 100)
-          .length,
+        overloadedMembers: members.filter(
+          (member) => member.workload > WORKLOAD_OVERLOAD_THRESHOLD,
+        ).length,
         skillMismatches,
         gapsByPriority,
       },

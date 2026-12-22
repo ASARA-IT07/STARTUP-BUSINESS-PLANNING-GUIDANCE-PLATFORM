@@ -3,6 +3,7 @@ import type { OrganizationRepository } from './organization.repository';
 import { OrganizationService } from './organization.service';
 import type { GeminiSkillMatchingService } from './gemini-skill-matching.service';
 import { parseCreateEquipment, parseUpdateEquipment } from './organization.dto';
+import { WORKLOAD_OVERLOAD_THRESHOLD } from './organization.constants';
 import type {
   OrganizationRecord,
   OrganizationWorkspace,
@@ -126,6 +127,23 @@ describe('OrganizationService', () => {
       summary: { teamMembers: 1, overloadedMembers: 1 },
     });
   });
+
+  it.each([99, WORKLOAD_OVERLOAD_THRESHOLD, 101])(
+    'marks workload %i as overloaded only above the threshold',
+    async (workload) => {
+      repository.getWorkspace.mockResolvedValue({
+        ...workspace,
+        members: [{ ...workspace.members[0], workload }],
+      });
+
+      await expect(service.getDashboard(1)).resolves.toMatchObject({
+        members: [{ workload }],
+        summary: {
+          overloadedMembers: workload > WORKLOAD_OVERLOAD_THRESHOLD ? 1 : 0,
+        },
+      });
+    },
+  );
 
   it('assigns and unassigns roles using database member IDs', async () => {
     await service.createRole(1, {

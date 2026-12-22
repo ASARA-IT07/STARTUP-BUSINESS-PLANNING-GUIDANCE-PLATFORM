@@ -5,6 +5,16 @@ import type {
   EquipmentStatus,
   RolePriority,
 } from './organization.types';
+import {
+  COST_DECIMAL_MULTIPLIER,
+  COST_PRECISION_TOLERANCE,
+  DEFAULT_CURRENCY,
+  DEFAULT_EQUIPMENT_QUANTITY,
+  DEFAULT_WEEKLY_CAPACITY_HOURS,
+  MAX_EQUIPMENT_UNIT_COST,
+  MAX_WEEKLY_CAPACITY_HOURS,
+  MIN_WEEKLY_CAPACITY_HOURS,
+} from './organization.constants';
 
 export interface CreateOrganizationInput {
   name: string;
@@ -185,7 +195,11 @@ function optionalEnum<const T extends readonly string[]>(
 
 function validateWeeklyCapacity(value: number): number {
   // Weekly capacity is expressed in whole hours and is limited to 1-168.
-  if (!Number.isInteger(value) || value < 1 || value > 168) {
+  if (
+    !Number.isInteger(value) ||
+    value < MIN_WEEKLY_CAPACITY_HOURS ||
+    value > MAX_WEEKLY_CAPACITY_HOURS
+  ) {
     throw new BadRequestException(
       'weeklyCapacity must be an integer from 1 to 168.',
     );
@@ -214,8 +228,11 @@ function validateUnitCost(value: number): number {
   // Unit costs are bounded and accept at most two decimal places.
   if (
     value < 0 ||
-    value > 9_999_999_999.99 ||
-    Math.abs(value * 100 - Math.round(value * 100)) > 1e-8
+    value > MAX_EQUIPMENT_UNIT_COST ||
+    Math.abs(
+      value * COST_DECIMAL_MULTIPLIER -
+        Math.round(value * COST_DECIMAL_MULTIPLIER),
+    ) > COST_PRECISION_TOLERANCE
   ) {
     throw new BadRequestException(
       'unitCost must be non-negative and have no more than two decimal places.',
@@ -244,7 +261,9 @@ export function parseCreateOrganization(
   return {
     name: requiredString(body, 'name'),
     currency: currencyCode(
-      has(body, 'currency') ? requiredString(body, 'currency') : 'LKR',
+      has(body, 'currency')
+        ? requiredString(body, 'currency')
+        : DEFAULT_CURRENCY,
     ),
   };
 }
@@ -270,7 +289,8 @@ export function parseUpdateOrganization(
 
 export function parseCreateTeamMember(value: unknown): CreateTeamMemberInput {
   const body = bodyRecord(value);
-  const capacity = optionalNumber(body, 'weeklyCapacity') ?? 40;
+  const capacity =
+    optionalNumber(body, 'weeklyCapacity') ?? DEFAULT_WEEKLY_CAPACITY_HOURS;
   const enteredWorkloadPercent = optionalNumber(body, 'workload') ?? 0;
   const employmentType = enumValue(body, 'employmentType', employmentTypes);
   return {
@@ -383,7 +403,9 @@ export function parseCreateEquipment(value: unknown): CreateEquipmentInput {
     priority: enumValue(body, 'priority', priorities),
     status: enumValue(body, 'status', equipmentStatuses),
     quantity: validateQuantity(
-      has(body, 'quantity') ? parseFiniteNumber(body, 'quantity') : 1,
+      has(body, 'quantity')
+        ? parseFiniteNumber(body, 'quantity')
+        : DEFAULT_EQUIPMENT_QUANTITY,
     ),
     unitCost: validateUnitCost(
       has(body, 'unitCost') ? parseFiniteNumber(body, 'unitCost') : 0,

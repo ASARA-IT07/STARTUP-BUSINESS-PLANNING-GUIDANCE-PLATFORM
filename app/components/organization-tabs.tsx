@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { useOrganizationData } from "./use-organization-data";
+import { DEFAULT_CURRENCY } from "./organization-constants";
 
 const tabs = [
   { label: "Overview", href: "/organization/overview" },
@@ -31,13 +32,17 @@ export function OrganizationTabs({ active }: OrganizationTabsProps) {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [dialogMode, setDialogMode] = useState<"create" | "edit">("create");
   const [name, setName] = useState("");
-  const [currency, setCurrency] = useState("LKR");
+  const [currency, setCurrency] = useState(DEFAULT_CURRENCY);
   const [formError, setFormError] = useState("");
 
   function openDialog(mode: "create" | "edit") {
     setDialogMode(mode);
     setName(mode === "edit" ? organization?.name ?? "" : "");
-    setCurrency(mode === "edit" ? organization?.currency ?? "LKR" : "LKR");
+    setCurrency(
+      mode === "edit"
+        ? organization?.currency ?? DEFAULT_CURRENCY
+        : DEFAULT_CURRENCY,
+    );
     setFormError("");
     setIsDialogOpen(true);
   }

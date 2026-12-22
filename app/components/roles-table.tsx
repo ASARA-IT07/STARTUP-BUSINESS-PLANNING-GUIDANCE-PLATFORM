@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { OrganizationTabs } from "./organization-tabs";
 import type { Role, TeamMember } from "./organization-types";
+import {
+  WORKLOAD_OVERLOAD_THRESHOLD,
+  WORKLOAD_PROGRESS_MAX_WIDTH,
+} from "./organization-constants";
 
 type RolesTableProps = {
   members: TeamMember[];
@@ -230,7 +234,9 @@ function WorkloadPanel({
               </span>
               <span
                 className={`shrink-0 ${
-                  member.workload > 100 ? "text-[#b0272a]" : ""
+                  member.workload > WORKLOAD_OVERLOAD_THRESHOLD
+                    ? "text-[#b0272a]"
+                    : ""
                 }`}
               >
                 {member.workload}%
@@ -261,9 +267,13 @@ function WorkloadPanel({
             >
               <div
                 className={`h-full rounded-full ${
-                  member.workload > 100 ? "bg-[#d93224]" : "bg-[#4b7f5b]"
+                  member.workload > WORKLOAD_OVERLOAD_THRESHOLD
+                    ? "bg-[#d93224]"
+                    : "bg-[#4b7f5b]"
                 }`}
-                style={{ width: `${Math.min(member.workload, 100)}%` }}
+                style={{
+                  width: `${Math.min(member.workload, WORKLOAD_PROGRESS_MAX_WIDTH)}%`,
+                }}
               />
             </div>
             <p className="break-words text-xs text-[#61776a]">
