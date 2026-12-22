@@ -1,6 +1,7 @@
 export type EmploymentType = 'Full-time' | 'Part-time' | 'Contract';
 export type RolePriority = 'Urgent' | 'Medium' | 'Low';
-export type EquipmentCategory = 'Sales' | 'Operations' | 'Marketing' | 'Finance';
+export type EquipmentCategory =
+  'Sales' | 'Operations' | 'Marketing' | 'Finance';
 export type EquipmentStatus = 'Missing' | 'Owned';
 export type Match = 'Good match' | 'Partial match' | 'Gap';
 export type MatchTone = 'good' | 'warning' | 'danger' | 'neutral';

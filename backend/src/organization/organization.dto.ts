@@ -72,7 +72,12 @@ type Body = Record<string, unknown>;
 
 const employmentTypes = ['Full-time', 'Part-time', 'Contract'] as const;
 const priorities = ['Urgent', 'Medium', 'Low'] as const;
-const equipmentCategories = ['Sales', 'Operations', 'Marketing', 'Finance'] as const;
+const equipmentCategories = [
+  'Sales',
+  'Operations',
+  'Marketing',
+  'Finance',
+] as const;
 const equipmentStatuses = ['Missing', 'Owned'] as const;
 
 function bodyRecord(value: unknown): Body {
@@ -102,7 +107,9 @@ function optionalString(body: Body, key: string): string | undefined {
 function currencyCode(value: string): string {
   const currency = value.trim().toUpperCase();
   if (!/^[A-Z]{3}$/.test(currency)) {
-    throw new BadRequestException('currency must be a three-letter currency code.');
+    throw new BadRequestException(
+      'currency must be a three-letter currency code.',
+    );
   }
   return currency;
 }
@@ -127,13 +134,17 @@ function positiveId(value: unknown, key: string): number {
 }
 
 function skillNames(value: unknown, key: string): string[] {
-  if (!Array.isArray(value) || value.some((skill) => typeof skill !== 'string')) {
+  if (
+    !Array.isArray(value) ||
+    value.some((skill) => typeof skill !== 'string')
+  ) {
     throw new BadRequestException(`${key} must be an array of skill names.`);
   }
   const unique = new Map<string, string>();
   for (const rawSkill of value) {
     const skill = rawSkill.trim();
-    if (!skill) throw new BadRequestException(`${key} cannot contain empty skills.`);
+    if (!skill)
+      throw new BadRequestException(`${key} cannot contain empty skills.`);
     const normalized = skill.toLowerCase();
     if (!unique.has(normalized)) unique.set(normalized, skill);
   }
@@ -151,7 +162,9 @@ function enumValue<const T extends readonly string[]>(
 ): T[number] {
   const value = body[key];
   if (typeof value !== 'string' || !allowed.includes(value)) {
-    throw new BadRequestException(`${key} must be one of: ${allowed.join(', ')}.`);
+    throw new BadRequestException(
+      `${key} must be one of: ${allowed.join(', ')}.`,
+    );
   }
   return value;
 }
@@ -166,7 +179,9 @@ function optionalEnum<const T extends readonly string[]>(
 
 function weeklyCapacity(value: number): number {
   if (!Number.isInteger(value) || value < 1 || value > 168) {
-    throw new BadRequestException('weeklyCapacity must be an integer from 1 to 168.');
+    throw new BadRequestException(
+      'weeklyCapacity must be an integer from 1 to 168.',
+    );
   }
   return value;
 }
@@ -198,7 +213,10 @@ function unitCost(value: number): number {
   return value;
 }
 
-function optionalNullableString(body: Body, key: string): string | null | undefined {
+function optionalNullableString(
+  body: Body,
+  key: string,
+): string | null | undefined {
   if (!has(body, key)) return undefined;
   const value = body[key];
   if (value === null) return null;
@@ -208,7 +226,9 @@ function optionalNullableString(body: Body, key: string): string | null | undefi
   return value.trim() || null;
 }
 
-export function parseCreateOrganization(value: unknown): CreateOrganizationInput {
+export function parseCreateOrganization(
+  value: unknown,
+): CreateOrganizationInput {
   const body = bodyRecord(value);
   return {
     name: requiredString(body, 'name'),
@@ -218,16 +238,22 @@ export function parseCreateOrganization(value: unknown): CreateOrganizationInput
   };
 }
 
-export function parseUpdateOrganization(value: unknown): UpdateOrganizationInput {
+export function parseUpdateOrganization(
+  value: unknown,
+): UpdateOrganizationInput {
   const body = bodyRecord(value);
   const name = optionalString(body, 'name');
   const rawCurrency = optionalString(body, 'currency');
   if (name === undefined && rawCurrency === undefined) {
-    throw new BadRequestException('Provide at least one organization field to update.');
+    throw new BadRequestException(
+      'Provide at least one organization field to update.',
+    );
   }
   return {
     ...(name === undefined ? {} : { name }),
-    ...(rawCurrency === undefined ? {} : { currency: currencyCode(rawCurrency) }),
+    ...(rawCurrency === undefined
+      ? {}
+      : { currency: currencyCode(rawCurrency) }),
   };
 }
 
@@ -262,13 +288,19 @@ export function parseUpdateTeamMember(value: unknown): UpdateTeamMemberInput {
     employmentType === undefined &&
     skills === undefined
   ) {
-    throw new BadRequestException('Provide at least one team member field to update.');
+    throw new BadRequestException(
+      'Provide at least one team member field to update.',
+    );
   }
   return {
     ...(name === undefined ? {} : { name }),
     ...(contact === undefined ? {} : { contact }),
-    ...(capacity === undefined ? {} : { weeklyCapacity: weeklyCapacity(capacity) }),
-    ...(enteredWorkload === undefined ? {} : { workload: workload(enteredWorkload) }),
+    ...(capacity === undefined
+      ? {}
+      : { weeklyCapacity: weeklyCapacity(capacity) }),
+    ...(enteredWorkload === undefined
+      ? {}
+      : { workload: workload(enteredWorkload) }),
     ...(employmentType === undefined ? {} : { employmentType }),
     ...(skills === undefined ? {} : { skills }),
   };
@@ -325,9 +357,9 @@ export function parseAssignRole(value: unknown): { teamMemberId: number } {
   return { teamMemberId: positiveId(body.teamMemberId, 'teamMemberId') };
 }
 
-export function parseSkillMatchRequest(
-  body: unknown,
-): { teamMemberId: number } {
+export function parseSkillMatchRequest(body: unknown): {
+  teamMemberId: number;
+} {
   const request = bodyRecord(body);
   return { teamMemberId: positiveId(request.teamMemberId, 'teamMemberId') };
 }
@@ -339,8 +371,12 @@ export function parseCreateEquipment(value: unknown): CreateEquipmentInput {
     category: enumValue(body, 'category', equipmentCategories),
     priority: enumValue(body, 'priority', priorities),
     status: enumValue(body, 'status', equipmentStatuses),
-    quantity: quantity(has(body, 'quantity') ? numberValue(body, 'quantity') : 1),
-    unitCost: unitCost(has(body, 'unitCost') ? numberValue(body, 'unitCost') : 0),
+    quantity: quantity(
+      has(body, 'quantity') ? numberValue(body, 'quantity') : 1,
+    ),
+    unitCost: unitCost(
+      has(body, 'unitCost') ? numberValue(body, 'unitCost') : 0,
+    ),
     notes: optionalNullableString(body, 'notes') ?? null,
   };
 }
@@ -363,7 +399,9 @@ export function parseUpdateEquipment(value: unknown): UpdateEquipmentInput {
     rawUnitCost === undefined &&
     notes === undefined
   ) {
-    throw new BadRequestException('Provide at least one equipment field to update.');
+    throw new BadRequestException(
+      'Provide at least one equipment field to update.',
+    );
   }
   return {
     ...(name === undefined ? {} : { name }),

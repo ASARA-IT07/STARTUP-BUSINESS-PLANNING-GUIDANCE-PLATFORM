@@ -53,7 +53,9 @@ describe('GeminiSkillMatchingService', () => {
         explanation: 'Market experience is relevant to marketing work.',
       },
     ];
-    mockGenerateContent.mockResolvedValue({ text: JSON.stringify(suggestions) });
+    mockGenerateContent.mockResolvedValue({
+      text: JSON.stringify(suggestions),
+    });
 
     await expect(
       createService().suggestMatches(['Market'], ['Marketing']),
@@ -158,7 +160,8 @@ describe('GeminiSkillMatchingService', () => {
     await expect(
       createService().suggestMatches(['Market'], ['Marketing']),
     ).rejects.toMatchObject({
-      message: 'Gemini skill matching is temporarily unavailable. Please try again.',
+      message:
+        'Gemini skill matching is temporarily unavailable. Please try again.',
       status: 502,
     });
     expect(errorLogger).toHaveBeenCalledWith(
@@ -184,10 +187,7 @@ describe('GeminiSkillMatchingService', () => {
         }),
     );
 
-    const result = createService().suggestMatches(
-      ['Market'],
-      ['Marketing'],
-    );
+    const result = createService().suggestMatches(['Market'], ['Marketing']);
     const rejection = expect(result).rejects.toBeInstanceOf(
       GatewayTimeoutException,
     );

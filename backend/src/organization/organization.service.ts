@@ -107,7 +107,11 @@ export class OrganizationService {
       const memberSkills = new Set(role.assignedMemberSkills.map(normalized));
       const missingSkills = [...required]
         .filter((skill) => !memberSkills.has(skill))
-        .map((skill) => role.requiredSkills.find((name) => normalized(name) === skill) ?? skill);
+        .map(
+          (skill) =>
+            role.requiredSkills.find((name) => normalized(name) === skill) ??
+            skill,
+        );
       const unassigned = role.assignedMemberId === null;
       const match = unassigned
         ? 'Gap'
@@ -232,7 +236,9 @@ export class OrganizationService {
       (member) => member.id === teamMemberId,
     );
     if (!teamMember) {
-      throw new NotFoundException('Team member not found in this organization.');
+      throw new NotFoundException(
+        'Team member not found in this organization.',
+      );
     }
 
     const role = workspace.roles.find((item) => item.id === roleId);
@@ -261,8 +267,12 @@ export class OrganizationService {
   ): Promise<void> {
     requirePositiveId(memberId, 'memberId');
     await this.getOrganization(organizationId);
-    if (!(await this.repository.updateTeamMember(organizationId, memberId, input))) {
-      throw new NotFoundException('Team member not found in this organization.');
+    if (
+      !(await this.repository.updateTeamMember(organizationId, memberId, input))
+    ) {
+      throw new NotFoundException(
+        'Team member not found in this organization.',
+      );
     }
   }
 
@@ -273,7 +283,9 @@ export class OrganizationService {
     requirePositiveId(memberId, 'memberId');
     await this.getOrganization(organizationId);
     if (!(await this.repository.deleteTeamMember(organizationId, memberId))) {
-      throw new NotFoundException('Team member not found in this organization.');
+      throw new NotFoundException(
+        'Team member not found in this organization.',
+      );
     }
   }
 
@@ -344,19 +356,22 @@ export class OrganizationService {
   ): Promise<void> {
     requirePositiveId(itemId, 'equipmentId');
     await this.getOrganization(organizationId);
-    if (!(await this.repository.updateEquipment(organizationId, itemId, input))) {
-      throw new NotFoundException('Equipment item not found in this organization.');
+    if (
+      !(await this.repository.updateEquipment(organizationId, itemId, input))
+    ) {
+      throw new NotFoundException(
+        'Equipment item not found in this organization.',
+      );
     }
   }
 
-  async deleteEquipment(
-    organizationId: number,
-    itemId: number,
-  ): Promise<void> {
+  async deleteEquipment(organizationId: number, itemId: number): Promise<void> {
     requirePositiveId(itemId, 'equipmentId');
     await this.getOrganization(organizationId);
     if (!(await this.repository.deleteEquipment(organizationId, itemId))) {
-      throw new NotFoundException('Equipment item not found in this organization.');
+      throw new NotFoundException(
+        'Equipment item not found in this organization.',
+      );
     }
   }
 

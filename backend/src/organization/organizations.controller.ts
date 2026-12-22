@@ -61,9 +61,7 @@ export class OrganizationsController {
   }
 
   @Get(':organizationId/dashboard')
-  getDashboard(
-    @Param('organizationId', ParseIntPipe) organizationId: number,
-  ) {
+  getDashboard(@Param('organizationId', ParseIntPipe) organizationId: number) {
     return this.organizationService.getDashboard(organizationId);
   }
 
@@ -71,9 +69,9 @@ export class OrganizationsController {
   getTeamMembers(
     @Param('organizationId', ParseIntPipe) organizationId: number,
   ) {
-    return this.organizationService.getDashboard(organizationId).then(
-      (dashboard) => dashboard.members,
-    );
+    return this.organizationService
+      .getDashboard(organizationId)
+      .then((dashboard) => dashboard.members);
   }
 
   @Post(':organizationId/team-members')
@@ -112,12 +110,10 @@ export class OrganizationsController {
   }
 
   @Get(':organizationId/roles')
-  getRoles(
-    @Param('organizationId', ParseIntPipe) organizationId: number,
-  ) {
-    return this.organizationService.getDashboard(organizationId).then(
-      (dashboard) => dashboard.roles,
-    );
+  getRoles(@Param('organizationId', ParseIntPipe) organizationId: number) {
+    return this.organizationService
+      .getDashboard(organizationId)
+      .then((dashboard) => dashboard.roles);
   }
 
   @Post(':organizationId/roles/:roleId/skill-match')
@@ -127,11 +123,12 @@ export class OrganizationsController {
     @Body() body: unknown,
   ) {
     const { teamMemberId } = parseSkillMatchRequest(body);
-    const suggestions = await this.organizationService.compareTeamMemberToRoleSkills(
-      organizationId,
-      roleId,
-      teamMemberId,
-    );
+    const suggestions =
+      await this.organizationService.compareTeamMemberToRoleSkills(
+        organizationId,
+        roleId,
+        teamMemberId,
+      );
     return {
       suggestions,
       message:
@@ -201,12 +198,10 @@ export class OrganizationsController {
   }
 
   @Get(':organizationId/equipment')
-  getEquipment(
-    @Param('organizationId', ParseIntPipe) organizationId: number,
-  ) {
-    return this.organizationService.getDashboard(organizationId).then(
-      (dashboard) => dashboard.equipmentItems,
-    );
+  getEquipment(@Param('organizationId', ParseIntPipe) organizationId: number) {
+    return this.organizationService
+      .getDashboard(organizationId)
+      .then((dashboard) => dashboard.equipmentItems);
   }
 
   @Post(':organizationId/equipment')

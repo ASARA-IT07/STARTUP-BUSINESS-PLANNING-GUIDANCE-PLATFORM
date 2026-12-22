@@ -2,10 +2,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { OrganizationRepository } from './organization.repository';
 import { OrganizationService } from './organization.service';
 import type { GeminiSkillMatchingService } from './gemini-skill-matching.service';
-import {
-  parseCreateEquipment,
-  parseUpdateEquipment,
-} from './organization.dto';
+import { parseCreateEquipment, parseUpdateEquipment } from './organization.dto';
 import type {
   OrganizationRecord,
   OrganizationWorkspace,
@@ -152,9 +149,9 @@ describe('OrganizationService', () => {
   it('rejects assignments to members from another organization', async () => {
     repository.hasTeamMember.mockResolvedValue(false);
 
-    await expect(
-      service.assignRole(1, 25, 20),
-    ).rejects.toBeInstanceOf(BadRequestException);
+    await expect(service.assignRole(1, 25, 20)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
     expect(repository.updateRole.mock.calls).toHaveLength(0);
   });
 

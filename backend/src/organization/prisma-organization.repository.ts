@@ -67,7 +67,9 @@ async function replaceMemberSkills(
   memberId: number,
   skills: string[],
 ): Promise<void> {
-  await tx.orm.public.TeamMemberSkill.where({ teamMemberId: memberId }).deleteAll();
+  await tx.orm.public.TeamMemberSkill.where({
+    teamMemberId: memberId,
+  }).deleteAll();
   for (const name of skills) {
     const skill = await findOrCreateSkill(tx, name);
     await tx.orm.public.TeamMemberSkill.create({
@@ -95,9 +97,9 @@ async function replaceRoleSkills(
 @Injectable()
 export class PrismaOrganizationRepository implements OrganizationRepository {
   async listOrganizations(): Promise<OrganizationRecord[]> {
-    const rows = await db.orm.public.Organization
-      .orderBy((organization) => organization.name.asc())
-      .all();
+    const rows = await db.orm.public.Organization.orderBy((organization) =>
+      organization.name.asc(),
+    ).all();
     return rows.map(organizationRecord);
   }
 
@@ -128,15 +130,13 @@ export class PrismaOrganizationRepository implements OrganizationRepository {
     if (!organization) return null;
 
     const [memberRows, roleRows, equipmentRows] = await Promise.all([
-      db.orm.public.TeamMember
-        .where({ organizationId })
+      db.orm.public.TeamMember.where({ organizationId })
         .include('skills', (links) =>
           links.include('skill', (skill) => skill.select('name')),
         )
         .orderBy((member) => member.name.asc())
         .all(),
-      db.orm.public.Role
-        .where({ organizationId })
+      db.orm.public.Role.where({ organizationId })
         .include('assignedMember', (member) =>
           member.include('skills', (links) =>
             links.include('skill', (skill) => skill.select('name')),
@@ -147,8 +147,7 @@ export class PrismaOrganizationRepository implements OrganizationRepository {
         )
         .orderBy((role) => role.title.asc())
         .all(),
-      db.orm.public.EquipmentItem
-        .where({ organizationId })
+      db.orm.public.EquipmentItem.where({ organizationId })
         .orderBy((item) => item.name.asc())
         .all(),
     ]);
@@ -162,7 +161,8 @@ export class PrismaOrganizationRepository implements OrganizationRepository {
       workload: row.workload,
       employmentType: row.employmentType,
       skills: row.skills.map((link) => {
-        if (!link.skill) throw new Error('A team member skill link has no skill.');
+        if (!link.skill)
+          throw new Error('A team member skill link has no skill.');
         return link.skill.name;
       }),
     }));
@@ -176,7 +176,8 @@ export class PrismaOrganizationRepository implements OrganizationRepository {
       assignedMemberName: row.assignedMember?.name ?? null,
       assignedMemberSkills:
         row.assignedMember?.skills.map((link) => {
-          if (!link.skill) throw new Error('A team member skill link has no skill.');
+          if (!link.skill)
+            throw new Error('A team member skill link has no skill.');
           return link.skill.name;
         }) ?? [],
       requiredSkills: row.requiredSkills.map((link) => {
@@ -240,9 +241,10 @@ export class PrismaOrganizationRepository implements OrganizationRepository {
 
       const { skills, ...fields } = input;
       if (Object.keys(fields).length > 0) {
-        await tx.orm.public.TeamMember
-          .where({ id: memberId, organizationId })
-          .update(fields);
+        await tx.orm.public.TeamMember.where({
+          id: memberId,
+          organizationId,
+        }).update(fields);
       }
       if (skills !== undefined) {
         await replaceMemberSkills(tx, memberId, skills);
@@ -255,9 +257,10 @@ export class PrismaOrganizationRepository implements OrganizationRepository {
     organizationId: number,
     memberId: number,
   ): Promise<boolean> {
-    const deleted = await db.orm.public.TeamMember
-      .where({ id: memberId, organizationId })
-      .delete();
+    const deleted = await db.orm.public.TeamMember.where({
+      id: memberId,
+      organizationId,
+    }).delete();
     return deleted !== null;
   }
 
@@ -303,9 +306,9 @@ export class PrismaOrganizationRepository implements OrganizationRepository {
           assignedMemberId === null ? null : organizationId;
       }
       if (Object.keys(updateFields).length > 0) {
-        await tx.orm.public.Role
-          .where({ id: roleId, organizationId })
-          .update(updateFields);
+        await tx.orm.public.Role.where({ id: roleId, organizationId }).update(
+          updateFields,
+        );
       }
       if (requiredSkills !== undefined) {
         await replaceRoleSkills(tx, roleId, requiredSkills);
@@ -315,9 +318,10 @@ export class PrismaOrganizationRepository implements OrganizationRepository {
   }
 
   async deleteRole(organizationId: number, roleId: number): Promise<boolean> {
-    const deleted = await db.orm.public.Role
-      .where({ id: roleId, organizationId })
-      .delete();
+    const deleted = await db.orm.public.Role.where({
+      id: roleId,
+      organizationId,
+    }).delete();
     return deleted !== null;
   }
 
@@ -347,9 +351,10 @@ export class PrismaOrganizationRepository implements OrganizationRepository {
       ...fields,
       ...(unitCost === undefined ? {} : { unitCost: unitCost.toFixed(2) }),
     };
-    const updated = await db.orm.public.EquipmentItem
-      .where({ id: itemId, organizationId })
-      .update(updateFields);
+    const updated = await db.orm.public.EquipmentItem.where({
+      id: itemId,
+      organizationId,
+    }).update(updateFields);
     return updated !== null;
   }
 
@@ -357,9 +362,10 @@ export class PrismaOrganizationRepository implements OrganizationRepository {
     organizationId: number,
     itemId: number,
   ): Promise<boolean> {
-    const deleted = await db.orm.public.EquipmentItem
-      .where({ id: itemId, organizationId })
-      .delete();
+    const deleted = await db.orm.public.EquipmentItem.where({
+      id: itemId,
+      organizationId,
+    }).delete();
     return deleted !== null;
   }
 }

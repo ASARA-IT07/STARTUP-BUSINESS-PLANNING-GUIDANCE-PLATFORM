@@ -84,7 +84,9 @@ export class GeminiSkillMatchingService {
   ): Promise<SkillMatchSuggestion[]> {
     if (
       !Array.isArray(memberSkills) ||
-      memberSkills.some((skill) => typeof skill !== 'string' || !skill.trim()) ||
+      memberSkills.some(
+        (skill) => typeof skill !== 'string' || !skill.trim(),
+      ) ||
       !Array.isArray(requiredSkills) ||
       requiredSkills.some((skill) => typeof skill !== 'string' || !skill.trim())
     ) {
@@ -160,9 +162,7 @@ export class GeminiSkillMatchingService {
         );
       }
 
-      this.logger.error(
-        `Gemini skill matching request failed: ${diagnostic}`,
-      );
+      this.logger.error(`Gemini skill matching request failed: ${diagnostic}`);
       throw new BadGatewayException(
         'Gemini skill matching is temporarily unavailable. Please try again.',
       );
@@ -235,10 +235,12 @@ export class GeminiSkillMatchingService {
       const requestedMemberSkill = item.memberSkill;
       const requestedRequiredSkill = item.requiredSkill;
       const memberSkill = memberSkills.find(
-        (skill) => normalizeSkill(skill) === normalizeSkill(requestedMemberSkill),
+        (skill) =>
+          normalizeSkill(skill) === normalizeSkill(requestedMemberSkill),
       );
       const requiredSkill = requiredSkills.find(
-        (skill) => normalizeSkill(skill) === normalizeSkill(requestedRequiredSkill),
+        (skill) =>
+          normalizeSkill(skill) === normalizeSkill(requestedRequiredSkill),
       );
 
       if (!memberSkill || !requiredSkill) continue;

@@ -18,7 +18,9 @@ export const ORGANIZATION_REPOSITORY = Symbol('ORGANIZATION_REPOSITORY');
 export interface OrganizationRepository {
   listOrganizations(): Promise<OrganizationRecord[]>;
   getOrganization(id: number): Promise<OrganizationRecord | null>;
-  createOrganization(input: CreateOrganizationInput): Promise<OrganizationRecord>;
+  createOrganization(
+    input: CreateOrganizationInput,
+  ): Promise<OrganizationRecord>;
   updateOrganization(
     id: number,
     input: UpdateOrganizationInput,
