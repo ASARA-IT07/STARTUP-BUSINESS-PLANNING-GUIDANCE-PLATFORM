@@ -6,22 +6,16 @@
 
 BRD section 6.6 says that changes to the agreed scope must be approved before they are implemented. I propose the changes below. Please reply **yes** or **no** to each.
 
-## Most urgent: private evidence
+## Withdrawn (21 December 2026): evidence review
 
-**1. Evidence upload and review.** Business owners upload documents as proof that a requirement is met. A separate "Compliance Reviewer" sees a document only after the owner submits it, every view is logged, and the reviewer accepts or returns it.
-
-This conflicts with **BR-37** and **BRL-03** (private information is accessible only to its owner) and with success criterion **SC-07**. It also adds a role that is not listed in **NFR-08**.
-
-**If not approved:** owners can still upload and keep evidence privately, but there is no submission or review, and owners confirm requirements themselves.
-
-I need this answer before I build the evidence pages.
+The earlier proposal to add a "Compliance Reviewer" who reads submitted evidence conflicted with **BR-37**, **BRL-03** and **SC-07**, and with the user classes in SRS 2.3. It is **withdrawn**. Business owners upload and keep evidence privately, and confirm requirements themselves. No other role, including the System Administrator, can read it. No answer is needed.
 
 ## Other changes
 
 | # | Proposed change | Effect on SRS / BRD | Approve? |
 |---|---|---|---|
-| 2 | Legal sources, requirements and templates are published only after a second person (a Reviewer) approves them. Nobody approves their own work. | Adds an approval step to REQ-ASST-6 and BR-33 | |
-| 3 | A requirement that needs evidence is completed only when the evidence is accepted. Others are confirmed by the owner. | Changes REQ-LEG-2. Depends on item 1 | |
+| 2 | Legal sources, requirements and templates are published only after a second person (a System Administrator) approves them. Nobody approves their own work. | Adds an approval step to REQ-ASST-6 and BR-33 | |
+| 3 | Withdrawn: the owner confirms every requirement themselves, with or without evidence. | None | n/a |
 | 4 | An action plan where owners track actions, with priority, dates and status | New capability | |
 | 5 | Compliance deadlines, in a list and calendar | New capability | |
 | 6 | In-app reminders | New capability | |

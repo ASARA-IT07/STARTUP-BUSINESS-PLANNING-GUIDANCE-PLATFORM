@@ -34,9 +34,8 @@ The business shown at the top of the sidebar is the one you are working on. Swit
 | Assistant | Ask legal questions |
 
 ### Completing a requirement
-- If it needs no evidence, open it and choose **Confirm complete**. You are confirming it yourself.
-- If evidence review is **off**, you confirm the others yourself as well.
-- If evidence review is **on**, upload a file for each required item, then **Submit for review**. The requirement is completed when a reviewer has accepted them all.
+- Open the requirement and choose **Confirm complete**. You are confirming it yourself; nobody else checks it.
+- If it asks for evidence, upload a file first. Only your business can see your evidence.
 - Uploading or saving a file never completes anything by itself.
 
 A **Guidance updated** label means the cited wording or the evidence asked for has changed. Read the requirement again.
@@ -66,17 +65,15 @@ The official file must be a PDF. Each new version needs its own.
 1. **Sources → New source:** enter the details and upload the official PDF.
 2. Open the version, add parts and sections, and **Save structure**.
 3. Add requirements: what to do, who it applies to, what evidence proves it and which section says so.
-4. **Submit for review.** The version locks. **Withdraw** it if no reviewer has started.
-5. A returned version shows the reviewer's comment. Fix it and submit again.
+4. **Submit for review.** The version locks. **Withdraw** it if no administrator has started.
+5. A returned version shows the administrator's comment. Fix it and submit again.
 6. To change a published source, use **Versions → New version**. Owners see the old text until the new one is published.
 
 Templates are created and submitted under **Templates**. Reported answers are under **Reports**.
 
-## Reviewers
-- **Legal review → Sources:** open a submitted version, compare it, then **Approve** or **Return** with a comment. **Publish** an approved version.
+## System administrators
+- **Administration → Sources:** open a submitted version, compare it, then **Approve** or **Return** with a comment. **Publish** an approved version.
 - **Archive** removes a published source or template from owners. A reason is required. Nothing is deleted.
 - **Audit log:** who did what and when.
 - You cannot review anything you submitted yourself.
 
-## Compliance reviewers
-- **Legal review → Evidence** (when review is on): open submitted evidence, then **Accept** or **Return** with a comment. Every time you open one, it is logged.

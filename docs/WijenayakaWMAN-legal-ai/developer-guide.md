@@ -50,9 +50,8 @@ To run the browser tests in an installed Edge: `$env:E2E_CHANNEL = "msedge"; npm
 | Name | Values | Meaning |
 |---|---|---|
 | `NEXT_PUBLIC_API_MODE` | `mock` (default), `http` | Where data comes from |
-| `NEXT_PUBLIC_EVIDENCE_REVIEW` | `on`, unset | Decision D2; off until approved |
 
-In development, **Test settings** also changes roles, person, business, demo answers and evidence review. It is not part of a production build, and a normal production build ignores the stored test values (`legal.dev.*`), so everyone is a Business owner there. To try other roles, use `npm run dev`. It is not security.
+In development, **Test settings** also changes roles, person, business and demo answers. It is not part of a production build, and a normal production build ignores the stored test values (`legal.dev.*`), so everyone is a Business owner there. To try other roles, use `npm run dev`. It is not security.
 
 The browser tests build with `NEXT_PUBLIC_TEST_BUILD=on`, which obeys those values, into `.next-test` (with `tsconfig.e2e.json`). Never set it for a real deployment.
 
@@ -101,14 +100,14 @@ Code: `src/legal/assistant`. Publishing and archiving update `KnowledgeChunk` in
 Real models are in `ai-models.ts` (Vercel AI SDK), chosen by `LLM_PROVIDER`. `retrieve` merges word search and pgvector search. `IndexQueue` (BullMQ) adds embeddings after publishing. Vectors are 768 long; changing the embedding model re-indexes at the next start.
 
 ## Connecting the two (B9a)
-In `legal-frontend/.env.local` set `NEXT_PUBLIC_API_MODE=http` and, if the server is elsewhere, `NEXT_PUBLIC_API_URL` (default `http://127.0.0.1:4000`). The real calls are in `src/services/http`. Sign-in is a stand-in: `client.ts` picks a test token from the role and person in Test settings. Keep `NEXT_PUBLIC_EVIDENCE_REVIEW` and the server's `EVIDENCE_REVIEW` the same.
+In `legal-frontend/.env.local` set `NEXT_PUBLIC_API_MODE=http` and, if the server is elsewhere, `NEXT_PUBLIC_API_URL` (default `http://127.0.0.1:4000`). The real calls are in `src/services/http`. Sign-in is a stand-in: `client.ts` picks a test token from the role and person in Test settings.
 
 ## Browser tests against the real server (B9b)
-With Docker Desktop running, in `legal-frontend`: `npm run test:e2e:real` (installed Edge: set `$env:E2E_CHANNEL = "msedge"` first). It rebuilds the database `legal_e2e` (`legal-backend/scripts/e2e-server.ts`), starts its own servers on ports 4103 and 3104 with the demo AI and evidence review on, and runs `e2e-real/workflows.spec.ts` one test at a time. Your database is not touched. Do not run it at the same time as `npm run test:e2e`: both build into `.next-test`.
+With Docker Desktop running, in `legal-frontend`: `npm run test:e2e:real` (installed Edge: set `$env:E2E_CHANNEL = "msedge"` first). It rebuilds the database `legal_e2e` (`legal-backend/scripts/e2e-server.ts`), starts its own servers on ports 4103 and 3104 with the demo AI on, and runs `e2e-real/workflows.spec.ts` one test at a time. Your database is not touched. Do not run it at the same time as `npm run test:e2e`: both build into `.next-test`.
 
 ## Docker demo (B9c)
 `legal-backend/docker-compose.demo.yml` runs PostgreSQL, Redis, the backend and the frontend on ports 3200 and 4200, this PC only, with its own database. The backend applies migrations and adds demo rows at each start. The frontend is built with `NEXT_PUBLIC_DEMO_SIGN_IN=on`, which shows `DemoSignIn` and reads only the stored role, person and business. Never set it outside the demo. Rebuild with `up --build` after a code change.
-Optional, set in the terminal before starting (your `.env` is deliberately not used): `DEMO_EVIDENCE_REVIEW=on`, `DEMO_LLM_PROVIDER=gemini` with `DEMO_GEMINI_API_KEY`.
+Optional, set in the terminal before starting (your `.env` is deliberately not used): `DEMO_LLM_PROVIDER=gemini` with `DEMO_GEMINI_API_KEY`.
 
 ## For the backend
 `openapi.yaml` lists every call with its required role, and `api-contract.md` explains the rules. The mock services in `services/mock/` are a working example of them. The mock does not check roles; the backend checks the role and the business owner on every call.

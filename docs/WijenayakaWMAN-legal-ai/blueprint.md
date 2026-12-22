@@ -2,6 +2,8 @@
 
 Dec 18, 2026 · @Akila
 
+> **Change notice, 21 Dec 2026 (SRS 2.3 roles).** The Legal module now has three roles: `OWNER`, `CURATOR` and `ADMIN` (System Administrator). The `REVIEWER` role is now `ADMIN`. The `COMPLIANCE_REVIEWER` role and the whole evidence-review loop were removed to satisfy BR-37 (evidence is private to its owner): the owner confirms every requirement, and the checklist statuses `Under review` and `Needs attention` no longer exist. Where this document still says "Reviewer", "Compliance Reviewer", "evidence loop" or "accepted evidence", read the new model. Decisions D1 and D2 below are updated; see `roles-and-flows.md` and `integration-guide.md`.
+
 ## Summary
 
 Your brief is a much bigger system than the SRS and BRD describe. The SRS and BRD give the Legal module four things: a rule-based checklist, mark-as-complete, downloadable templates and a disclaimer. They give the Assistant a grounded, cited chat, plus a Content Curator who edits knowledge documents directly. Your brief adds evidence upload, evidence review, an Administrator approval and publication workflow, an action plan, deadlines and reminders, and multiple businesses per owner. None of these appear in the SRS or BRD. **Akila accepted the recommended option for every difference on 18 Dec 2026 (section “Decisions needed”).**
@@ -371,8 +373,8 @@ Akila accepted the recommended option for all 14 decisions on 18 Dec 2026. The l
 
 | # | Question | Options | Decision (accepted 18 Dec 2026) |
 | --- | --- | --- | --- |
-| D1 | Should a second person approve legal content before it is published? (C1) | **A** Curator submits, Reviewer approves and publishes, no self-approval. **B** Curator publishes directly, as the SRS says. | **A.** It is safer, and it matches BR-34’s “approved information”. It adds about 6 pages. |
-| D2 | Who may see a business’s private evidence, and does evidence review stay in scope? (C2, G3) | **A** A separate “Compliance Reviewer” role sees evidence only after the Owner submits it, and every view is logged. **B** Evidence is stored privately and the Owner confirms requirements themselves, with no review. **C** Drop evidence from Release 1. | **A**, but only if your supervisor agrees to amend BR-37. Otherwise **B**. |
+| D1 | Should a second person approve legal content before it is published? (C1) | **A** Curator submits, System Administrator approves and publishes, no self-approval. (Chosen; Reviewer renamed ADMIN on 21 Dec 2026.) **B** Curator publishes directly, as the SRS says. | **A.** It is safer, and it matches BR-34’s “approved information”. It adds about 6 pages. |
+| D2 | Who may see a business’s private evidence, and does evidence review stay in scope? (C2, G3) | **A** (not built, removed 21 Dec 2026) A separate “Compliance Reviewer” role sees evidence only after the Owner submits it, and every view is logged. **B** Evidence is stored privately and the Owner confirms requirements themselves, with no review. **C** Drop evidence from Release 1. | **A**, but only if your supervisor agrees to amend BR-37. Otherwise **B**. |
 | D3 | How does a requirement become Completed? (C3) | **A** Accepted evidence if the requirement needs evidence; otherwise the Owner confirms it. **B** Accepted evidence only. **C** The Owner marks it complete (SRS). | **A** |
 | D4 | Which teammate provides the selected business and its classification, and will they agree the `BusinessContext` contract? (C4) | Name the teammate (onboarding, Business Profile, or both) | Agree a one-page contract with them in F2 |
 | D5 | Add document templates, answer feedback and action plan PDF export? (C5) | Yes / No for each | Yes to all three |
@@ -388,7 +390,7 @@ Akila accepted the recommended option for all 14 decisions on 18 Dec 2026. The l
 
 Accepted decisions that needed one more fact (D10 is now settled). None of them blocks Phases F0 or F1.
 
-- [ ] **D2:** get the supervisor’s confirmation that a Compliance Reviewer may see submitted evidence. Needed before F4 (evidence). If they refuse, use option B.
+- [x] **D2:** resolved on 21 Dec 2026 by choosing option B: no evidence review, so no supervisor sign-off is needed.
 - [ ] **D4:** name the teammate who provides the selected business and classification, and agree the `BusinessContext` contract. Needed in F2.
 - [x] **D10:** the name is **Nova** (decided 19 Dec 2026). It lives in one constant.
 
@@ -433,8 +435,8 @@ I am Akila, a beginner developer. I own ONLY the Legal Documentation & Complianc
 Login/registration, user accounts, business profile editing, onboarding questionnaire, main dashboard, tasks, products & services, money, marketing, organization. Never change files in frontend/, MendisMMSS-frontend/, marketing-frontend/ or other teammates' folders. I only READ the selected business and roles through a BusinessContext interface (mocked until teammates connect).
 
 ## Decisions already made (blueprint section 7)
-- D1 Legal sources: Curator drafts and submits; a Reviewer approves and publishes; nobody approves their own submission.
-- D2 Evidence: a separate COMPLIANCE_REVIEWER role sees evidence only after the Owner submits it; every view is logged. Still needs supervisor confirmation before Phase F4 — if refused, fall back to Owner self-confirmation with no evidence review.
+- D1 Legal sources: Curator drafts and submits; a System Administrator (ADMIN, formerly Reviewer) approves and publishes; nobody approves their own submission.
+- D2 Evidence: there is no evidence review. Evidence is private to the Owner, who confirms requirements themselves. The COMPLIANCE_REVIEWER role and the EVIDENCE_REVIEW setting were removed on 21 Dec 2026 to satisfy BR-37 and SRS 2.3.
 - D3 Completion: a requirement that needs evidence completes only when its evidence is accepted; one that needs no evidence is confirmed by the Owner.
 - D4 BusinessContext comes from teammates (teammate still to be named); agree the contract in Phase F2.
 - D5 Include document templates, answer feedback / report issue, and action plan PDF export.
@@ -455,7 +457,7 @@ Login/registration, user accounts, business profile editing, onboarding question
 ## Architecture rules
 - Pages never fetch directly. They call typed services in src/services/*.service.ts. Mock implementations live in src/services/mock, HTTP ones in src/services/http, switched by NEXT_PUBLIC_API_MODE=mock|http.
 - Every business-owned record has businessId. Every service call takes businessId. Switching business clears cached data. Never show one business's data under another.
-- Roles: OWNER, CURATOR, REVIEWER (ADMIN), COMPLIANCE_REVIEWER. Curators never see private evidence. Nobody approves their own source submission.
+- Roles (SRS 2.3): OWNER, CURATOR, ADMIN. A guest has no Legal role (401). Curators and administrators never see private evidence. Nobody approves their own source submission.
 - Status sets exactly as in the blueprint (checklist 7, evidence 6, action 4, source version W5).
 - Uploading or saving a draft never completes a requirement.
 - Statutory deadlines only come from a published requirement's dateRule with a citation. Never invent dates.

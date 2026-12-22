@@ -57,9 +57,8 @@ Send `Authorization: Bearer <token>`. On the API page, press **Authorize** and t
 | `dev-owner`            | Owns the businesses `demo-biz-a` and `demo-biz-b` |
 | `dev-other-owner`      | Owns `demo-biz-c`                                 |
 | `dev-curator`          | Content curator                                   |
-| `dev-reviewer`         | Reviewer                                          |
-| `dev-compliance`       | Compliance reviewer                               |
-| `dev-curator-reviewer` | Both roles, to try self-approval                  |
+| `dev-admin`            | System Administrator                              |
+| `dev-curator-admin`    | Curator and administrator, to try self-approval   |
 
 ## Check it
 

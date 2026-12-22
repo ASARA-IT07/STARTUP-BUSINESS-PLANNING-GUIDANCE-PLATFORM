@@ -1,6 +1,17 @@
 # Legal module progress
 
-Last updated: 19 December 2026. Branch: `feature/legal-backend`.
+Last updated: 22 December 2026. Branch: `feature/legal-srs-roles` (from `feature/legal-backend`, not pushed).
+
+## SRS roles change (21 to 22 December 2026)
+- Roles are now exactly OWNER, CURATOR, ADMIN (System Administrator). REVIEWER is renamed ADMIN; COMPLIANCE_REVIEWER and the whole evidence-review feature are removed (BR-37). The owner confirms every requirement. A guest gets 401 on every Legal route.
+- Migration `20261221000000_srs_roles` (new; old migrations untouched). Checked on a scratch database from zero, and on copies of the demo database with no owner or curator data lost.
+- Test tokens: dev-owner, dev-other-owner, dev-curator, dev-admin, dev-curator-admin.
+- New `integration-guide.md`; `roles-and-flows.md`, `srs-user-class-check.md`, `api-contract.md`, `openapi.yaml`, blueprint D1/D2 and the guides updated.
+- Verified with real runs: backend 24 files / 185 tests, frontend 16 files / 155 unit tests, browser tests with mock data 35 passed, browser tests against the real server 10 passed, typecheck, lint, build.
+- Still open: supervisor confirmation of D1 and of the removed assistant disclaimer; real login and business data from the team (D4).
+
+Older entries below describe the work as it was then, including the removed Reviewer and evidence-review features.
+
 
 ## Completed
 - F0: `legal-frontend/` created (Next.js 16, TypeScript, Tailwind 4, ESLint, Prettier), folder structure, placeholder `/legal` page.

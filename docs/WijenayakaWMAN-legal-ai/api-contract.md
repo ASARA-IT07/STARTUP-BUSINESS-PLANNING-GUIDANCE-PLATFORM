@@ -14,8 +14,7 @@ What the backend must provide. It grows with each frontend phase and becomes `op
 - Any signed-in user may read the published knowledge base.
 - The checklist is worked out from the live profile each time it is read; publishing does not add items by itself. `confirm` and `reopen` return the updated entry.
 - Evidence uploads are multipart: `requirementId`, `details` (JSON text) and `file`. Over 10 MB gives 413.
-- `evidence.getFile` and `review.getEvidenceFile` return `{ url, expiresAt }`; the link downloads the file for 5 minutes. Both are written to the audit log.
-- The Compliance Reviewer gets submitted versions only, and only history lines about submitting, opening and deciding.
+- `evidence.getFile` returns `{ url, expiresAt }`; the link downloads the file for 5 minutes. It is written to the audit log.
 - `createSource` and `saveTemplate` are multipart: `details` (JSON text) and `file`. This replaces the JSON-only `createSource` of B4. A source needs a PDF; a template takes PDF, DOCX or TXT.
 - `knowledge.getTemplateFile` returns `{ url, expiresAt }`.
 - `curator.uploadVersionFile` uploads or replaces a draft's PDF; `review.getVersionFile` and `review.getTemplateFile` return download links.
@@ -32,7 +31,7 @@ What the backend must provide. It grows with each frontend phase and becomes `op
 ## Data shapes
 
 ### Role
-`OWNER`, `CURATOR`, `REVIEWER`, `COMPLIANCE_REVIEWER`. A user may hold several.
+`OWNER`, `CURATOR`, `ADMIN` (System Administrator, SRS 2.3). A user may hold several. A user with none of these gets 403, a missing sign-in gets 401, and there is no GUEST role: a guest is simply not signed in.
 
 ### BusinessSummary (D4: agreed in principle, field names to be confirmed with a sample JSON)
 Owned by the Business Profile module. Legal only reads it.
@@ -82,16 +81,14 @@ Added in F3: `LegalRequirement.stepOrder` (number or null) and `ChecklistItem.hi
 | `business.getBusiness(businessId)` | BusinessSummary | Owner only; not found otherwise |
 | `requirements.listChecklist(businessId)` | ChecklistEntry[] | |
 | `requirements.getChecklistEntry(businessId, requirementId)` | ChecklistEntry | Not found for another business |
-| `requirements.confirmRequirement(businessId, requirementId)` | ChecklistEntry | Owner only; applies, needs no evidence, not yet completed; adds history |
+| `requirements.confirmRequirement(businessId, requirementId)` | ChecklistEntry | Owner only; applies and is not yet completed, with or without evidence; adds history |
 | `requirements.reopenRequirement(businessId, requirementId)` | ChecklistEntry | Owner only; only one the owner could confirm |
 | `evidence.listEvidence(businessId)` | Evidence[] | Owner view, drafts included |
 | `evidence.getEvidence(businessId, evidenceId)` | Evidence | Not found for another business |
-| `evidence.createEvidence(businessId, requirementId, details, file)` | Evidence | Requirement applies and takes evidence; validates title, dates, type and size; status Draft; never completes |
-| `evidence.updateEvidence(businessId, evidenceId, details)` | Evidence | Draft or Returned only |
-| `evidence.replaceFile(businessId, evidenceId, file)` | Evidence | Draft or Returned only; adds a version, keeps older ones, status Draft |
-| `evidence.deleteEvidence(businessId, evidenceId)` | nothing | Never-submitted evidence only; noted in the requirement history |
-| `evidence.submitEvidence(businessId, evidenceId)` | Evidence | Review on; Draft only; item becomes Under review unless Completed |
-| `evidence.withdrawEvidence(businessId, evidenceId)` | Evidence | Review on; Submitted only; back to Draft, counted as never submitted |
+| `evidence.createEvidence(businessId, requirementId, details, file)` | Evidence | Requirement applies and takes evidence; validates title, dates, type and size; never completes |
+| `evidence.updateEvidence(businessId, evidenceId, details)` | Evidence | Owner only; noted in the requirement history |
+| `evidence.replaceFile(businessId, evidenceId, file)` | Evidence | Adds a version, keeps older ones |
+| `evidence.deleteEvidence(businessId, evidenceId)` | nothing | Owner only; noted in the requirement history |
 | `evidence.getFile(businessId, evidenceId, versionId)` | file or null | Same business only; the server must check file content, not just the name |
 
 ### Actions
@@ -174,18 +171,15 @@ No curator call returns evidence. Drafted and submitted content never reaches ow
 
 | Function | Role | Server rules |
 |---|---|---|
-| `review.listSourceQueue()` | REVIEWER | Submitted, In review and Approved versions, Published versions, submitted templates; marks the caller's own |
-| `review.getVersionReview(versionId)` | REVIEWER | Drafts are not found; returns the live version to compare |
-| `review.startReview(versionId)` | REVIEWER | Submitted becomes In review; not for the submitter |
-| `review.approveVersion` / `returnVersion(versionId, comment)` | REVIEWER | Never the submitter; Return needs a comment |
-| `review.publishVersion(versionId, {effectiveFrom, previous})` | REVIEWER | Approved only; date not in the future; old version becomes Superseded or Archived; one Published version per source; updates requirements, checklists and statutory deadlines; re-indexes |
-| `review.archiveVersion(versionId, reason)` | REVIEWER | Published only; reason required; its requirements leave checklists; nothing is deleted |
-| `review.approveTemplate` / `returnTemplate(templateId, comment)` | REVIEWER | Submitted only, never the submitter; approving publishes and supersedes the replaced one |
-| `review.archiveTemplate(templateId, reason)` | REVIEWER | Published only, never the submitter; reason required |
-| `review.listEvidenceQueue()` | COMPLIANCE_REVIEWER | Submitted and Under review only; empty while review is off |
-| `review.openEvidence(id)` / `getEvidenceFile(id, versionId)` | COMPLIANCE_REVIEWER | Never drafts or own evidence; each opening is written to the audit log |
-| `review.acceptEvidence(id)` / `returnEvidence(id, comment)` | COMPLIANCE_REVIEWER | Accept completes the requirement when every required rule has accepted evidence; Return needs a comment and sets Needs attention |
-| `review.listAudit()` | REVIEWER | Append only, newest first |
+| `review.listSourceQueue()` | ADMIN | Submitted, In review and Approved versions, Published versions, submitted templates; marks the caller's own |
+| `review.getVersionReview(versionId)` | ADMIN | Drafts are not found; returns the live version to compare |
+| `review.startReview(versionId)` | ADMIN | Submitted becomes In review; not for the submitter |
+| `review.approveVersion` / `returnVersion(versionId, comment)` | ADMIN | Never the submitter; Return needs a comment |
+| `review.publishVersion(versionId, {effectiveFrom, previous})` | ADMIN | Approved only; date not in the future; old version becomes Superseded or Archived; one Published version per source; updates requirements, checklists and statutory deadlines; re-indexes |
+| `review.archiveVersion(versionId, reason)` | ADMIN | Published only; reason required; its requirements leave checklists; nothing is deleted |
+| `review.approveTemplate` / `returnTemplate(templateId, comment)` | ADMIN | Submitted only, never the submitter; approving publishes and supersedes the replaced one |
+| `review.archiveTemplate(templateId, reason)` | ADMIN | Published only, never the submitter; reason required |
+| `review.listAudit()` | ADMIN | Append only, newest first |
 
 Evidence carries `ruleId`, one of its requirement's evidence rules, checked on create and update. An evidence rule keeps its ID across edits and new versions.
 
@@ -193,9 +187,9 @@ The full list of paths and shapes is in `openapi.yaml`.
 
 Publishing keeps a carried-over requirement's ID, so owners keep their progress, and sets `guidanceUpdated` when cited wording changed. A removed requirement becomes Archived: off the checklist, still readable.
 
-The server writes an audit entry for every submit, withdraw, review decision, publish, upload, confirmation and evidence view.
+The server writes an audit entry for every submit, withdraw, review decision, publish, upload and confirmation.
 
-Evidence review setting (D2, off by default): the server must apply it too. Off: submit and withdraw are refused, and the owner may confirm a requirement that needs evidence. On: such a requirement completes only when evidence is accepted.
+There is no evidence review (D2, removed 21 Dec 2026 for BR-37). The owner confirms every requirement, and no role other than the owner can open evidence. There is no evidence status, no `Under review` or `Needs attention` checklist status, and no `returned_evidence` action origin.
 | `actions.listActions(businessId)` | LegalAction[] | |
 | `deadlines.listDeadlines(businessId)` | Deadline[] | Statutory only from a date rule, with citation |
 | `deadlines.listReminders(businessId)` | Reminder[] | |

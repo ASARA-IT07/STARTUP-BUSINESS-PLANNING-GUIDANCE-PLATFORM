@@ -14,8 +14,8 @@ I am Akila, a beginner developer. I own ONLY the Legal Documentation & Complianc
 Login/registration, user accounts, business profile editing, onboarding questionnaire, main dashboard, tasks, products & services, money, marketing, organization. Never change files in frontend/, MendisMMSS-frontend/, marketing-frontend/ or other teammates' folders. I only READ the selected business and roles through a BusinessContext interface (mocked until teammates connect).
 
 ## Decisions already made (blueprint section 7)
-- D1 Legal sources: Curator drafts and submits; a Reviewer approves and publishes; nobody approves their own submission.
-- D2 Evidence: a separate COMPLIANCE_REVIEWER role sees evidence only after the Owner submits it; every view is logged. Still needs supervisor confirmation before Phase F4 — if refused, fall back to Owner self-confirmation with no evidence review.
+- D1 Legal sources: Curator drafts and submits; a System Administrator (ADMIN) approves and publishes; nobody approves their own submission.
+- D2 Evidence: there is NO evidence review. The Owner uploads evidence, keeps it private and confirms requirements themselves; no other role (not even ADMIN) can read it (BR-37). The COMPLIANCE_REVIEWER role was removed on 21 Dec 2026 to match SRS 2.3.
 - D3 Completion: a requirement that needs evidence completes only when its evidence is accepted; one that needs no evidence is confirmed by the Owner.
 - D4 BusinessContext comes from teammates (teammate still to be named); agree the contract in Phase F2.
 - D5 Include document templates, answer feedback / report issue, and action plan PDF export.
@@ -36,7 +36,7 @@ Login/registration, user accounts, business profile editing, onboarding question
 ## Architecture rules
 - Pages never fetch directly. They call typed services in src/services/*.service.ts. Mock implementations live in src/services/mock, HTTP ones in src/services/http, switched by NEXT_PUBLIC_API_MODE=mock|http.
 - Every business-owned record has businessId. Every service call takes businessId. Switching business clears cached data. Never show one business's data under another.
-- Roles: OWNER, CURATOR, REVIEWER (ADMIN), COMPLIANCE_REVIEWER. Curators never see private evidence. Nobody approves their own source submission.
+- Roles (SRS 2.3): OWNER, CURATOR, ADMIN (System Administrator). A guest has no Legal role and is refused on every Legal route. Curators and administrators never see private evidence. Nobody approves their own source submission.
 - Status sets exactly as in the blueprint (checklist 7, evidence 6, action 4, source version W5).
 - Uploading or saving a draft never completes a requirement.
 - Statutory deadlines only come from a published requirement's dateRule with a citation. Never invent dates.

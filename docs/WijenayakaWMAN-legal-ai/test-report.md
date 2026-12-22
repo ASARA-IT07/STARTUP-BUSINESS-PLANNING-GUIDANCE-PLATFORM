@@ -36,7 +36,7 @@ The section below is the earlier frontend-only report; its statements about ther
 - Error state on each page that loads data, and the no-permission message for the wrong role.
 - The development test switches and names do not appear in a production build.
 
-A normal production build was also checked by hand (script): stored role, business, Demo answers, evidence review and assistant-down values were ignored. A unit test covers this, including the demo person. The browser tests themselves run a test build that obeys them.
+A normal production build was also checked by hand (script): stored role, business, Demo answers and assistant-down values were ignored. A unit test covers this, including the demo person. The browser tests themselves run a test build that obeys them.
 
 ## Fixed in F11
 - Review home showed dashes instead of an error when loading failed.
