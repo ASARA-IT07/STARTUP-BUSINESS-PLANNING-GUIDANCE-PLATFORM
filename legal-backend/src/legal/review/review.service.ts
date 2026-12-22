@@ -72,7 +72,7 @@ export class ReviewService {
       where: { id: versionId },
       include: { file: true },
     });
-    // A reviewer never sees a draft. Seeded demo rows have no contents.
+    // An administrator never sees a draft. Seeded demo rows have no contents.
     if (
       !version?.file ||
       version.status === "Draft" ||
@@ -99,7 +99,7 @@ export class ReviewService {
 
   async detail(user: CurrentUser, versionId: string) {
     const row = await findVersion(this.db, versionId);
-    // A reviewer never sees a draft.
+    // An administrator never sees a draft.
     if (row.status === "Draft") throw new NotFoundException();
     const live = await this.db.sourceVersion.findFirst({
       where: {

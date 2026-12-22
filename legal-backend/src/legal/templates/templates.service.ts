@@ -188,7 +188,7 @@ export class TemplatesService {
     });
   }
 
-  // ---- Reviewer. Never for your own submission (D1). ----
+  // ---- Administrator. Never for your own submission (D1). ----
 
   // Approving publishes it and supersedes the one it replaces.
   async approve(user: CurrentUser, id: string) {
@@ -235,7 +235,7 @@ export class TemplatesService {
 
   async reviewLink(id: string) {
     const row = await this.find(this.db, id);
-    // A reviewer never sees a draft.
+    // An administrator never sees a draft.
     if (row.status === "Draft") throw new NotFoundException();
     return this.link(row);
   }

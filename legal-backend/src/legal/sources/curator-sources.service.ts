@@ -173,7 +173,7 @@ export class CuratorSourcesService {
       await changeVersion(tx, versionId, [...EDITABLE], {
         status: "Submitted",
         submittedBy: user.userId,
-        // An earlier reviewer may be the one submitting now.
+        // An earlier administrator may be the one submitting now.
         reviewedBy: null,
       });
       const rows = await tx.provision.findMany({ where: { versionId } });

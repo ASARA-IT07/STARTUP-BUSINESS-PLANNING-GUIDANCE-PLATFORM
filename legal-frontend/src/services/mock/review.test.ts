@@ -33,9 +33,9 @@ const file = () => new File(["x"], "scan.pdf", { type: "application/pdf" });
 async function approve(
   s: ReturnType<typeof fresh>,
   versionId: string,
-  reviewer = B,
+  admin = B,
 ) {
-  s.session.user = reviewer;
+  s.session.user = admin;
   await s.review.startReview(versionId);
   await s.review.approveVersion(versionId);
 }
