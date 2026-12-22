@@ -188,6 +188,8 @@ export default function OrganizationDashboard() {
   ).length;
 
   async function applySuggestedSetup() {
+    // The ref makes setup application or dismissal a one-time action while
+    // role and equipment operations are in progress.
     if (hasHandledSuggestedSetup.current) return;
     hasHandledSuggestedSetup.current = true;
 

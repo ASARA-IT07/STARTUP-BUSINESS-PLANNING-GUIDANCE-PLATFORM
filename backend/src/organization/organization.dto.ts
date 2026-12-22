@@ -70,6 +70,8 @@ export interface UpdateEquipmentInput {
 
 type BodyRecord = Record<string, unknown>;
 
+// This module validates and normalizes untrusted JSON bodies before DTO values
+// reach the organization service or repository.
 const employmentTypes = ['Full-time', 'Part-time', 'Contract'] as const;
 const priorities = ['Urgent', 'Medium', 'Low'] as const;
 const equipmentCategories = [
@@ -145,6 +147,8 @@ function skillNames(value: unknown, key: string): string[] {
     const skill = rawSkill.trim();
     if (!skill)
       throw new BadRequestException(`${key} cannot contain empty skills.`);
+    // Preserve the first spelling while preventing duplicate names that differ
+    // only by capitalization.
     const normalizedSkillName = skill.toLowerCase();
     if (!unique.has(normalizedSkillName)) {
       unique.set(normalizedSkillName, skill);
@@ -180,6 +184,7 @@ function optionalEnum<const T extends readonly string[]>(
 }
 
 function validateWeeklyCapacity(value: number): number {
+  // Weekly capacity is expressed in whole hours and is limited to 1-168.
   if (!Number.isInteger(value) || value < 1 || value > 168) {
     throw new BadRequestException(
       'weeklyCapacity must be an integer from 1 to 168.',
@@ -189,6 +194,8 @@ function validateWeeklyCapacity(value: number): number {
 }
 
 function validateWorkload(value: number): number {
+  // Workload is a non-negative whole-number value; this module does not change
+  // or establish a public unit or percentage definition.
   if (!Number.isInteger(value) || value < 0) {
     throw new BadRequestException('workload must be a non-negative integer.');
   }
@@ -196,6 +203,7 @@ function validateWorkload(value: number): number {
 }
 
 function validateQuantity(value: number): number {
+  // Equipment quantities must be positive whole numbers.
   if (!Number.isInteger(value) || value < 1) {
     throw new BadRequestException('quantity must be a positive integer.');
   }
@@ -203,6 +211,7 @@ function validateQuantity(value: number): number {
 }
 
 function validateUnitCost(value: number): number {
+  // Unit costs are bounded and accept at most two decimal places.
   if (
     value < 0 ||
     value > 9_999_999_999.99 ||

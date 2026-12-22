@@ -32,6 +32,15 @@ backend environment and uses the existing Prisma 8 PostgreSQL runtime and
 contract. The corresponding database tables must exist before data endpoints
 can work; this implementation does not apply or generate migrations.
 
+### Module architecture
+
+The Organization module uses `OrganizationsController` as the HTTP adapter,
+`OrganizationService` for organization-scoped business rules and dashboard
+aggregation, `OrganizationRepository` as the repository interface,
+`PrismaOrganizationRepository` for Prisma/PostgreSQL operations, and
+`contract.prisma` for the data model. Team-member and role skill lists are
+stored through shared skill and join records.
+
 Organization selection is a development convenience, not authentication or
 authorization. The frontend stores the selected organization ID in browser
 storage. The organization API deliberately returns `403` when
@@ -48,8 +57,19 @@ Available routes:
 - `GET|POST /organizations/:organizationId/roles`
 - `PATCH|DELETE /organizations/:organizationId/roles/:roleId`
 - `PUT|DELETE /organizations/:organizationId/roles/:roleId/assignment`
+- `POST /organizations/:organizationId/roles/:roleId/skill-match`
 - `GET|POST /organizations/:organizationId/equipment`
 - `PATCH|DELETE /organizations/:organizationId/equipment/:itemId`
+
+The skill-match endpoint requires a JSON body containing `teamMemberId`. It
+first confirms that both the team member and role belong to the requested
+organization. Dashboard match statuses use deterministic case-insensitive
+normalization of skill names. The separate Gemini integration returns advisory
+semantic suggestion pairs and requires `GEMINI_API_KEY`. Requests use a
+30-second timeout. Gemini output is accepted only when its member and required
+skill names match the supplied lists, and identical normalized names are
+excluded. The service returns an empty suggestion list when Gemini finds no
+related pair.
 
 Run the backend from `backend/` with `npm run start:dev`. Run the Next.js
 frontend from the repository root with `npm run dev`; set

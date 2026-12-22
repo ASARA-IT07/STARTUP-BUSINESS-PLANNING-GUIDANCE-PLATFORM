@@ -78,6 +78,11 @@ export class GeminiSkillMatchingService {
 
   constructor(private readonly configService: ConfigService) {}
 
+  /**
+   * Requests semantic skill-pair suggestions from Gemini.
+   * The result is advisory and is not the deterministic role-match result used
+   * for dashboard Gap, Good match, and Partial match statuses.
+   */
   async suggestMatches(
     memberSkills: string[],
     requiredSkills: string[],
@@ -192,6 +197,13 @@ export class GeminiSkillMatchingService {
     return suggestions;
   }
 
+  /**
+   * Parses and validates Gemini JSON output.
+   * Every returned name must match an exact supplied skill (case-insensitively),
+   * identical member and required names are excluded, and no unrelated invented
+   * names are returned. This method filters model output; it does not establish
+   * suitability beyond the supplied semantic suggestions.
+   */
   private parseSuggestions(
     responseText: string | undefined,
     memberSkills: string[],

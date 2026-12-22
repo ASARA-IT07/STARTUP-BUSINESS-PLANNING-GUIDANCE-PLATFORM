@@ -17,6 +17,8 @@ export type EquipmentItem = {
   notes: string;
 };
 
+// These arrays are frontend suggested setup/catalog values. They are not
+// authoritative database defaults and are created only through user actions.
 export const suggestedSetupEquipment = [
   {
     name: "POS tablet",

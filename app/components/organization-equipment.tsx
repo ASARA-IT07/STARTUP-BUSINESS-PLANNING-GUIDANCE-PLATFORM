@@ -279,6 +279,8 @@ export default function OrganizationEquipment() {
     item: EquipmentItem,
     patch?: Partial<Omit<EquipmentItem, "id">>,
   ) {
+    // Inline edits are kept in local drafts until updateEquipment succeeds;
+    // successful saves remove the draft and failures retain it for retry.
     const update = { ...drafts[item.id], ...patch };
     if (Object.keys(update).length === 0) return true;
     const saved = await updateEquipment(item.id, update);

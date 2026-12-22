@@ -49,6 +49,10 @@ function organizationRecord(row: {
   return { id: row.id, name: row.name, currency: row.currency };
 }
 
+/** Creates or reuses the global Skill row identified by its normalized name.
+ * This is shared across organizations; organization membership is represented
+ * by the TeamMemberSkill and RoleRequiredSkill links.
+ */
 export async function findOrCreateSkill(
   tx: SkillTransactionClient,
   value: string,
@@ -62,6 +66,7 @@ export async function findOrCreateSkill(
   });
 }
 
+/** Replaces all skill links for a team member inside the caller's transaction. */
 async function replaceMemberSkills(
   tx: TransactionClient,
   memberId: number,
@@ -79,6 +84,7 @@ async function replaceMemberSkills(
   }
 }
 
+/** Replaces all required-skill links for a role inside the caller's transaction. */
 async function replaceRoleSkills(
   tx: TransactionClient,
   roleId: number,
@@ -127,6 +133,11 @@ export class PrismaOrganizationRepository implements OrganizationRepository {
     return row ? organizationRecord(row) : null;
   }
 
+  /**
+   * Loads a complete organization workspace.
+   * Member, role, and equipment queries are restricted by organizationId.
+   * Returns null when the organization itself does not exist.
+   */
   async getWorkspace(
     organizationId: number,
   ): Promise<OrganizationWorkspace | null> {

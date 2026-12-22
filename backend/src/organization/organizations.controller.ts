@@ -25,6 +25,10 @@ import {
 import { DevelopmentOnlyGuard } from './development-only.guard.js';
 import { OrganizationService } from './organization.service.js';
 
+/**
+ * Development-only HTTP adapter for organization, team, role, equipment,
+ * and semantic skill-matching operations.
+ */
 @Controller('organizations')
 @UseGuards(DevelopmentOnlyGuard)
 export class OrganizationsController {

@@ -85,6 +85,11 @@ export class OrganizationService {
     return organization;
   }
 
+  /**
+   * Builds the dashboard for one organization from its scoped workspace.
+   * It derives role counts, normalized deterministic skill matches, gap rows,
+   * missing-equipment cost totals, and summary metrics for API consumers.
+   */
   async getDashboard(organizationId: number): Promise<OrganizationDashboard> {
     requirePositiveId(organizationId, 'organizationId');
     const workspace = await this.repository.getWorkspace(organizationId);
@@ -106,6 +111,8 @@ export class OrganizationService {
     }));
 
     const roles: RoleView[] = workspace.roles.map((role) => {
+      // Deterministic matching trims and lowercases skill names; it does not
+      // infer semantic relationships between different skill strings.
       const required = new Set(role.requiredSkills.map(normalizeSkillName));
       const memberSkills = new Set(
         role.assignedMemberSkills.map(normalizeSkillName),
@@ -119,6 +126,8 @@ export class OrganizationService {
             ) ?? skill,
         );
       const unassigned = role.assignedMemberId === null;
+      // An unassigned role is a Gap. Assigned roles are Good match only when
+      // every normalized required skill is present; otherwise they are Partial match.
       const match = unassigned
         ? 'Gap'
         : missingSkills.length === 0
@@ -148,6 +157,7 @@ export class OrganizationService {
 
     const gaps: GapView[] = [];
     for (const role of roles) {
+      // Role gaps have no estimated cost in the current implementation.
       if (role.assignedMemberId === null) {
         gaps.push({
           id: `role-${role.id}`,
@@ -176,9 +186,11 @@ export class OrganizationService {
         description: `Missing equipment: ${item.name}`,
         type: 'Equipment',
         priority: item.priority,
+        // Missing-equipment estimate is unit cost multiplied by quantity.
         estimatedCost: item.unitCost * item.quantity,
       });
     }
+    // Display gaps by priority, with Urgent first, then Medium and Low.
     gaps.sort(
       (first, second) =>
         rolePriorityRank[first.priority] - rolePriorityRank[second.priority] ||
@@ -218,6 +230,7 @@ export class OrganizationService {
         unassignedRoles: roles.length - assignedRoles,
         missingEquipment: missingEquipment.length,
         missingEquipmentCost,
+        // The current UI and dashboard both treat workload above 100 as overloaded.
         overloadedMembers: members.filter((member) => member.workload > 100)
           .length,
         skillMismatches,
@@ -385,6 +398,8 @@ export class OrganizationService {
     organizationId: number,
     memberId: number | null,
   ): Promise<void> {
+    // A null assignment is allowed. Otherwise the member lookup is scoped to
+    // the organization that owns the role.
     if (memberId === null) return;
     requirePositiveId(memberId, 'assignedMemberId');
     if (!(await this.repository.hasTeamMember(organizationId, memberId))) {

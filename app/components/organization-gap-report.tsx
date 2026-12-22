@@ -219,6 +219,8 @@ export default function OrganizationGapReport() {
 
   function exportReport(format: "PDF" | "CSV", options: ExportOptions) {
     setIsExportDialogOpen(false);
+    // The output uses the currently filtered gaps and the selected export
+    // options, rather than every gap in the organization workspace.
     if (format === "PDF") {
       setPrintOptions(options);
       window.setTimeout(() => window.print(), 50);

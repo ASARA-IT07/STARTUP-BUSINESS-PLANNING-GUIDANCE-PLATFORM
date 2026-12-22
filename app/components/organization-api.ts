@@ -63,6 +63,8 @@ async function request<T>(
 
   const rawBody = await response.text();
   let payload: unknown = null;
+  // The backend normally returns JSON, including NestJS message fields, but the
+  // parser retains plain-text responses as a fallback.
   if (rawBody) {
     try {
       payload = JSON.parse(rawBody);

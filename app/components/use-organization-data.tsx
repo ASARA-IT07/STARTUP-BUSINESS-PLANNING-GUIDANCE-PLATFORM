@@ -130,6 +130,8 @@ export function OrganizationDataProvider({
 
   const loadDashboard = useCallback(async (organizationId: number) => {
     if (selectedOrganizationRef.current !== organizationId) return;
+    // Ignore stale dashboard responses after switching organizations or starting
+    // a newer dashboard request.
     const requestId = ++dashboardRequestRef.current;
     setDashboardLoading(true);
     try {
@@ -237,6 +239,8 @@ export function OrganizationDataProvider({
       setError(null);
       try {
         await operation(organizationId);
+        // A successful mutation refreshes the selected organization's dashboard
+        // before the caller receives success.
         await loadDashboard(organizationId);
         return true;
       } catch (requestError) {
