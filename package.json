@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:organization-helpers": "node --experimental-strip-types --test app/components/organization-*.test.ts"
   },
   "dependencies": {
     "lucide-react": "^1.77.0",
