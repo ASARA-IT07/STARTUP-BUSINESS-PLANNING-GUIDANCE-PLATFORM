@@ -143,4 +143,64 @@ describe('organization dashboard calculations', () => {
       ).toBe(workload > 100 ? 1 : 0);
     },
   );
+  it('classifies an urgent unassigned role as a danger-toned gap', () => {
+    const urgentRole = role({
+      assignedMemberId: null,
+      assignedMemberName: null,
+      priority: 'Urgent',
+    });
+
+    const [view] = buildRoleViews([urgentRole]);
+    const gaps = buildDashboardGaps([view], []);
+
+    expect(view).toMatchObject({
+      match: 'Gap',
+      matchTone: 'danger',
+      assignedTo: 'Unassigned',
+    });
+    expect(gaps).toEqual([
+      {
+        id: 'role-20',
+        description: 'No one is assigned to Store associate',
+        type: 'Role',
+        priority: 'Urgent',
+        estimatedCost: null,
+      },
+    ]);
+  });
+
+  it('sorts equal-priority gaps alphabetically from unsorted input', () => {
+    const gaps = buildDashboardGaps(
+      [],
+      [
+        equipment({ id: 31, name: 'Zulu scanner', priority: 'Medium' }),
+        equipment({ id: 32, name: 'Alpha printer', priority: 'Medium' }),
+        equipment({ id: 33, name: 'Mike tablet', priority: 'Medium' }),
+      ],
+    );
+
+    expect(gaps).toEqual([
+      {
+        id: 'equipment-32',
+        description: 'Missing equipment: Alpha printer',
+        type: 'Equipment',
+        priority: 'Medium',
+        estimatedCost: 20.5,
+      },
+      {
+        id: 'equipment-33',
+        description: 'Missing equipment: Mike tablet',
+        type: 'Equipment',
+        priority: 'Medium',
+        estimatedCost: 20.5,
+      },
+      {
+        id: 'equipment-31',
+        description: 'Missing equipment: Zulu scanner',
+        type: 'Equipment',
+        priority: 'Medium',
+        estimatedCost: 20.5,
+      },
+    ]);
+  });
 });
