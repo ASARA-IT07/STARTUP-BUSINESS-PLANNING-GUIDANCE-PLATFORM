@@ -9,25 +9,25 @@ export default function PricingSalesAssumptionsPage() {
       <div className="flex-1">
         <TopNavbar title="Financial Modelling" />
 
-<main className="flex-1 bg-[#EDF2EA] p-8">
-  <h1 className="text-4xl font-bold text-[#2E6B57]">
+<main className="flex-1 bg-[#EDF2EA] p-5">
+  <h1 className="text-2xl font-bold text-[#2E6B57]">
     Pricing & Sales Projections
   </h1>
 
-  <p className="mt-3 text-gray-600">
+  <p className="mt-1 text-gray-600">
     Understand your earning potential.
   </p>
 
-  <div className="mt-10 grid grid-cols-2 gap-8">
+  <div className="mt-5 grid grid-cols-2 gap-5">
     {/* Left Card for the product and service pricing*/}
     <div>
-      <h2 className="mb-4 text-xl font-semibold text-[#1F4D3F]">
+      <h2 className="mb-2 text-lg font-semibold text-[#1F4D3F]">
         Product and Service Pricing
       </h2>
 
-      <div className="rounded-3xl bg-white p-8 shadow-sm">
-        <h3 className="mb-6 text-2xl font-bold text-[#1F4D3F]">
-          Configure Pricing & Sales
+      <div className="rounded-2xl bg-white p-5 shadow-sm">
+        <h3 className="mb-3 text-lg font-bold text-[#1F4D3F]">
+          Configure your Pricing & Sales
         </h3>
 
         <div className="space-y-5 text-[#1F4D3F]">
@@ -108,12 +108,12 @@ export default function PricingSalesAssumptionsPage() {
 
     {/* Right Card */}
     <div>
-      <h2 className="mb-4 text-xl font-semibold text-[#1F4D3F]">
+      <h2 className="mb-2 text-lg font-semibold text-[#1F4D3F]">
         Sales Projection Summary
       </h2>
 
-      <div className="rounded-3xl bg-white p-8 shadow-sm">
-        <h3 className="text-2xl font-bold">
+      <div className="rounded-2xl bg-white p-5 shadow-sm">
+        <h3 className="text-lg font-bold text-[#1F4D3F]">
           Revenue Forecast
         </h3>
 
@@ -126,7 +126,7 @@ export default function PricingSalesAssumptionsPage() {
             Projected monthly revenue
           </p>
 
-          <p className="mt-2 text-4xl font-bold text-[#2E6B57]">
+          <p className="mt-1 text-3xl font-bold text-[#2E6B57]">
             15,000.00
           </p>
         </div>
@@ -136,7 +136,7 @@ export default function PricingSalesAssumptionsPage() {
             Projected annual revenue
           </p>
 
-          <p className="mt-2 text-3xl font-bold text-[#2E6B57]">
+          <p className="mt-1 text-3xl font-bold text-[#2E6B57]">
             180,000.00
           </p>
         </div>
