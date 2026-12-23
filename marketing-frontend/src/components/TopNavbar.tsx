@@ -1,6 +1,6 @@
-"use client";
+﻿"use client";
 
-import { User } from "lucide-react";
+import { Menu, User } from "lucide-react";
 
 type TopNavbarProps = {
   title?: string;
@@ -8,6 +8,7 @@ type TopNavbarProps = {
   hasUnreadNotifications?: boolean;
   onProfileClick?: () => void;
   onNotificationsClick?: () => void;
+  onMenuClick?: () => void;
   className?: string;
   titleClassName?: string;
   subtitleClassName?: string;
@@ -17,37 +18,48 @@ export default function TopNavbar({
   title = "Marketing Planning",
   subtitle,
   hasUnreadNotifications = false,
-
   onProfileClick,
   onNotificationsClick,
+  onMenuClick,
   className = "",
   titleClassName = "",
   subtitleClassName = "",
 }: TopNavbarProps) {
-
   return (
     <header
-      className={`flex h-[88px] w-full shrink-0 items-center justify-between border-b-2 border-[#c3cfbf] bg-white px-8 shadow-[0_2px_6px_rgba(47,93,80,0.08)] ${className}`}
+      className={`flex min-h-[68px] w-full shrink-0 items-center justify-between gap-3 border-b-2 border-[#c3cfbf] bg-white px-4 py-3 shadow-[0_2px_6px_rgba(47,93,80,0.08)] sm:px-6 lg:h-[88px] lg:px-8 lg:py-0 ${className}`}
     >
-      <div>
-        <h1 className={`${titleClassName || "text-xl font-bold tracking-tight"} leading-tight text-[#2a6355]`}>
-          {title}
-        </h1>
-        {subtitle && (
-          <p className={`${subtitleClassName || "text-[13px] text-[#5f7a6d]"} mt-0.5 leading-normal`}>
-            {subtitle}
-          </p>
+      <div className="flex min-w-0 items-center gap-3">
+        {onMenuClick && (
+          <button
+            type="button"
+            onClick={onMenuClick}
+            aria-label="Open navigation menu"
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#d7e2da] bg-[#f6f9f6] text-[#2a6355] transition hover:bg-[#eaf2eb] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3f6b4a] lg:hidden"
+          >
+            <Menu size={20} />
+          </button>
         )}
+        <div className="min-w-0">
+          <h1 className={`${titleClassName || "text-lg font-bold tracking-tight sm:text-xl"} truncate leading-tight text-[#2a6355]`}>
+            {title}
+          </h1>
+          {subtitle && (
+            <p className={`${subtitleClassName || "text-[12px] text-[#5f7a6d] sm:text-[13px]"} mt-0.5 truncate leading-normal`}>
+              {subtitle}
+            </p>
+          )}
+        </div>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex shrink-0 items-center gap-2 sm:gap-4">
         <button
           type="button"
           onClick={onProfileClick}
           aria-label="Open user profile"
-          className="flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-[#5b8461] bg-[#8aa893] text-[15px] font-bold text-[#1f4d3f] shadow-[0_3px_5px_rgba(47,93,80,0.3)] transition hover:bg-[#7c9b86] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3f6b4a] focus-visible:ring-offset-2"
+          className="flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-[#5b8461] bg-[#8aa893] text-[15px] font-bold text-[#1f4d3f] shadow-[0_3px_5px_rgba(47,93,80,0.3)] transition hover:bg-[#7c9b86] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3f6b4a] focus-visible:ring-offset-2 sm:h-10 sm:w-10"
         >
-          <User size={20} />
+          <User size={18} className="sm:h-5 sm:w-5" />
         </button>
 
         <button
@@ -58,7 +70,7 @@ export default function TopNavbar({
               ? "Notifications, unread messages"
               : "Notifications"
           }
-          className="relative flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-[#5b8461] bg-[#8aa893] text-[#1f4d3f] shadow-[0_3px_5px_rgba(47,93,80,0.3)] transition hover:bg-[#7c9b86] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3f6b4a] focus-visible:ring-offset-2"
+          className="relative flex h-9 w-9 items-center justify-center rounded-full border-[1.5px] border-[#5b8461] bg-[#8aa893] text-[#1f4d3f] shadow-[0_3px_5px_rgba(47,93,80,0.3)] transition hover:bg-[#7c9b86] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3f6b4a] focus-visible:ring-offset-2 sm:h-10 sm:w-10"
         >
           <svg
             width="18"

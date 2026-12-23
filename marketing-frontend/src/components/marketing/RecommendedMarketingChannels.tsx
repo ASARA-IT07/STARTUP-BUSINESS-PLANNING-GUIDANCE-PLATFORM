@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, Check, ChevronRight, ShieldCheck, X } from "lucide-react";
@@ -545,15 +545,15 @@ export default function RecommendedMarketingChannels({
             const complete = channelProgress.complete;
             const started = channelProgress.currentStep > 0 || Object.values(channelProgress.checked).some((items) => items.length > 0);
             return (
-              <article key={channel.id} className={`flex min-w-0 flex-1 items-center gap-2.5 py-3 ${complete ? "bg-[#fbfefb]" : ""}`}>
+              <article key={channel.id} className={`flex min-w-0 flex-1 flex-wrap items-center gap-2.5 py-3 sm:flex-nowrap ${complete ? "bg-[#fbfefb]" : ""}`}>
                 <ChannelMark channel={channel} completed={complete} />
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-[calc(100%-60px)] sm:basis-auto">
                   <h3 className="truncate text-[13px] font-semibold text-[#304a39]">{channel.id === "WhatsApp" ? "WhatsApp Business" : channel.id}</h3>
                   <p className="line-clamp-2 text-[10px] leading-4 text-[#819087]">{channel.subtitle}</p>
                 </div>
-                <div className="flex shrink-0 items-center gap-2">
-                  <button type="button" onClick={() => openAllocationEditor(channel.id)} aria-label={`Edit ${channel.id} allocation, currently ${formatLkr(spend)} per month`} title="Edit allocation" className="rounded-sm border-b border-dashed border-[#b6c9bb] text-right text-[10px] font-semibold text-[#42624c] transition hover:border-[#2f6b4f] hover:text-[#24563f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6b4f]">{formatLkr(spend)}</button>
-                  <button type="button" onClick={() => setActiveChannel(channel.id)} className={`inline-flex h-8 w-[84px] shrink-0 items-center justify-center gap-1 rounded-lg px-2 text-[10px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6b4f] focus-visible:ring-offset-2 ${complete ? "border border-[#b9dbc2] bg-white text-[#287144] hover:bg-[#f0f8f2]" : "bg-[#2f6b4f] text-white shadow-sm hover:bg-[#24563f]"}`}>
+                <div className="flex w-full items-center justify-between gap-2 pl-[58px] sm:w-auto sm:shrink-0 sm:justify-end sm:pl-0">
+                  <button type="button" onClick={() => openAllocationEditor(channel.id)} aria-label={`Edit ${channel.id} allocation, currently ${formatLkr(spend)} per month`} title="Edit allocation" className="rounded-sm border-b border-dashed border-[#b6c9bb] text-right text-[11px] font-semibold text-[#42624c] transition hover:border-[#2f6b4f] hover:text-[#24563f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6b4f] sm:text-[10px]">{formatLkr(spend)}</button>
+                  <button type="button" onClick={() => setActiveChannel(channel.id)} className={`inline-flex h-8 w-[92px] shrink-0 items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6b4f] focus-visible:ring-offset-2 sm:w-[84px] sm:text-[10px] ${complete ? "border border-[#b9dbc2] bg-white text-[#287144] hover:bg-[#f0f8f2]" : "bg-[#2f6b4f] text-white shadow-sm hover:bg-[#24563f]"}`}>
                     {complete ? "Review" : started ? "Continue" : "Set up"}<ChevronRight size={12} />
                   </button>
                 </div>
@@ -624,19 +624,19 @@ export default function RecommendedMarketingChannels({
               <button type="button" onClick={closePopup} aria-label="Close channel setup" className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-[#dce7de] bg-white text-[#51665a] transition hover:bg-[#f2f7f3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6b4f]"><X size={17} /></button>
             </header>
 
-            <div className="grid min-h-0 flex-1 grid-cols-[116px_minmax(0,1fr)] sm:grid-cols-[226px_minmax(0,1fr)]">
-              <aside className="min-h-0 overflow-y-auto border-r border-[#e8eee9] bg-[#f8faf8] px-2 py-4 sm:px-4 sm:py-5">
-                <p className="mb-4 px-1 text-[9px] font-semibold uppercase tracking-[0.13em] text-[#87968c] sm:px-2 sm:text-[10px]">Setup steps</p>
-                <ol className="relative space-y-1.5 before:absolute before:bottom-5 before:left-[13px] before:top-3 before:w-px before:bg-[#d7e4d9] sm:before:left-[17px]">
+            <div className="grid min-h-0 flex-1 grid-rows-[auto_minmax(0,1fr)] sm:grid-rows-1 sm:grid-cols-[226px_minmax(0,1fr)]">
+              <aside className="min-h-0 overflow-x-auto border-b border-[#e8eee9] bg-[#f8faf8] px-3 py-3 sm:overflow-y-auto sm:overflow-x-visible sm:border-b-0 sm:border-r sm:px-4 sm:py-5">
+                <p className="mb-2 hidden px-2 text-[10px] font-semibold uppercase tracking-[0.13em] text-[#87968c] sm:mb-4 sm:block">Setup steps</p>
+                <ol className="relative flex gap-2 sm:block sm:space-y-1.5 sm:before:absolute sm:before:bottom-5 sm:before:left-[17px] sm:before:top-3 sm:before:w-px sm:before:bg-[#d7e4d9]">
                   {activeSteps.map((step, index) => {
                     const past = currentProgress.complete || index < activeStepIndex;
                     const current = !currentProgress.complete && index === activeStepIndex;
                     return (
-                      <li key={step.title} aria-current={current ? "step" : undefined} className={`relative flex items-start gap-2 overflow-hidden rounded-xl px-1.5 transition-all duration-300 ease-out sm:gap-3 sm:px-2 ${current ? "min-h-[68px] bg-[#edf5ef] py-2.5 opacity-100" : past ? "min-h-[35px] py-1.5 opacity-55" : "min-h-[35px] py-1.5 opacity-45"}`}>
+                      <li key={step.title} aria-current={current ? "step" : undefined} className={`relative flex shrink-0 items-center gap-2 overflow-hidden rounded-xl px-2.5 py-2 transition-all duration-300 ease-out sm:shrink sm:items-start sm:gap-3 sm:px-2 ${current ? "bg-[#edf5ef] opacity-100 sm:min-h-[68px] sm:py-2.5" : past ? "opacity-70 sm:min-h-[35px] sm:py-1.5 sm:opacity-55" : "opacity-55 sm:min-h-[35px] sm:py-1.5 sm:opacity-45"}`}>
                         <span className={`relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border text-[10px] font-semibold transition-all duration-300 sm:h-7 sm:w-7 sm:text-[11px] ${past ? "border-[#78a884] bg-[#e8f4eb] text-[#37744a]" : current ? "border-[#2f6b4f] bg-[#2f6b4f] text-white shadow-[0_0_0_3px_rgba(47,107,79,0.10)]" : "border-[#d1ddd3] bg-white text-[#87958b]"}`}>
                           {past ? <Check size={12} strokeWidth={3} /> : index + 1}
                         </span>
-                        <span className={`min-w-0 pt-1 text-[9px] leading-4 transition-all duration-300 sm:text-[11px] ${current ? "font-semibold text-[#345943]" : past ? "font-medium text-[#738579]" : "font-medium text-[#98a39b]"}`}>{step.title}</span>
+                        <span className={`min-w-0 whitespace-nowrap text-[11px] leading-4 transition-all duration-300 sm:whitespace-normal sm:pt-1 ${current ? "font-semibold text-[#345943]" : past ? "font-medium text-[#738579]" : "font-medium text-[#98a39b]"}`}>{step.title}</span>
                       </li>
                     );
                   })}

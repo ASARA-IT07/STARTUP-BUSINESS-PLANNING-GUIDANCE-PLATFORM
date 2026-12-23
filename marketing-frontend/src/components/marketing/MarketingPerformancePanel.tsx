@@ -1,16 +1,20 @@
-"use client";
+﻿"use client";
 
 import React, { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
-import { Pencil, X } from "lucide-react";
+import { BarChart3, Pencil, X } from "lucide-react";
 import {
   ACTION_PLAN_CHANGE_EVENT,
   ACTION_PLAN_STORAGE_KEY,
   ALLOCATED_BUDGET_STORAGE_KEY,
   ALLOCATIONS_STORAGE_KEY,
   ALLOCATION_CHANGE_EVENT,
+  CHANNEL_META,
+  CHANNEL_MIX_STORAGE_KEY,
   formatLkr,
   getCompletedTasksSpendFromRaw,
   getSortedTierChannels,
+  parseActionPlanTasks,
+  readStoredChannelAllocations,
 } from "@/lib/marketingBudget";
 
 const CHANNELS = [
@@ -127,6 +131,8 @@ const subscribeAllocatedBudget = (onChange: () => void) => subscribeToStorage(on
 const getActionPlanSnapshot = () => getStoredSnapshot(ACTION_PLAN_STORAGE_KEY, "[]");
 const getServerActionPlanSnapshot = () => "[]";
 const subscribeActionPlan = (onChange: () => void) => subscribeToStorage(onChange, ACTION_PLAN_CHANGE_EVENT);
+const getChannelMixSnapshot = () => getStoredSnapshot(CHANNEL_MIX_STORAGE_KEY, "");
+const getServerChannelMixSnapshot = () => "";
 
 function writeLocalSnapshot(key: string, value: string, eventName: string) {
   try {
@@ -223,15 +229,46 @@ export default function MarketingPerformancePanel({
   const [selectedPointIndex, setSelectedPointIndex] = useState<number | null>(null);
   const [entryOpen, setEntryOpen] = useState(false);
   const [allocationOpen, setAllocationOpen] = useState(false);
+  const [breakdownOpen, setBreakdownOpen] = useState(false);
   const engagementSnapshot = useSyncExternalStore(subscribeEngagement, getEngagementSnapshot, getServerEngagementSnapshot);
   const allocatedBudgetSnapshot = useSyncExternalStore(subscribeAllocatedBudget, getAllocatedBudgetSnapshot, getServerAllocatedBudgetSnapshot);
   const actionPlanSnapshot = useSyncExternalStore(subscribeActionPlan, getActionPlanSnapshot, getServerActionPlanSnapshot);
+  const channelMixSnapshot = useSyncExternalStore(subscribeAllocatedBudget, getChannelMixSnapshot, getServerChannelMixSnapshot);
   const engagementEntries = useMemo(() => parseEngagementEntries(engagementSnapshot), [engagementSnapshot]);
   const storedAllocation = allocatedBudgetSnapshot === "" ? monthlyBudget : Number(allocatedBudgetSnapshot);
   const allocatedTotal = Number.isFinite(storedAllocation) ? Math.max(0, Math.min(monthlyBudget, storedAllocation)) : monthlyBudget;
   const spentTotal = useMemo(() => getCompletedTasksSpendFromRaw(actionPlanSnapshot), [actionPlanSnapshot]);
   const availableAmount = Math.max(0, allocatedTotal - spentTotal);
   const availablePercent = allocatedTotal > 0 ? Math.round((availableAmount / allocatedTotal) * 100) : 0;
+
+  const channelBreakdown = useMemo(() => {
+    void channelMixSnapshot;
+    void allocatedBudgetSnapshot;
+    const allocations = readStoredChannelAllocations(monthlyBudget, preferredChannels);
+    const tasks = parseActionPlanTasks(actionPlanSnapshot);
+    const tierChannels = getSortedTierChannels(monthlyBudget, preferredChannels);
+    return tierChannels.map((channelId) => {
+      const meta = CHANNEL_META[channelId];
+      const allocated = allocations[channelId] ?? 0;
+      const spent = tasks.reduce(
+        (sum, task) => (task.channel === channelId && task.completed ? sum + task.budget : sum),
+        0
+      );
+      const remaining = Math.max(0, allocated - spent);
+      const spendPercent = allocated > 0 ? Math.min(100, Math.round((spent / allocated) * 100)) : 0;
+      return {
+        id: channelId,
+        label: meta.label,
+        mark: meta.mark,
+        color: meta.color,
+        background: meta.background,
+        allocated,
+        spent,
+        remaining,
+        spendPercent,
+      };
+    });
+  }, [actionPlanSnapshot, allocatedBudgetSnapshot, channelMixSnapshot, monthlyBudget, preferredChannels]);
   const [entryDate, setEntryDate] = useState(getTodayKey);
   const [entryChannel, setEntryChannel] = useState<ChannelId>(() => {
     const preferred = preferredChannels.find(isChannel);
@@ -340,10 +377,10 @@ export default function MarketingPerformancePanel({
 
   return (
     <div className="grid gap-4 md:h-[calc(100vh-280px)] md:min-h-[450px] md:grid-cols-[minmax(0,2.1fr)_minmax(280px,0.95fr)]">
-      <section className="flex min-h-[450px] flex-col rounded-[26px] border border-[#e3e7f2] bg-[linear-gradient(145deg,rgba(255,255,255,0.96),rgba(243,246,255,0.93))] p-4 shadow-[0_18px_50px_rgba(47,55,88,0.10)] backdrop-blur-2xl sm:p-5 md:h-[calc(100vh-280px)] md:min-h-[450px]">
-        <header className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-[22px] font-semibold tracking-[-0.035em] text-[#1c2030] sm:text-[24px]">Customer engagement</h2>
-          <div className="ml-auto flex shrink-0 items-center gap-2">
+      <section className="flex min-h-[340px] flex-col rounded-[22px] border border-[#e3e7f2] bg-[linear-gradient(145deg,rgba(255,255,255,0.96),rgba(243,246,255,0.93))] p-4 shadow-[0_18px_50px_rgba(47,55,88,0.10)] backdrop-blur-2xl sm:min-h-[420px] sm:rounded-[26px] sm:p-5 md:h-[calc(100vh-280px)] md:min-h-[450px]">
+        <header className="flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+          <h2 className="text-[19px] font-semibold tracking-[-0.035em] text-[#1c2030] sm:text-[24px]">Customer engagement</h2>
+          <div className="flex shrink-0 items-center gap-2 sm:ml-auto">
             <div role="tablist" aria-label="Engagement chart period" className="inline-flex rounded-xl border border-white bg-white/80 p-1 shadow-sm">
               {(["7D", "30D", "1Y"] as const).map((option) => (
                 <button
@@ -371,7 +408,7 @@ export default function MarketingPerformancePanel({
           </div>
         </header>
 
-        <div className="relative -mx-3 mt-3 min-h-[250px] flex-1 overflow-hidden rounded-[20px] border border-white/90 bg-[linear-gradient(145deg,rgba(248,249,255,0.98),rgba(239,246,252,0.93))] px-0 pb-2 pt-1 sm:-mx-4 sm:px-1 md:min-h-0">
+        <div className="relative mt-3 min-h-[220px] flex-1 overflow-hidden rounded-[18px] border border-white/90 bg-[linear-gradient(145deg,rgba(248,249,255,0.98),rgba(239,246,252,0.93))] px-0 pb-2 pt-1 sm:-mx-4 sm:min-h-[250px] sm:rounded-[20px] sm:px-1 md:min-h-0">
           <svg
             viewBox={`0 0 ${plot.width} ${plot.height}`}
             role="button"
@@ -491,7 +528,7 @@ export default function MarketingPerformancePanel({
         </div>
       </section>
 
-      <aside className="flex min-h-[450px] flex-col rounded-[26px] border border-[#e7e5ed] bg-[linear-gradient(145deg,rgba(255,255,255,0.97),rgba(250,248,252,0.94))] p-4 shadow-[0_18px_50px_rgba(47,55,88,0.09)] backdrop-blur-2xl sm:p-5 md:h-[calc(100vh-280px)] md:min-h-[450px]">
+      <aside className="flex min-h-0 flex-col rounded-[22px] border border-[#e7e5ed] bg-[linear-gradient(145deg,rgba(255,255,255,0.97),rgba(250,248,252,0.94))] p-4 shadow-[0_18px_50px_rgba(47,55,88,0.09)] backdrop-blur-2xl sm:rounded-[26px] sm:p-5 md:h-[calc(100vh-280px)] md:min-h-[450px]">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-[19px] font-semibold tracking-[-0.03em] text-[#1d202d]">Marketing budget</h2>
           <button
@@ -531,16 +568,25 @@ export default function MarketingPerformancePanel({
               <strong className="text-[14px] font-semibold text-[#252535]">{formatLkr(allocatedTotal)}</strong>
             </div>
             <div className="flex items-center justify-between gap-3 py-2.5">
+              <span className="text-[12px] text-[#737485]">Available budget</span>
+              <strong className="text-[14px] font-semibold text-[#252535]">{formatLkr(availableAmount)}</strong>
+            </div>
+            <div className="flex items-center justify-between gap-3 py-2.5">
               <span className="text-[12px] text-[#737485]">Spent on tasks</span>
               <strong className="text-[14px] font-semibold text-[#6f7083]">
                 {spentTotal > 0 ? `- ${formatLkr(spentTotal)}` : formatLkr(0)}
               </strong>
             </div>
-            <div className="flex items-center justify-between gap-3 py-2.5">
-              <span className="text-[12px] text-[#737485]">Available budget</span>
-              <strong className="text-[14px] font-semibold text-[#252535]">{formatLkr(availableAmount)}</strong>
-            </div>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setBreakdownOpen(true)}
+            className="mt-3 inline-flex h-10 w-full max-w-[340px] items-center justify-center gap-2 rounded-xl border border-[#dce7de] bg-white px-4 text-[12px] font-semibold text-[#2f6b4f] shadow-xs transition hover:border-[#b9d3be] hover:bg-[#f1f7f2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6b4f] cursor-pointer"
+          >
+            <BarChart3 size={15} />
+            View budget breakdown
+          </button>
         </div>
       </aside>
 
@@ -582,6 +628,125 @@ export default function MarketingPerformancePanel({
             </div>
           </form>
         </Popup>
+      )}
+
+      {breakdownOpen && (
+        <div
+          className="fixed inset-0 z-[130] flex items-center justify-center bg-[#10291f]/55 p-3 backdrop-blur-sm sm:p-4"
+          onClick={() => setBreakdownOpen(false)}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setBreakdownOpen(false);
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="budget-breakdown-title"
+            className="flex w-full max-w-[740px] flex-col overflow-hidden rounded-[22px] border border-[#dce7de] bg-white shadow-[0_24px_80px_rgba(12,35,25,0.28)]"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#e8eee9] bg-[linear-gradient(110deg,#f8fbf8,#ffffff)] px-4 py-3 sm:px-6 sm:py-3.5">
+              <div className="min-w-0">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#668076]">
+                  CHANNEL ALLOCATION
+                </p>
+                <h2 id="budget-breakdown-title" className="text-[18px] font-semibold tracking-[-0.02em] text-[#203c30] sm:text-[19px]">
+                  Budget breakdown
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setBreakdownOpen(false)}
+                aria-label="Close budget breakdown"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-xl border border-[#dce7de] bg-white text-[#51665a] transition hover:bg-[#f2f7f3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6b4f] cursor-pointer"
+              >
+                <X size={16} />
+              </button>
+            </header>
+
+            <div className="space-y-3 p-4 sm:space-y-3.5 sm:px-6 sm:py-4">
+              {/* Overall totals */}
+              <div className="grid grid-cols-3 gap-2">
+                <div className="rounded-xl border border-[#e1eae3] bg-[#f8faf8] px-3 py-2">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.11em] text-[#78877e] sm:text-[10px]">Allocated</p>
+                  <p className="mt-0.5 text-[13px] font-semibold text-[#203c30] sm:text-[16px]">{formatLkr(allocatedTotal)}</p>
+                </div>
+                <div className="rounded-xl border border-[#d6e7da] bg-[#edf5ef] px-3 py-2">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.11em] text-[#4c7158] sm:text-[10px]">Available</p>
+                  <p className="mt-0.5 text-[13px] font-semibold text-[#24563f] sm:text-[16px]">{formatLkr(availableAmount)}</p>
+                </div>
+                <div className="rounded-xl border border-[#e1eae3] bg-[#f8faf8] px-3 py-2">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.11em] text-[#78877e] sm:text-[10px]">Spent</p>
+                  <p className="mt-0.5 text-[13px] font-semibold text-[#485b50] sm:text-[16px]">{formatLkr(spentTotal)}</p>
+                </div>
+              </div>
+
+              {/* Per-channel compact grid */}
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-2.5">
+                {channelBreakdown.map((item) => (
+                  <article
+                    key={item.id}
+                    className="rounded-xl border border-[#e2ebe4] bg-white p-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span
+                          aria-hidden="true"
+                          className="grid h-7 w-7 shrink-0 place-items-center rounded-lg text-[13px] font-bold"
+                          style={{ backgroundColor: item.background, color: item.color }}
+                        >
+                          {item.mark}
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="truncate text-[13px] font-semibold leading-tight text-[#203c30]">{item.label}</h3>
+                          <p className="text-[10px] text-[#78877e]">{item.spendPercent}% spent</p>
+                        </div>
+                      </div>
+                      <span className="shrink-0 rounded-full bg-[#edf5ef] px-2 py-0.5 text-[10px] font-semibold text-[#285c43]">
+                        {formatLkr(item.remaining)} left
+                      </span>
+                    </div>
+
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[#eaf1ec]">
+                      <div
+                        className="h-full rounded-full transition-all duration-300"
+                        style={{
+                          width: `${item.spendPercent}%`,
+                          backgroundColor: item.color,
+                        }}
+                      />
+                    </div>
+
+                    <div className="mt-2 grid grid-cols-3 gap-1.5 text-[10px]">
+                      <div>
+                        <p className="text-[#7d8b82]">Allocated</p>
+                        <p className="font-semibold text-[#243e30]">{formatLkr(item.allocated)}</p>
+                      </div>
+                      <div>
+                        <p className="text-[#7d8b82]">Spent</p>
+                        <p className="font-semibold text-[#485b50]">{formatLkr(item.spent)}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-[#7d8b82]">Remaining</p>
+                        <p className="font-semibold text-[#24563f]">{formatLkr(item.remaining)}</p>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+
+            <footer className="flex shrink-0 justify-end border-t border-[#edf1ed] bg-[#fbfcfb] px-4 py-2.5 sm:px-6">
+              <button
+                type="button"
+                onClick={() => setBreakdownOpen(false)}
+                className="h-9 rounded-xl border border-[#d7e2da] bg-white px-4 text-[12px] font-semibold text-[#355a48] transition hover:bg-[#f0f6f1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6b4f] cursor-pointer"
+              >
+                Close
+              </button>
+            </footer>
+          </section>
+        </div>
       )}
     </div>
   );

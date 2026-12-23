@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import {
@@ -647,9 +647,9 @@ export default function MarketingPlanCalendar({
 
   return (
     <>
-      <section className="rounded-[24px] border border-[#dfe9e1] bg-white p-5 shadow-[0_10px_30px_rgba(31,66,46,0.045)] sm:p-7">
+      <section className="rounded-[22px] border border-[#dfe9e1] bg-white p-4 shadow-[0_10px_30px_rgba(31,66,46,0.045)] sm:rounded-[24px] sm:p-7">
         {/* Top Header: Title on left, Week/Month switch + Add task anchored at right corner */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-3.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
           <div className="min-w-0 flex-1">
             <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#668076]">
               PLANNING RHYTHM
@@ -662,7 +662,7 @@ export default function MarketingPlanCalendar({
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center justify-end gap-2.5 self-end sm:ml-auto sm:self-start">
+          <div className="flex w-full shrink-0 items-center justify-between gap-2 sm:ml-auto sm:w-auto sm:justify-end sm:gap-2.5 sm:self-start">
             <div
               role="tablist"
               aria-label="Plan time period"
@@ -675,7 +675,7 @@ export default function MarketingPlanCalendar({
                   role="tab"
                   aria-selected={period === view}
                   onClick={() => onPeriodChange(view)}
-                  className={`inline-flex h-8 min-w-[84px] items-center justify-center gap-1.5 rounded-lg px-3.5 text-[12px] font-semibold capitalize transition cursor-pointer ${
+                  className={`inline-flex h-8 min-w-[76px] items-center justify-center gap-1.5 rounded-lg px-3 text-[12px] font-semibold capitalize transition cursor-pointer sm:min-w-[84px] sm:px-3.5 ${
                     period === view
                       ? "bg-white text-[#2f6b4f] shadow-sm"
                       : "text-[#78877d] hover:text-[#3f604b]"
@@ -765,12 +765,12 @@ export default function MarketingPlanCalendar({
         {period === "week" ? (
           <div className="mt-4 space-y-3">
             {/* Compact 7-day quick filter pills */}
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar sm:flex-wrap sm:overflow-visible sm:pb-0">
               <button
                 type="button"
                 aria-pressed={focusedDay === null}
                 onClick={() => setFocusedDay(null)}
-                className={`h-8 rounded-xl px-3 text-[11px] font-semibold transition cursor-pointer ${
+                className={`h-8 shrink-0 rounded-xl px-3 text-[11px] font-semibold transition cursor-pointer ${
                   focusedDay === null
                     ? "bg-[#2f6b4f] text-white shadow-xs"
                     : "border border-[#e2ebe4] bg-white text-[#5d7164] hover:border-[#bfd6c4]"
@@ -791,7 +791,7 @@ export default function MarketingPlanCalendar({
                         current === day.dayIndex ? null : day.dayIndex
                       )
                     }
-                    className={`inline-flex h-8 items-center gap-1.5 rounded-xl border px-3 text-[11px] font-semibold transition cursor-pointer ${
+                    className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-xl border px-3 text-[11px] font-semibold transition cursor-pointer ${
                       isSelected
                         ? "border-[#2f6b4f] bg-[#edf6ef] text-[#24563f]"
                         : hasWork

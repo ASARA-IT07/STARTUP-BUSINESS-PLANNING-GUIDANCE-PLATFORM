@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import { ChevronDown } from "lucide-react";
@@ -57,8 +57,8 @@ export default function TargetCustomerSection({
 }: TargetCustomerSectionProps) {
   return (
     <section className="w-full">
-      <div className="mb-5">
-        <p className="text-[23px] font-bold leading-8 text-[#173d2c] sm:text-[24px]">Tell us who you want to reach and what they need from your business.</p>
+      <div className="mb-4 sm:mb-5">
+        <p className="text-[18px] font-bold leading-6 text-[#173d2c] sm:text-[23px] sm:leading-8">Tell us who you want to reach and what they need from your business.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">

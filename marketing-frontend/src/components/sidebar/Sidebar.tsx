@@ -1,6 +1,6 @@
-"use client";
+﻿"use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -13,6 +13,7 @@ import {
   Check,
   Settings,
   LogOut,
+  X,
 } from "lucide-react";
 
 interface SidebarProps {
@@ -24,10 +25,25 @@ interface SidebarProps {
     | "Marketing"
     | "Organization"
     | "Legal";
+  mobileOpen?: boolean;
+  onMobileClose?: () => void;
 }
 
-export default function Sidebar({ activeItem }: SidebarProps) {
+export default function Sidebar({
+  activeItem,
+  mobileOpen = false,
+  onMobileClose,
+}: SidebarProps) {
   const pathname = usePathname();
+
+  useEffect(() => {
+    if (!mobileOpen || !onMobileClose) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onMobileClose();
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [mobileOpen, onMobileClose]);
 
   // Determine active item based on prop or pathname
   const currentActive =
@@ -64,26 +80,36 @@ export default function Sidebar({ activeItem }: SidebarProps) {
     { label: "Legal", icon: <Check size={16} />, href: "#" },
   ];
 
-  return (
-    <aside className="w-[260px] h-screen sticky top-0 bg-[#F4F4F2] border-r border-gray-200 flex flex-col justify-between shadow-sm shrink-0 overflow-hidden z-20 select-none">
+  const sidebarContent = (
+    <aside className="flex h-full w-[260px] max-w-[82vw] flex-col justify-between overflow-y-auto border-r border-gray-200 bg-[#F4F4F2] shadow-sm select-none lg:h-screen lg:sticky lg:top-0 lg:shrink-0">
       {/* Top Section */}
       <div className="flex flex-col">
-        {/* Logo */}
-        <div className="pt-8 pb-8">
-          <Link href="/">
-            <h1 className="text-center text-[30px] font-bold text-[#2F6B4F]">
+        {/* Logo + Mobile Close */}
+        <div className="relative flex items-center justify-center px-6 pt-6 pb-5 lg:block lg:px-0 lg:pt-8 lg:pb-8">
+          <Link href="/" onClick={onMobileClose}>
+            <h1 className="text-center text-[26px] font-bold text-[#2F6B4F] lg:text-[30px]">
               Nova
             </h1>
           </Link>
+          {onMobileClose && (
+            <button
+              type="button"
+              onClick={onMobileClose}
+              aria-label="Close navigation menu"
+              className="absolute right-4 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-xl border border-[#d7e2da] bg-white text-[#355a48] transition hover:bg-[#edf5ef] lg:hidden"
+            >
+              <X size={18} />
+            </button>
+          )}
         </div>
 
         {/* Current Business */}
         <div className="px-6">
-          <p className="text-[11px] uppercase font-semibold tracking-wide text-gray-500 mb-4">
+          <p className="mb-3 text-[11px] font-semibold uppercase tracking-wide text-gray-500 lg:mb-4">
             Current Business
           </p>
 
-          <div className="bg-[#739472] rounded-xl px-3 py-1.5 shadow-lg">
+          <div className="rounded-xl bg-[#739472] px-3 py-1.5 shadow-lg">
             <div className="flex items-center justify-between">
               <div>
                 <p className="font-semibold text-white">
@@ -98,11 +124,11 @@ export default function Sidebar({ activeItem }: SidebarProps) {
         </div>
 
         {/* Divider above Workspace - matches financial branch exactly */}
-        <div className="mx-8 my-4 border-t border-gray-200" />
+        <div className="mx-6 my-4 border-t border-gray-200 lg:mx-8" />
 
         {/* Workspace */}
-        <div className="px-8">
-          <h2 className="text-gray-500 font-bold text-xl mb-2">
+        <div className="px-6 lg:px-8">
+          <h2 className="mb-2 text-lg font-bold text-gray-500 lg:text-xl">
             WORKSPACE
           </h2>
 
@@ -115,6 +141,7 @@ export default function Sidebar({ activeItem }: SidebarProps) {
                   icon={item.icon}
                   label={item.label}
                   href={item.href}
+                  onSelect={onMobileClose}
                 />
               ) : (
                 <NavItem
@@ -122,6 +149,7 @@ export default function Sidebar({ activeItem }: SidebarProps) {
                   icon={item.icon}
                   label={item.label}
                   href={item.href}
+                  onSelect={onMobileClose}
                 />
               );
             })}
@@ -130,14 +158,33 @@ export default function Sidebar({ activeItem }: SidebarProps) {
       </div>
 
       {/* Bottom Section - Always pinned to the bottom */}
-      <div className="px-8 pb-5 pt-2">
-        <div className="border-t border-gray-200 mb-3" />
+      <div className="px-6 pb-5 pt-2 lg:px-8">
+        <div className="mb-3 border-t border-gray-200" />
         <div className="space-y-1">
-          <NavItem icon={<Settings size={18} />} label="Settings" href="#" />
-          <NavItem icon={<LogOut size={18} />} label="Log out" href="#" />
+          <NavItem icon={<Settings size={18} />} label="Settings" href="#" onSelect={onMobileClose} />
+          <NavItem icon={<LogOut size={18} />} label="Log out" href="#" onSelect={onMobileClose} />
         </div>
       </div>
     </aside>
+  );
+
+  return (
+    <>
+      {/* Desktop persistent sidebar */}
+      <div className="hidden h-dvh shrink-0 lg:block">{sidebarContent}</div>
+
+      {/* Mobile slide-over drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-[150] flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-[#10291f]/45 backdrop-blur-xs"
+            onClick={onMobileClose}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 h-dvh shadow-2xl">{sidebarContent}</div>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -145,13 +192,18 @@ function NavItem({
   icon,
   label,
   href,
+  onSelect,
 }: {
   icon: React.ReactNode;
   label: string;
   href?: string;
+  onSelect?: () => void;
 }) {
   const content = (
-    <div className="flex items-center gap-3 text-[#436E58] py-1.5 px-2.5 rounded-lg cursor-pointer hover:bg-[#e8ede9] transition-colors text-[14px] font-medium">
+    <div
+      onClick={onSelect}
+      className="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-[14px] font-medium text-[#436E58] transition-colors hover:bg-[#e8ede9]"
+    >
       {icon}
       <span>{label}</span>
     </div>
@@ -159,7 +211,7 @@ function NavItem({
 
   if (href && href !== "#") {
     return (
-      <Link href={href} className="block">
+      <Link href={href} onClick={onSelect} className="block">
         {content}
       </Link>
     );
@@ -171,22 +223,27 @@ function ActiveNavItem({
   icon,
   label,
   href,
+  onSelect,
 }: {
   icon: React.ReactNode;
   label: string;
   href?: string;
+  onSelect?: () => void;
 }) {
   const content = (
-    <div className="relative flex items-center gap-3 bg-[#739472] text-white py-3 px-4 rounded-xl shadow-lg overflow-hidden">
-      <div className="absolute left-0 top-2 bottom-2 w-1 bg-[#2F6B4F]" />
+    <div
+      onClick={onSelect}
+      className="relative flex items-center gap-3 overflow-hidden rounded-xl bg-[#739472] px-4 py-3 text-white shadow-lg"
+    >
+      <div className="absolute bottom-2 left-0 top-2 w-1 bg-[#2F6B4F]" />
       <div className="ml-2">{icon}</div>
-      <span className="font-semibold text-[14px]">{label}</span>
+      <span className="text-[14px] font-semibold">{label}</span>
     </div>
   );
 
   if (href && href !== "#") {
     return (
-      <Link href={href} className="block">
+      <Link href={href} onClick={onSelect} className="block">
         {content}
       </Link>
     );
