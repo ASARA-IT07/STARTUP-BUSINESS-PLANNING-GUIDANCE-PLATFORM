@@ -26,6 +26,8 @@ import type {
   OrganizationDashboard,
   OrganizationRecord,
 } from './organization.types';
+import { MAX_DATABASE_INTEGER } from './organization.constants';
+
 import {
   buildDashboardGaps,
   buildDashboardSummary,
@@ -34,7 +36,11 @@ import {
 } from './organization-dashboard.calculations';
 
 function requirePositiveId(value: number, label: string): void {
-  if (!Number.isSafeInteger(value) || value < 1) {
+  if (
+    !Number.isSafeInteger(value) ||
+    value < 1 ||
+    value > MAX_DATABASE_INTEGER
+  ) {
     throw new BadRequestException(`${label} must be a positive integer.`);
   }
 }

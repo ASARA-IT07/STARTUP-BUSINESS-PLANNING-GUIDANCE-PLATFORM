@@ -1,4 +1,5 @@
 import { BadRequestException } from '@nestjs/common';
+import { MAX_DATABASE_INTEGER } from './organization.constants';
 import {
   parseAssignRole,
   parseCreateEquipment,
@@ -144,7 +145,7 @@ describe('team member DTO validation', () => {
     },
   );
 
-  it.each([0, 100, 101, 250])(
+  it.each([0, 100, 101, 250, MAX_DATABASE_INTEGER])(
     'accepts non-negative whole-number workload %i without clamping',
     (workload) => {
       expect(
@@ -154,12 +155,17 @@ describe('team member DTO validation', () => {
     },
   );
 
-  it.each([-1, 2.5])('rejects invalid workload %p', (workload) => {
-    expectBadRequest(
-      () => parseCreateTeamMember(validTeamMember({ workload })),
-      'workload must be a non-negative integer.',
-    );
-  });
+  it.each([-1, 2.5, MAX_DATABASE_INTEGER + 1, Number.MAX_SAFE_INTEGER])(
+    'rejects invalid workload %p',
+    (workload) => {
+      const message = 'workload must be a non-negative integer.';
+      expectBadRequest(
+        () => parseCreateTeamMember(validTeamMember({ workload })),
+        message,
+      );
+      expectBadRequest(() => parseUpdateTeamMember({ workload }), message);
+    },
+  );
 
   it('trims skills and deduplicates case-insensitively while preserving first spelling', () => {
     const parsed = parseCreateTeamMember(
@@ -259,24 +265,56 @@ describe('role DTO validation', () => {
     });
   });
 
-  it.each([0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1, '7'])(
-    'rejects invalid assigned member ID %p',
-    (assignedMemberId) => {
-      expectBadRequest(
-        () => parseCreateRole({ title: 'Cashier', assignedMemberId }),
-        'assignedMemberId must be a positive integer.',
-      );
+  it.each([
+    0,
+    -1,
+    1.5,
+    MAX_DATABASE_INTEGER + 1,
+    Number.MAX_SAFE_INTEGER,
+    Number.MAX_SAFE_INTEGER + 1,
+    '7',
+  ])('rejects invalid assigned member ID %p', (assignedMemberId) => {
+    expectBadRequest(
+      () => parseCreateRole({ title: 'Cashier', assignedMemberId }),
+      'assignedMemberId must be a positive integer.',
+    );
+    expectBadRequest(
+      () => parseUpdateRole({ assignedMemberId }),
+      'assignedMemberId must be a positive integer.',
+    );
+  });
+
+  it.each([1, MAX_DATABASE_INTEGER])(
+    'accepts positive database-range ID %i in create, update and request parsers',
+    (id) => {
+      expect(MAX_DATABASE_INTEGER).toBe(2_147_483_647);
+      expect(
+        parseCreateRole({ title: 'Cashier', assignedMemberId: id }),
+      ).toMatchObject({
+        assignedMemberId: id,
+      });
+      expect(parseUpdateRole({ assignedMemberId: id })).toEqual({
+        assignedMemberId: id,
+      });
+      expect(parseAssignRole({ teamMemberId: id })).toEqual({
+        teamMemberId: id,
+      });
+      expect(parseSkillMatchRequest({ teamMemberId: id })).toEqual({
+        teamMemberId: id,
+      });
     },
   );
 
-  it.each([1, Number.MAX_SAFE_INTEGER])('accepts safe positive ID %i', (id) => {
-    expect(parseAssignRole({ teamMemberId: id })).toEqual({ teamMemberId: id });
-    expect(parseSkillMatchRequest({ teamMemberId: id })).toEqual({
-      teamMemberId: id,
-    });
-  });
-
-  it.each([0, -1, 1.25, Number.MAX_SAFE_INTEGER + 1, '1', null])(
+  it.each([
+    0,
+    -1,
+    1.25,
+    MAX_DATABASE_INTEGER + 1,
+    Number.MAX_SAFE_INTEGER,
+    Number.MAX_SAFE_INTEGER + 1,
+    '1',
+    null,
+  ])(
     'rejects invalid request ID %p in both request parsers',
     (teamMemberId) => {
       const message = 'teamMemberId must be a positive integer.';
@@ -357,19 +395,27 @@ describe('equipment DTO validation', () => {
     );
   });
 
-  it.each([1, 2])('accepts positive integer quantity %i', (quantity) => {
-    expect(parseCreateEquipment(validEquipment({ quantity })).quantity).toBe(
-      quantity,
-    );
-    expect(parseUpdateEquipment({ quantity })).toEqual({ quantity });
-  });
+  it.each([1, 2, MAX_DATABASE_INTEGER])(
+    'accepts positive database-range integer quantity %i',
+    (quantity) => {
+      expect(parseCreateEquipment(validEquipment({ quantity })).quantity).toBe(
+        quantity,
+      );
+      expect(parseUpdateEquipment({ quantity })).toEqual({ quantity });
+    },
+  );
 
-  it.each([0, -1, 1.5])('rejects invalid equipment quantity %p', (quantity) => {
-    expectBadRequest(
-      () => parseCreateEquipment(validEquipment({ quantity })),
-      'quantity must be a positive integer.',
-    );
-  });
+  it.each([0, -1, 1.5, MAX_DATABASE_INTEGER + 1, Number.MAX_SAFE_INTEGER])(
+    'rejects invalid equipment quantity %p',
+    (quantity) => {
+      const message = 'quantity must be a positive integer.';
+      expectBadRequest(
+        () => parseCreateEquipment(validEquipment({ quantity })),
+        message,
+      );
+      expectBadRequest(() => parseUpdateEquipment({ quantity }), message);
+    },
+  );
 
   it.each([Infinity, NaN, '1'])(
     'rejects non-finite or non-number quantity %p',

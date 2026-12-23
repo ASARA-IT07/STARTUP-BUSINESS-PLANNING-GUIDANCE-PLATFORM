@@ -12,6 +12,7 @@ import {
   DEFAULT_EQUIPMENT_QUANTITY,
   DEFAULT_WEEKLY_CAPACITY_HOURS,
   MAX_EQUIPMENT_UNIT_COST,
+  MAX_DATABASE_INTEGER,
   MAX_WEEKLY_CAPACITY_HOURS,
   MIN_WEEKLY_CAPACITY_HOURS,
 } from './organization.constants';
@@ -139,7 +140,12 @@ function optionalNumber(body: BodyRecord, key: string): number | undefined {
 }
 
 function positiveId(value: unknown, key: string): number {
-  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) {
+  if (
+    typeof value !== 'number' ||
+    !Number.isSafeInteger(value) ||
+    value < 1 ||
+    value > MAX_DATABASE_INTEGER
+  ) {
     throw new BadRequestException(`${key} must be a positive integer.`);
   }
   return value;
@@ -210,7 +216,7 @@ function validateWeeklyCapacity(value: number): number {
 function validateWorkload(value: number): number {
   // Workload is a non-negative whole-number value; this module does not change
   // or establish a public unit or percentage definition.
-  if (!Number.isInteger(value) || value < 0) {
+  if (!Number.isInteger(value) || value < 0 || value > MAX_DATABASE_INTEGER) {
     throw new BadRequestException('workload must be a non-negative integer.');
   }
   return value;
@@ -218,7 +224,7 @@ function validateWorkload(value: number): number {
 
 function validateQuantity(value: number): number {
   // Equipment quantities must be positive whole numbers.
-  if (!Number.isInteger(value) || value < 1) {
+  if (!Number.isInteger(value) || value < 1 || value > MAX_DATABASE_INTEGER) {
     throw new BadRequestException('quantity must be a positive integer.');
   }
   return value;

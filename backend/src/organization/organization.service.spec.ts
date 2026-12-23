@@ -12,7 +12,10 @@ import type {
   UpdateRoleInput,
   UpdateTeamMemberInput,
 } from './organization.dto';
-import { WORKLOAD_OVERLOAD_THRESHOLD } from './organization.constants';
+import {
+  MAX_DATABASE_INTEGER,
+  WORKLOAD_OVERLOAD_THRESHOLD,
+} from './organization.constants';
 import type {
   OrganizationRecord,
   OrganizationWorkspace,
@@ -144,10 +147,22 @@ describe('OrganizationService', () => {
     ['role', 0, 'roleId must be a positive integer.'],
     ['role', -1, 'roleId must be a positive integer.'],
     ['role', 1.5, 'roleId must be a positive integer.'],
+    ['role', MAX_DATABASE_INTEGER + 1, 'roleId must be a positive integer.'],
+    ['role', Number.MAX_SAFE_INTEGER, 'roleId must be a positive integer.'],
     ['role', Number.MAX_SAFE_INTEGER + 1, 'roleId must be a positive integer.'],
     ['member', 0, 'teamMemberId must be a positive integer.'],
     ['member', -1, 'teamMemberId must be a positive integer.'],
     ['member', 1.5, 'teamMemberId must be a positive integer.'],
+    [
+      'member',
+      MAX_DATABASE_INTEGER + 1,
+      'teamMemberId must be a positive integer.',
+    ],
+    [
+      'member',
+      Number.MAX_SAFE_INTEGER,
+      'teamMemberId must be a positive integer.',
+    ],
     [
       'member',
       Number.MAX_SAFE_INTEGER + 1,
@@ -412,7 +427,14 @@ describe('OrganizationService', () => {
     );
   });
 
-  it.each([0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1])(
+  it.each([
+    0,
+    -1,
+    1.5,
+    MAX_DATABASE_INTEGER + 1,
+    Number.MAX_SAFE_INTEGER,
+    Number.MAX_SAFE_INTEGER + 1,
+  ])(
     'rejects invalid organization ID %p before repository operations',
     async (organizationId) => {
       await expect(service.getOrganization(organizationId)).rejects.toThrow(
@@ -430,6 +452,27 @@ describe('OrganizationService', () => {
       expect(repositoryMock('getWorkspace')).not.toHaveBeenCalled();
     },
   );
+
+  it('accepts the maximum database integer as a route ID', async () => {
+    const maximumOrganization = { ...organization, id: MAX_DATABASE_INTEGER };
+    repository.getOrganization.mockResolvedValue(maximumOrganization);
+
+    await expect(
+      service.getOrganization(MAX_DATABASE_INTEGER),
+    ).resolves.toEqual(maximumOrganization);
+    await expect(
+      service.updateEquipment(1, MAX_DATABASE_INTEGER, { status: 'Owned' }),
+    ).resolves.toBeUndefined();
+
+    expect(repositoryMock('getOrganization')).toHaveBeenCalledWith(
+      MAX_DATABASE_INTEGER,
+    );
+    expect(repositoryMock('updateEquipment')).toHaveBeenCalledWith(
+      1,
+      MAX_DATABASE_INTEGER,
+      { status: 'Owned' },
+    );
+  });
 
   it('reports missing organizations for retrieval and update', async () => {
     repository.getOrganization.mockResolvedValue(null);
@@ -473,7 +516,14 @@ describe('OrganizationService', () => {
     expect(repositoryMock('deleteTeamMember')).toHaveBeenCalledWith(1, 10);
   });
 
-  it.each([0, -2, 2.5, Number.MAX_SAFE_INTEGER + 1])(
+  it.each([
+    0,
+    -2,
+    2.5,
+    MAX_DATABASE_INTEGER + 1,
+    Number.MAX_SAFE_INTEGER,
+    Number.MAX_SAFE_INTEGER + 1,
+  ])(
     'rejects invalid team member ID %p before repository mutation',
     async (memberId) => {
       await expect(
@@ -547,7 +597,14 @@ describe('OrganizationService', () => {
     expect(repositoryMock('deleteRole')).toHaveBeenCalledWith(1, 25);
   });
 
-  it.each([0, -3, 1.25, Number.MAX_SAFE_INTEGER + 1])(
+  it.each([
+    0,
+    -3,
+    1.25,
+    MAX_DATABASE_INTEGER + 1,
+    Number.MAX_SAFE_INTEGER,
+    Number.MAX_SAFE_INTEGER + 1,
+  ])(
     'rejects invalid role ID %p before repository mutation',
     async (roleId) => {
       await expect(
@@ -564,11 +621,21 @@ describe('OrganizationService', () => {
   );
 
   it('rejects invalid assigned member IDs and assignments outside the organization', async () => {
-    await expect(
-      service.createRole(1, { ...createRoleInput, assignedMemberId: -1 }),
-    ).rejects.toThrow('assignedMemberId must be a positive integer.');
+    for (const assignedMemberId of [
+      -1,
+      MAX_DATABASE_INTEGER + 1,
+      Number.MAX_SAFE_INTEGER,
+    ]) {
+      await expect(
+        service.createRole(1, { ...createRoleInput, assignedMemberId }),
+      ).rejects.toThrow('assignedMemberId must be a positive integer.');
+      await expect(
+        service.updateRole(1, 25, { assignedMemberId }),
+      ).rejects.toThrow('assignedMemberId must be a positive integer.');
+    }
     expect(repositoryMock('hasTeamMember')).not.toHaveBeenCalled();
     expect(repositoryMock('createRole')).not.toHaveBeenCalled();
+    expect(repositoryMock('updateRole')).not.toHaveBeenCalled();
 
     repository.hasTeamMember.mockResolvedValue(false);
     await expect(
@@ -657,7 +724,14 @@ describe('OrganizationService', () => {
     expect(repositoryMock('deleteEquipment')).toHaveBeenCalledWith(3, 30);
   });
 
-  it.each([0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1])(
+  it.each([
+    0,
+    -1,
+    1.5,
+    MAX_DATABASE_INTEGER + 1,
+    Number.MAX_SAFE_INTEGER,
+    Number.MAX_SAFE_INTEGER + 1,
+  ])(
     'rejects invalid equipment ID %p before repository mutation',
     async (itemId) => {
       await expect(
