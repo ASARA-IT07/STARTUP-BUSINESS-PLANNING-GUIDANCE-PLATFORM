@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React from "react";
 import { BudgetBand } from "@/types/marketing";
@@ -30,13 +30,13 @@ export default function BudgetBandSection({ monthlyBudget, onBudgetChange, hasSe
 
   return (
     <section className="w-full">
-      <div className="mb-2">
-        <p className="text-[23px] font-bold leading-8 text-[#173d2c] sm:text-[24px]">How much can your business comfortably afford to spend on marketing each month?</p>
+      <div className="mb-3 sm:mb-2">
+        <p className="text-[18px] font-bold leading-6 text-[#173d2c] sm:text-[23px] sm:leading-8">How much can your business comfortably afford to spend on marketing each month?</p>
       </div>
 
-      <div className="rounded-2xl bg-[#f5f9f5] px-5 py-3 text-center sm:py-3">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#71877a]">Your monthly budget</p>
-        <p aria-live="polite" className="mt-2 text-[36px] font-bold tracking-[-0.035em] text-[#234b37] sm:text-[42px]">{formatBudget(monthlyBudget)}</p>
+      <div className="rounded-2xl bg-[#f5f9f5] px-4 py-3 text-center sm:px-5 sm:py-3">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#71877a] sm:text-[12px]">Your monthly budget</p>
+        <p aria-live="polite" className="mt-1.5 text-[30px] font-bold tracking-[-0.035em] text-[#234b37] sm:mt-2 sm:text-[42px]">{formatBudget(monthlyBudget)}</p>
       </div>
 
       <div className="mt-3 px-1">

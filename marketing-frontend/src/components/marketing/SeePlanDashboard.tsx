@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useEffect, useState } from "react";
 import {
@@ -104,16 +104,16 @@ export default function SeePlanDashboard({
   return (
     <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto bg-[#f4f7f3] text-[#20362d]">
       <header className="border-b border-[#e2eae4] bg-[#f4f7f3]">
-        <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-5 px-4 py-5 md:px-8 md:py-6">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 py-4 md:px-8 md:py-6">
           <div className="min-w-0">
-            <p className="text-[15px] font-medium text-[#617067]">{dateLabel}</p>
-            <h1 className="mt-1.5 text-[34px] font-semibold leading-tight tracking-[-0.04em] text-[#15201a] sm:text-[42px]">Good afternoon, User</h1>
+            <p className="text-[13px] font-medium text-[#617067] sm:text-[15px]">{dateLabel}</p>
+            <h1 className="mt-1 truncate text-[26px] font-semibold leading-tight tracking-[-0.04em] text-[#15201a] sm:mt-1.5 sm:text-[34px] md:text-[42px]">Good afternoon, User</h1>
           </div>
           <button type="button" onClick={() => setSettingsOpen(true)} aria-label="Open plan settings" title="Plan settings" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#d7e2da] bg-white text-[#355a48] transition hover:border-[#aac7b4] hover:bg-[#f0f6f1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6b4f]"><Settings size={17} /></button>
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1440px] space-y-6 px-4 py-5 md:space-y-7 md:px-8 md:py-8">
+      <main className="mx-auto w-full max-w-[1440px] space-y-5 px-3 py-4 sm:px-4 md:space-y-7 md:px-8 md:py-8">
         <MarketingPerformancePanel
           monthlyBudget={monthlyBudget}
           preferredChannels={selectedPlatforms}

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -9,7 +9,6 @@ import TargetCustomerSection from "@/components/marketing/TargetCustomerSection"
 import BudgetBandSection from "@/components/marketing/BudgetBandSection";
 import SeePlanDashboard from "@/components/marketing/SeePlanDashboard";
 import { createMarketingPlan, getValidatedBudgetBand } from "@/lib/marketingApi";
-import { ServiceProvider } from "@/types/marketing";
 
 function FuturisticProgress({ step }: { step: number }) {
   const labels = ["Vision & mission", "Target customers", "Monthly budget"];
@@ -74,6 +73,7 @@ export default function MarketingPage() {
   const [hasSetBudget, setHasSetBudget] = useState(true);
   const [step, setStep] = useState(1);
   const [activeView, setActiveView] = useState<"form" | "plan">("form");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const visionComplete = vision.trim().length > 0 && mission.trim().length > 0;
   const customerComplete = Boolean(ageRange && location && incomeLevel && selectedProblems.length > 0 && selectedPlatforms.length > 0);
@@ -113,10 +113,20 @@ export default function MarketingPage() {
 
   if (activeView === "plan") {
     return (
-      <div className="flex h-screen overflow-hidden bg-[#F4F4F2]">
-        <Sidebar activeItem="Marketing" />
-        <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
-          <TopNavbar title="Marketing Planning" subtitle="Your business marketing workspace." titleClassName="text-[28px] font-semibold tracking-tight" subtitleClassName="text-[14px] text-[#5f7a6d]" />
+      <div className="flex h-dvh overflow-hidden bg-[#F4F4F2]">
+        <Sidebar
+          activeItem="Marketing"
+          mobileOpen={mobileMenuOpen}
+          onMobileClose={() => setMobileMenuOpen(false)}
+        />
+        <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
+          <TopNavbar
+            title="Marketing Planning"
+            subtitle="Your business marketing workspace."
+            onMenuClick={() => setMobileMenuOpen(true)}
+            titleClassName="text-[20px] font-semibold tracking-tight sm:text-[24px] lg:text-[28px]"
+            subtitleClassName="text-[12px] text-[#5f7a6d] sm:text-[14px]"
+          />
           <SeePlanDashboard
             vision={vision}
             mission={mission}
@@ -148,23 +158,33 @@ export default function MarketingPage() {
         ? "Move the slider to set your monthly budget."
         : "";
   return (
-    <div className="flex h-screen overflow-hidden bg-[#F4F4F2]">
-      <Sidebar activeItem="Marketing" />
-      <div className="flex h-screen min-w-0 flex-1 flex-col overflow-hidden">
-        <TopNavbar title="Marketing Planning" subtitle="Build a practical marketing plan in three quick steps." titleClassName="text-[28px] font-semibold tracking-tight" subtitleClassName="text-[14px] text-[#5f7a6d]" />
-        <main className="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-3 sm:p-5">
+    <div className="flex h-dvh overflow-hidden bg-[#F4F4F2]">
+      <Sidebar
+        activeItem="Marketing"
+        mobileOpen={mobileMenuOpen}
+        onMobileClose={() => setMobileMenuOpen(false)}
+      />
+      <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
+        <TopNavbar
+          title="Marketing Planning"
+          subtitle="Build a practical marketing plan in three quick steps."
+          onMenuClick={() => setMobileMenuOpen(true)}
+          titleClassName="text-[20px] font-semibold tracking-tight sm:text-[24px] lg:text-[28px]"
+          subtitleClassName="text-[12px] text-[#5f7a6d] sm:text-[14px]"
+        />
+        <main className="flex min-h-0 flex-1 items-start justify-center overflow-y-auto p-3 sm:items-center sm:p-5">
           <div className="flex w-full max-w-[800px] items-center justify-center">
-            <div className="flex h-[min(540px,calc(100dvh-168px))] min-h-[440px] w-full flex-col overflow-hidden rounded-[26px] border border-[#dce5df] bg-white shadow-[0_18px_55px_rgba(31,66,46,0.09)]">
-              <div className="shrink-0 px-6 pt-5 sm:px-9 sm:pt-6">
+            <div className="flex max-h-[calc(100dvh-96px)] w-full flex-col overflow-hidden rounded-[22px] border border-[#dce5df] bg-white shadow-[0_18px_55px_rgba(31,66,46,0.09)] sm:h-[min(560px,calc(100dvh-148px))] sm:min-h-[440px] sm:rounded-[26px]">
+              <div className="shrink-0 px-4 pt-4 sm:px-9 sm:pt-6">
                 <FuturisticProgress step={step} />
               </div>
-              <div className="flex min-h-0 flex-1 items-start justify-center overflow-hidden px-5 pt-6 pb-3 sm:px-9 sm:pt-8 sm:pb-3">
+              <div className="flex min-h-0 flex-1 items-start justify-center overflow-y-auto px-4 pt-5 pb-4 sm:px-9 sm:pt-8 sm:pb-3">
                 {step === 1 && <VisionMissionSection vision={vision} setVision={setVision} mission={mission} setMission={setMission} />}
                 {step === 2 && <TargetCustomerSection ageRange={ageRange} setAgeRange={setAgeRange} location={location} setLocation={setLocation} incomeLevel={incomeLevel} setIncomeLevel={setIncomeLevel} selectedProblems={selectedProblems} toggleProblem={toggleProblem} selectedPlatforms={selectedPlatforms} togglePlatform={togglePlatform} />}
                 {step === 3 && <BudgetBandSection monthlyBudget={monthlyBudget} onBudgetChange={(amount) => { setMonthlyBudget(amount); setHasSetBudget(true); }} hasSetBudget={hasSetBudget} />}
               </div>
 
-              <div className={`flex shrink-0 flex-wrap items-center gap-3 border-t border-[#edf1ee] bg-[#fbfcfb] px-5 py-4 sm:px-8 sm:py-5 ${helperText ? "justify-between" : "justify-end"}`}>
+              <div className={`flex shrink-0 flex-wrap items-center gap-3 border-t border-[#edf1ee] bg-[#fbfcfb] px-4 py-3.5 sm:px-8 sm:py-5 ${helperText ? "justify-between" : "justify-end"}`}>
                 {helperText && <p aria-live="polite" className="min-h-5 flex-1 text-[11px] leading-5 text-[#7a887f]">{helperText}</p>}
                 <div className={`flex w-full items-center gap-3 sm:w-auto ${helperText ? "justify-between" : "justify-end"}`}>
                   <button type="button" disabled={step === 1} onClick={() => setStep((current) => Math.max(1, current - 1))} className="inline-flex h-10 items-center gap-2 rounded-xl border border-[#2f6b4f] bg-white px-4 text-[14px] font-semibold text-[#2f6b4f] transition hover:bg-[#f1f7f2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f6b4f] disabled:pointer-events-none disabled:opacity-0"><ArrowLeft size={15} />Back</button>
