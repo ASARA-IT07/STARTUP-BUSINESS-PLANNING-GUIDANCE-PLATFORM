@@ -1,4 +1,4 @@
-import Sidebar from "@/components/sidebar/Sidebar-prod-servs";
+import Sidebar from "@/components/sidebar/Sidebar";
 import TopNavbar from "@/components/TopNavbar";
 import Link from "next/link";
 import {
@@ -158,7 +158,7 @@ export default function ProductsAndServicesPage() {
                       <td className="px-4 py-4 font-bold text-gray-900">{p.name}</td>
                       <td className="px-4 py-4 text-gray-700">{p.category}</td>
                       <td className="px-4 py-4 text-gray-700">LKR {p.price}</td>
-                      <td className={`px-4 py-4 ${stockColor(p.material)}`}>{p.material} units</td>
+                      <td className={`px-4 py-4 ${stockColor(p.stock)}`}>{p.stock} units</td>
                       <td className="px-4 py-4">
                         <span
                           className={`rounded-full px-3 py-1 text-[9px] font-medium ${statusColors[p.status]}`}
@@ -180,7 +180,7 @@ export default function ProductsAndServicesPage() {
 
               {/* Footer */}
               <div className="flex items-center justify-between px-5 py-4 text-[9px] text-gray-600">
-                <span>Showing 1–4 of 12 products</span> //12 should change with the number of products
+                <span>Showing 1–4 of 12 products</span> {/* 12 should change with the number of products */}
                 <span>Sample product list</span>
               </div>
             </section>
