@@ -1,26 +1,59 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowRight, MapPin } from "lucide-react";
 import ProviderProfileModal from "@/components/marketing/ProviderProfileModal";
 import { SERVICE_PROVIDERS } from "@/data/marketingData";
+import { fetchServiceProviders } from "@/lib/marketingApi";
+import { recommendServiceProviders } from "@/lib/providerRecommendations";
 import type { ServiceProvider } from "@/types/marketing";
 
-const RECOMMENDED_PROVIDER_IDS = ["apex-digital", "creative-hub", "spark-studios"];
+interface RecommendedServiceProvidersProps {
+  location: string;
+  selectedProblems: string[];
+  selectedPlatforms: string[];
+  onBrowseProviders: () => void;
+}
 
-export default function RecommendedServiceProviders({ onBrowseProviders }: { onBrowseProviders: () => void }) {
+export default function RecommendedServiceProviders({
+  location,
+  selectedProblems,
+  selectedPlatforms,
+  onBrowseProviders,
+}: RecommendedServiceProvidersProps) {
   const [activeProvider, setActiveProvider] = useState<ServiceProvider | null>(null);
-  const providers = RECOMMENDED_PROVIDER_IDS
-    .map((id) => SERVICE_PROVIDERS.find((provider) => provider.id === id))
-    .filter((provider): provider is ServiceProvider => Boolean(provider));
+  const [availableProviders, setAvailableProviders] = useState(SERVICE_PROVIDERS);
+
+  useEffect(() => {
+    let active = true;
+    void fetchServiceProviders({}).then((result) => {
+      if (active && result?.providers.length) {
+        setAvailableProviders(result.providers);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const providers = useMemo(
+    () =>
+      recommendServiceProviders(availableProviders, {
+        location,
+        selectedProblems,
+        selectedPlatforms,
+      }),
+    [availableProviders, location, selectedProblems, selectedPlatforms]
+  );
 
   return (
     <>
-      <section className="flex min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#dfe9e1] bg-white shadow-[0_10px_30px_rgba(31,66,46,0.045)]">
+      <section className="flex h-full min-w-0 flex-col overflow-hidden rounded-[24px] border border-[#dfe9e1] bg-white shadow-[0_10px_30px_rgba(31,66,46,0.045)]">
         <header className="flex items-center justify-between gap-3 border-b border-[#edf1ed] bg-[linear-gradient(110deg,#f8fbf8_0%,#ffffff_72%)] px-5 py-5 sm:px-6">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#668076]">LOCAL SUPPORT</p>
             <h2 className="mt-1 text-[19px] font-semibold tracking-[-0.025em] text-[#203b2f]">Recommended service providers</h2>
+            <p className="mt-1 text-[11px] text-[#77867c]">Matched to your audience location, needs, and preferred channels.</p>
           </div>
           <span className="shrink-0 rounded-full bg-[#edf5ef] px-2.5 py-1 text-[10px] font-semibold text-[#4e7558]">{providers.length} picks</span>
         </header>

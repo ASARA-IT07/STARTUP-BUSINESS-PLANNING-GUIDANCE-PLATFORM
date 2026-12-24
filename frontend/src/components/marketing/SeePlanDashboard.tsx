@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import React, { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import {
   Check,
   CircleDollarSign,
@@ -14,12 +15,22 @@ import MarketingPlanCalendar, { PlanPeriod } from "@/components/marketing/Market
 import RecommendedMarketingChannels from "@/components/marketing/RecommendedMarketingChannels";
 import RecommendedServiceProviders from "@/components/marketing/RecommendedServiceProviders";
 import MarketingPerformancePanel from "@/components/marketing/MarketingPerformancePanel";
-import ServiceProviderDirectory from "@/components/marketing/ServiceProviderDirectory";
-import ProviderProfileModal from "@/components/marketing/ProviderProfileModal";
 import { PROBLEM_OPTIONS } from "@/data/marketingData";
 import type { ServiceProvider } from "@/types/marketing";
 
+const ServiceProviderDirectory = dynamic(() => import("@/components/marketing/ServiceProviderDirectory"));
+const ProviderProfileModal = dynamic(() => import("@/components/marketing/ProviderProfileModal"));
+
+const planDateFormatter = new Intl.DateTimeFormat("en-US", {
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+});
+
 interface SeePlanDashboardProps {
+  onSaveSettings: () => Promise<boolean>;
+  saving: boolean;
+  saveError: string;
   vision: string;
   mission: string;
   ageRange: string;
@@ -39,7 +50,7 @@ interface SeePlanDashboardProps {
 }
 
 function formatBudget(amount: number) {
-  return `LKR ${amount.toLocaleString("en-LK")}${amount >= 100_000 ? "+" : ""}`;
+  return `LKR ${amount.toLocaleString("en-LK")}`;
 }
 
 const AGE_RANGE_OPTIONS = ["18–30", "31–45", "46–60", "All ages"];
@@ -56,6 +67,9 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 }
 
 export default function SeePlanDashboard({
+  onSaveSettings,
+  saving,
+  saveError,
   vision,
   mission,
   ageRange,
@@ -80,7 +94,7 @@ export default function SeePlanDashboard({
   const [editingSettings, setEditingSettings] = useState(false);
   const [providersOpen, setProvidersOpen] = useState(false);
   const [activeProvider, setActiveProvider] = useState<ServiceProvider | null>(null);
-  const dateLabel = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric" }).format(new Date());
+  const dateLabel = planDateFormatter.format(new Date());
 
   const closeSettings = () => {
     setSettingsOpen(false);
@@ -126,9 +140,14 @@ export default function SeePlanDashboard({
           preferredChannels={selectedPlatforms}
         />
 
-        <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(300px,0.85fr)]">
+        <div className="grid items-stretch gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(300px,0.85fr)]">
           <RecommendedMarketingChannels monthlyBudget={monthlyBudget} selectedChannels={selectedPlatforms} />
-          <RecommendedServiceProviders onBrowseProviders={() => setProvidersOpen(true)} />
+          <RecommendedServiceProviders
+            location={location}
+            selectedProblems={selectedProblems}
+            selectedPlatforms={selectedPlatforms}
+            onBrowseProviders={() => setProvidersOpen(true)}
+          />
         </div>
 
         <p className="pb-3 text-center text-[10px] leading-5 text-[#929d95]">Suggested actions are starting points; targets and actual results are entered by you.</p>
@@ -271,8 +290,24 @@ export default function SeePlanDashboard({
                       <div className="mt-5 rounded-2xl border border-[#e1eae3] bg-[#f8faf7] p-5 sm:p-6">
                         <label htmlFor="settings-budget-slider" className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#71877a]">Monthly budget</label>
                         <p className="mt-2 text-[28px] font-semibold tracking-[-0.03em] text-[#234b37]">{formatBudget(monthlyBudget)}</p>
-                        <input id="settings-budget-slider" type="range" min={10_000} max={100_000} step={1_000} value={monthlyBudget} onChange={(event) => onMonthlyBudgetChange(Number(event.target.value))} aria-valuetext={`${formatBudget(monthlyBudget)} per month`} className="mt-5 h-3 w-full cursor-pointer appearance-none rounded-full bg-[#dbe7dc] accent-[#2f6b4f] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#d7ead8]" />
-                        <div className="mt-2 flex justify-between text-[11px] font-medium text-[#78877e]"><span>LKR 10,000</span><span>LKR 50,000</span><span>LKR 100,000+</span></div>
+                        <input id="settings-budget-slider" type="range" min={10_000} max={150_000} step={5_000} value={monthlyBudget} onChange={(event) => onMonthlyBudgetChange(Number(event.target.value))} aria-valuetext={`${formatBudget(monthlyBudget)} per month, ${budgetTier} band`} className="mt-5 h-3 w-full cursor-pointer appearance-none rounded-full bg-[#dbe7dc] accent-[#2f6b4f] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#d7ead8]" />
+                        <div className="relative mt-2 h-5 text-[11px] font-medium text-[#78877e]">
+                          <span className="absolute left-0">LKR 10,000</span>
+                          <span className="absolute -translate-x-1/2" style={{ left: `${((80_000 - 10_000) / (150_000 - 10_000)) * 100}%` }}>LKR 80,000</span>
+                          <span className="absolute right-0">LKR 150,000</span>
+                        </div>
+                        <div className="mt-4 grid grid-cols-3 gap-2" aria-label={`Selected budget band: ${budgetTier}`}>
+                          {([
+                            { label: "Low", range: "LKR 10,000–24,999", active: monthlyBudget < 25_000 },
+                            { label: "Medium", range: "LKR 25,000–99,999", active: monthlyBudget >= 25_000 && monthlyBudget < 100_000 },
+                            { label: "High", range: "LKR 100,000–150,000", active: monthlyBudget >= 100_000 },
+                          ] as const).map(({ label, range, active }) => (
+                            <div key={label} className={`rounded-xl border px-3.5 py-2 text-center transition-all ${active ? "border-[#2f6b4f] bg-[#edf6ef] ring-2 ring-[#2f6b4f]/15 shadow-sm" : "border-[#e0e8e1] bg-white/55 opacity-55"}`} aria-current={active ? "true" : undefined}>
+                              <span className="text-[12px] font-semibold text-[#294638]">{label}</span>
+                              <p className="mt-1 text-[11px] text-[#75847b]">{range}</p>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     ) : (
                       <>
@@ -288,6 +323,14 @@ export default function SeePlanDashboard({
                 )}
               </div>
             </div>
+            <footer className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-[#e7eee8] px-5 py-4">
+              {saveError && <p role="alert" className="text-sm text-red-700">{saveError}</p>}
+              <button type="button" disabled={saving} onClick={async () => {
+                if (await onSaveSettings()) closeSettings();
+              }} className="rounded-xl bg-[#2f6b4f] px-4 py-2 text-sm font-semibold text-white disabled:opacity-60">
+                {saving ? "Saving…" : "Save settings"}
+              </button>
+            </footer>
           </section>
         </div>
       )}
@@ -318,7 +361,9 @@ export default function SeePlanDashboard({
         </div>
       )}
 
-      <ProviderProfileModal provider={activeProvider} onClose={() => setActiveProvider(null)} />
+      {activeProvider && (
+        <ProviderProfileModal provider={activeProvider} onClose={() => setActiveProvider(null)} />
+      )}
     </div>
   );
 }

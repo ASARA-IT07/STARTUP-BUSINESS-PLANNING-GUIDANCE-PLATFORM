@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import React, { useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
+import React, { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent } from "react";
 import { BarChart3, Pencil, X } from "lucide-react";
 import {
   ACTION_PLAN_CHANGE_EVENT,
@@ -11,7 +11,6 @@ import {
   CHANNEL_META,
   CHANNEL_MIX_STORAGE_KEY,
   formatLkr,
-  getCompletedTasksSpendFromRaw,
   getSortedTierChannels,
   parseActionPlanTasks,
   readStoredChannelAllocations,
@@ -228,16 +227,19 @@ export default function MarketingPerformancePanel({
   const [period, setPeriod] = useState<ChartPeriod>("7D");
   const [selectedPointIndex, setSelectedPointIndex] = useState<number | null>(null);
   const [entryOpen, setEntryOpen] = useState(false);
-  const [allocationOpen, setAllocationOpen] = useState(false);
   const [breakdownOpen, setBreakdownOpen] = useState(false);
   const engagementSnapshot = useSyncExternalStore(subscribeEngagement, getEngagementSnapshot, getServerEngagementSnapshot);
   const allocatedBudgetSnapshot = useSyncExternalStore(subscribeAllocatedBudget, getAllocatedBudgetSnapshot, getServerAllocatedBudgetSnapshot);
   const actionPlanSnapshot = useSyncExternalStore(subscribeActionPlan, getActionPlanSnapshot, getServerActionPlanSnapshot);
   const channelMixSnapshot = useSyncExternalStore(subscribeAllocatedBudget, getChannelMixSnapshot, getServerChannelMixSnapshot);
   const engagementEntries = useMemo(() => parseEngagementEntries(engagementSnapshot), [engagementSnapshot]);
+  const actionPlanTasks = useMemo(() => parseActionPlanTasks(actionPlanSnapshot), [actionPlanSnapshot]);
   const storedAllocation = allocatedBudgetSnapshot === "" ? monthlyBudget : Number(allocatedBudgetSnapshot);
   const allocatedTotal = Number.isFinite(storedAllocation) ? Math.max(0, Math.min(monthlyBudget, storedAllocation)) : monthlyBudget;
-  const spentTotal = useMemo(() => getCompletedTasksSpendFromRaw(actionPlanSnapshot), [actionPlanSnapshot]);
+  const spentTotal = useMemo(
+    () => actionPlanTasks.reduce((sum, task) => (task.completed ? sum + task.budget : sum), 0),
+    [actionPlanTasks],
+  );
   const availableAmount = Math.max(0, allocatedTotal - spentTotal);
   const availablePercent = allocatedTotal > 0 ? Math.round((availableAmount / allocatedTotal) * 100) : 0;
 
@@ -245,7 +247,7 @@ export default function MarketingPerformancePanel({
     void channelMixSnapshot;
     void allocatedBudgetSnapshot;
     const allocations = readStoredChannelAllocations(monthlyBudget, preferredChannels);
-    const tasks = parseActionPlanTasks(actionPlanSnapshot);
+    const tasks = actionPlanTasks;
     const tierChannels = getSortedTierChannels(monthlyBudget, preferredChannels);
     return tierChannels.map((channelId) => {
       const meta = CHANNEL_META[channelId];
@@ -268,22 +270,23 @@ export default function MarketingPerformancePanel({
         spendPercent,
       };
     });
-  }, [actionPlanSnapshot, allocatedBudgetSnapshot, channelMixSnapshot, monthlyBudget, preferredChannels]);
+  }, [actionPlanTasks, allocatedBudgetSnapshot, channelMixSnapshot, monthlyBudget, preferredChannels]);
   const [entryDate, setEntryDate] = useState(getTodayKey);
   const [entryChannel, setEntryChannel] = useState<ChannelId>(() => {
     const preferred = preferredChannels.find(isChannel);
     return preferred ?? "Facebook";
   });
   const [entryPeople, setEntryPeople] = useState("");
-  const [allocationDraft, setAllocationDraft] = useState("0");
 
   const buckets = useMemo(() => makeBuckets(period), [period]);
   const chart = useMemo(() => {
+    const activeChannels = new Set(getSortedTierChannels(monthlyBudget, preferredChannels));
     const channelValues = Object.fromEntries(CHANNELS.map(({ id }) => [id, buckets.map(() => 0)])) as Record<ChannelId, number[]>;
     const overall = buckets.map(() => 0);
     const bucketIndexes = new Map(buckets.map((bucket, index) => [bucket.key, index]));
 
     engagementEntries.forEach((entry) => {
+      if (!activeChannels.has(entry.channel)) return;
       const key = period === "1Y" ? entry.date.slice(0, 7) : entry.date;
       const index = bucketIndexes.get(key);
       if (index === undefined) return;
@@ -293,19 +296,17 @@ export default function MarketingPerformancePanel({
 
     const maximum = Math.max(0, ...overall, ...Object.values(channelValues).flat());
     return { channelValues, overall, maximum, total: overall.reduce((sum, value) => sum + value, 0) };
-  }, [buckets, engagementEntries, period]);
+  }, [buckets, engagementEntries, monthlyBudget, period, preferredChannels]);
 
   const visibleChannels = useMemo(() => {
     const tierChannels = getSortedTierChannels(monthlyBudget, preferredChannels);
-    const visible = new Set<ChannelId>(tierChannels);
-    engagementEntries.forEach((entry) => visible.add(entry.channel));
-    return tierChannels
-      .concat(
-        CHANNELS.map((c) => c.id).filter((id) => !tierChannels.includes(id))
-      )
-      .filter((id) => visible.has(id))
-      .map((id) => CHANNELS.find((channel) => channel.id === id)!);
-  }, [engagementEntries, monthlyBudget, preferredChannels]);
+    return tierChannels.map((id) => CHANNELS.find((channel) => channel.id === id)!);
+  }, [monthlyBudget, preferredChannels]);
+
+  useEffect(() => {
+    const tierChannels = getSortedTierChannels(monthlyBudget, preferredChannels);
+    setEntryChannel((current) => tierChannels.includes(current) ? current : tierChannels[0]);
+  }, [monthlyBudget, preferredChannels]);
 
   const handleEngagementUpdate = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -319,23 +320,6 @@ export default function MarketingPerformancePanel({
     writeLocalSnapshot(ENGAGEMENT_STORAGE_KEY, JSON.stringify(updated), ENGAGEMENT_CHANGE_EVENT);
     setEntryPeople("");
     setEntryOpen(false);
-  };
-
-  const openAllocationEditor = () => {
-    setAllocationDraft(String(allocatedTotal));
-    setAllocationOpen(true);
-  };
-
-  const handleAllocationSave = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const rawAmount = Number(allocationDraft);
-    if (!Number.isFinite(rawAmount) || rawAmount < 0) return;
-    writeLocalSnapshot(
-      ALLOCATED_BUDGET_STORAGE_KEY,
-      String(Math.min(monthlyBudget, Math.floor(rawAmount))),
-      ALLOCATION_CHANGE_EVENT
-    );
-    setAllocationOpen(false);
   };
 
   const plot = { left: 24, right: 24, top: 18, bottom: 34, width: 760, height: 300 };
@@ -531,15 +515,6 @@ export default function MarketingPerformancePanel({
       <aside className="flex min-h-0 flex-col rounded-[22px] border border-[#e7e5ed] bg-[linear-gradient(145deg,rgba(255,255,255,0.97),rgba(250,248,252,0.94))] p-4 shadow-[0_18px_50px_rgba(47,55,88,0.09)] backdrop-blur-2xl sm:rounded-[26px] sm:p-5 md:h-[calc(100vh-280px)] md:min-h-[450px]">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-[19px] font-semibold tracking-[-0.03em] text-[#1d202d]">Marketing budget</h2>
-          <button
-            type="button"
-            onClick={openAllocationEditor}
-            aria-label="Edit allocated budget"
-            title="Edit allocated budget"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-[#e2e1ea] bg-white/90 text-[#4a4a61] transition hover:bg-white hover:text-[#28253f] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7771c9]"
-          >
-            <Pencil size={15} />
-          </button>
         </div>
 
         <div className="flex flex-1 flex-col items-center justify-center">
@@ -600,7 +575,7 @@ export default function MarketingPerformancePanel({
             <label className="block">
               <span className="mb-1.5 block text-[12px] font-medium text-[#52665a]">Channel</span>
               <select value={entryChannel} onChange={(event) => setEntryChannel(event.target.value as ChannelId)} className="h-11 w-full rounded-xl border border-[#d7e3d9] bg-white px-3 text-[13px] text-[#344c3d] outline-none focus:border-[#5b9270] focus:ring-2 focus:ring-[#e0eee3]">
-                {CHANNELS.map((channel) => <option key={channel.id} value={channel.id}>{channel.name}</option>)}
+                {visibleChannels.map((channel) => <option key={channel.id} value={channel.id}>{channel.name}</option>)}
               </select>
             </label>
             <label className="block">
@@ -610,21 +585,6 @@ export default function MarketingPerformancePanel({
             <div className="flex justify-end gap-2 pt-1">
               <button type="button" onClick={() => setEntryOpen(false)} className="h-10 rounded-xl border border-[#d7e2da] bg-white px-4 text-[13px] font-semibold text-[#52665a] transition hover:bg-[#f5f8f5]">Cancel</button>
               <button type="submit" disabled={entryPeople.trim() === "" || !entryDate} className="h-10 rounded-xl bg-[#514b99] px-5 text-[13px] font-semibold text-white transition hover:bg-[#413c82] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7771c9] disabled:cursor-not-allowed disabled:bg-[#a9a8be]">Update</button>
-            </div>
-          </form>
-        </Popup>
-      )}
-
-      {allocationOpen && (
-        <Popup title="Edit allocated budget" labelledBy="allocation-edit-title" onClose={() => setAllocationOpen(false)}>
-          <form onSubmit={handleAllocationSave} className="mt-5 space-y-4">
-            <label className="block">
-              <span className="mb-1.5 block text-[12px] font-medium text-[#52665a]">Allocated budget (LKR)</span>
-              <input type="number" min="0" max={monthlyBudget} step="1000" inputMode="numeric" value={allocationDraft} onChange={(event) => setAllocationDraft(event.target.value)} required className="h-11 w-full rounded-xl border border-[#d7e3d9] bg-white px-3 text-[13px] text-[#344c3d] outline-none focus:border-[#5b9270] focus:ring-2 focus:ring-[#e0eee3]" />
-            </label>
-            <div className="flex justify-end gap-2 pt-1">
-              <button type="button" onClick={() => setAllocationOpen(false)} className="h-10 rounded-xl border border-[#d7e2da] bg-white px-4 text-[13px] font-semibold text-[#52665a] transition hover:bg-[#f5f8f5]">Cancel</button>
-              <button type="submit" disabled={allocationDraft.trim() === ""} className="h-10 rounded-xl bg-[#514b99] px-5 text-[13px] font-semibold text-white transition hover:bg-[#413c82] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7771c9] disabled:cursor-not-allowed disabled:bg-[#a9a8be]">Save</button>
             </div>
           </form>
         </Popup>

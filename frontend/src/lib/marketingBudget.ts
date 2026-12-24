@@ -85,8 +85,8 @@ export const ALL_CHANNEL_IDS: ChannelId[] = [
 
 export const CHANNELS_BY_TIER: Record<BudgetTier, ChannelId[]> = {
   Starter: ["Facebook", "Instagram", "WhatsApp", "Google Search"],
-  Growing: ["Facebook", "Instagram", "Google Search", "WhatsApp"],
-  Expanded: ["Google Search", "Facebook", "Instagram", "TikTok"],
+  Growing: ["Facebook", "Instagram", "WhatsApp", "Google Search"],
+  Expanded: ["Facebook", "Instagram", "WhatsApp", "Google Search", "TikTok", "YouTube"],
 };
 
 export const CHANNEL_SHARES: Record<ChannelId, Record<BudgetTier, number>> = {
@@ -150,12 +150,13 @@ export function createDefaultAllocations(
   const result = { ...EMPTY_ALLOCATIONS };
   const channels = CHANNELS_BY_TIER[tier];
   const amount = Math.max(0, Math.floor(total));
+  const totalWeight = channels.reduce((sum, id) => sum + CHANNEL_SHARES[id][tier], 0);
   let distributed = 0;
   channels.forEach((id, index) => {
     const value =
       index === channels.length - 1
         ? amount - distributed
-        : Math.round((amount * CHANNEL_SHARES[id][tier]) / 100);
+        : Math.round((amount * CHANNEL_SHARES[id][tier]) / totalWeight);
     result[id] = value;
     distributed += value;
   });
