@@ -1,14 +1,5 @@
-import { PageTitle } from "@/components/page-title";
-import { DeadlineWorkspace } from "@/components/legal/deadline-workspace";
+import { DeadlinesView } from "@/legal/features/deadlines/DeadlinesView";
 
 export default function DeadlinesPage() {
-  return (
-    <>
-      <PageTitle
-        title="Deadlines"
-        description="Track statutory deadlines and internal preparation targets."
-      />
-      <DeadlineWorkspace />
-    </>
-  );
+  return <DeadlinesView />;
 }

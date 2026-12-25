@@ -3,7 +3,6 @@
 import { Bell, Menu, UserRound, X } from "lucide-react";
 import { IconButton } from "@/components/ui/icon-button";
 import { SearchInput } from "@/components/ui/search-input";
-import type { ReactNode } from "react";
 
 export type TopNavbarProps = {
   title: string;
@@ -17,8 +16,6 @@ export type TopNavbarProps = {
   isMenuOpen: boolean;
   hasUnreadNotifications?: boolean;
   notice?: string;
-  isRolePanelOpen?: boolean;
-  rolePanel?: ReactNode;
 };
 
 export function TopNavbar({
@@ -33,8 +30,6 @@ export function TopNavbar({
   isMenuOpen,
   hasUnreadNotifications = false,
   notice,
-  isRolePanelOpen = false,
-  rolePanel,
 }: TopNavbarProps) {
   return (
     <header className="top-navbar">
@@ -61,9 +56,7 @@ export function TopNavbar({
         <IconButton
           className="account-icon-button"
           icon={UserRound}
-          label={isRolePanelOpen ? "Close role selector" : "Open role selector"}
-          controls="preview-role-panel"
-          expanded={isRolePanelOpen}
+          label="Profile"
           onClick={onProfileClick}
         />
         <IconButton
@@ -81,8 +74,6 @@ export function TopNavbar({
           )}
         </IconButton>
       </div>
-
-      {rolePanel}
 
       <span aria-live="polite" className="top-navbar-notice" role="status">
         {notice}

@@ -1,21 +1,12 @@
 import type { Metadata } from "next";
-import { AppLayout } from "@/components/layout/app-layout";
-import "./legal.css";
+import { LegalShell } from "@/legal/components/legal/LegalShell";
+import { BRAND_NAME } from "@/legal/config/brand";
 
-// Was the legal module's root layout (now in archive/legal/root-layout.tsx). In the unified
-// frontend it only wraps the /legal pages, so its shell and styles don't affect other modules.
 export const metadata: Metadata = {
-  title: {
-    default: "ASARA Legal",
-    template: "%s | ASARA Legal",
-  },
-  description: "A clear workspace for business legal and compliance information.",
+  title: `${BRAND_NAME} Legal`,
+  description: "Legal documentation, compliance and legal assistant",
 };
 
-export default function LegalLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  return <AppLayout>{children}</AppLayout>;
+export default function Layout({ children }: { children: React.ReactNode }) {
+  return <LegalShell>{children}</LegalShell>;
 }

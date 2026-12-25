@@ -1,14 +1,14 @@
-import { PageTitle } from "@/components/page-title";
-import { ActionPlanWorkspace } from "@/components/legal/action-plan-workspace";
+import { ActionPlan } from "@/legal/features/action-plan/ActionPlan";
 
-export default function ActionPlanPage() {
+export default async function ActionPlanPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ requirement?: string | string[] }>;
+}) {
+  const { requirement } = await searchParams;
   return (
-    <>
-      <PageTitle
-        title="Action Plan"
-        description="Organize the preparation steps linked to your checklist."
-      />
-      <ActionPlanWorkspace />
-    </>
+    <ActionPlan
+      addFor={typeof requirement === "string" ? requirement : undefined}
+    />
   );
 }

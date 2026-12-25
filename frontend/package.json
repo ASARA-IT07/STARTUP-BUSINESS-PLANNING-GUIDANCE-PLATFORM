@@ -8,16 +8,24 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:legal": "vitest run",
+    "test:legal:e2e": "playwright test --config playwright.legal.config.ts",
+    "test:legal:e2e:real": "playwright test --config playwright.legal-real.config.ts"
   },
   "dependencies": {
+    "@hookform/resolvers": "^7.0.29",
+    "@tanstack/react-query": "^5.108.10",
     "lucide-react": "^1.88.0",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-hook-form": "^7.94.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@apidevtools/swagger-parser": "^13.1.0",
+    "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
@@ -26,6 +34,7 @@
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   }
 }

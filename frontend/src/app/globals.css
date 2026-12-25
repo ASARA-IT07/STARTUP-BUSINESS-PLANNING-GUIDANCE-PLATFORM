@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../legal/theme.css";
 
 :root {
   --background: #ffffff;

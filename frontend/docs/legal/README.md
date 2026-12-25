@@ -1,73 +1,54 @@
-# ASARA Legal frontend preview
+# Legal module in the shared frontend
 
-Standalone Next.js App Router frontend built with TypeScript, Tailwind CSS, and
-Lucide icons. The application uses browser-local preview data only. It does not
-connect to the ASARA backend, a database, or external legal services.
+The real Legal pages (owner, curator, administrator and assistant), moved here from `legal-frontend/`. They replace the earlier prototype. Owner: Akila.
 
-## Run locally
+## Where things are
 
-```powershell
-npm install
-npm run dev
-```
+| Path in `frontend/` | What it holds |
+|---|---|
+| `src/app/legal/` | One small file per address |
+| `src/legal/` | All Legal code: screens, services, types, look (`theme.css`) |
+| `e2e-legal/`, `e2e-legal-real/` | Browser tests with demo data, and against the real server |
 
-Open [http://localhost:3000](http://localhost:3000). The root path opens the
-Legal overview.
+Shared with the team and not copied: `components/sidebar/Sidebar.tsx`, and `lib/onboarding/session.ts` to read who is signed in.
 
-## Validation
+## Run it with the real server (Windows PowerShell)
 
-```powershell
-npm run lint
-npm run typecheck
-npm run build
-```
+Docker Desktop must be running. The Marketing module expects its own server on port 4000, so Legal uses 4100.
 
-## Routes
+1. In `legal-backend/.env` set `PORT=4100`. Then:
+   ```powershell
+   cd C:\Users\TUF\Asara\legal-backend
+   npm install
+   docker compose up -d --wait
+   npm run db:migrate
+   npm run db:seed
+   npm run dev
+   ```
+2. In a second terminal:
+   ```powershell
+   cd C:\Users\TUF\Asara\frontend
+   npm install
+   Copy-Item .env.example .env.local   # skip if you already have one; add the Legal lines instead
+   npm run dev
+   ```
+3. Open `http://localhost:3000/login`, sign in (demo: `kasun@gmail.com` / `asara1234`), then open `http://localhost:3000/legal`.
 
-- `/legal/overview` — browser-data summary; empty until preview data exists.
-- `/legal/business-profile` — validated profile form saved in this browser.
-- `/legal/checklist` — synthetic workflow examples, clearly labeled as
-  demonstrations and not legal obligations.
-- `/legal/action-plan` — preparation items derived from browser preview data.
-- `/legal/deadlines` — clearly separates verified statutory dates from
-  synthetic internal preparation dates. No statutory dates are seeded.
-- `/legal/documents` — owner evidence metadata review and curator/admin source
-  approval and publication workflows, simulated in this browser.
-- `/legal/knowledge-base` — published official-source metadata only.
-- The floating Legal assistant searches published source metadata only; it is
-  not an AI service and does not read owner evidence.
-- `/dashboard`, `/tasks`, `/products-and-services`, `/money`, `/marketing`,
-  and `/organization` — shared-shell placeholders.
+Without `.env.local`, Legal shows built-in demo data and needs no server.
 
-## Preview limitations
+## Signing in
 
-- The profile, role preference, document metadata, action statuses, and
-  assistant position use versioned `localStorage` keys in this browser.
-- The role selector is a presentation-only preview, not authentication,
-  authorization, or secure access control. Do not treat it as a privacy
-  boundary.
-- Selecting a file does not upload or persist file contents. Only its filename
-  and entered metadata are stored locally. The filename suggestion is not OCR;
-  document text is never read.
-- Source approval and publication are simulated locally. They do not prove
-  that a source is authentic or current. Verify legal materials with the
-  issuing authority or a qualified adviser.
-- The checklist examples and internal preparation target are explicitly
-  synthetic. They do not represent legal requirements, statutory dates, or
-  verified compliance.
-- No login, registration, real authentication, backend access, or database
-  access is implemented.
+- The team's login decides whether someone may open Legal. A visitor is sent to `/login`. Legal never changes that login, sign-up or profile.
+- The team's login lives in the browser only, so `legal-backend` cannot check it yet. Until it can, Legal sends one of the server's **demo accounts**. Every team account therefore sees the same demo businesses. Do not put real documents in.
+- To test the other roles, open **Legal test settings** at the top of a Legal page (`npm run dev` only) and pick the owner, curator or administrator. A production build ignores it and always uses the demo owner, unless `NEXT_PUBLIC_LEGAL_DEMO_SIGN_IN=on` is set for a demo.
+- To connect a real login later, follow `docs/WijenayakaWMAN-legal-ai/integration-guide.md`. In this folder only `devToken()` in `src/legal/services/http/client.ts` changes, and the test switchers go.
 
-## Project structure
+## Check it
 
-- `src/app/` — App Router routes and shared styles.
-- `src/components/layout/` — shared dashboard shell, workspace navigation,
-  Legal subnavigation, role-preview control, and floating assistant launcher.
-- `src/components/legal/` — Legal page workflows and dashboard views.
-- `src/components/ui/` — reusable sidebar, navigation, and button components.
-- `src/services/mock/` — browser-only persistence and preview workflows.
-- `src/services/validation/` — profile and document validation.
-- `src/services/adapters/` — explicitly limited filename-only suggestion.
-- `src/types/` — typed preview domain models.
+| Command (in `frontend`) | What it does |
+|---|---|
+| `npm run test:legal` | Legal unit tests |
+| `npm run test:legal:e2e` | Legal browser tests with demo data |
+| `npm run test:legal:e2e:real` | Legal browser tests with the real server and a throwaway database. Needs the Docker containers and `legal-backend/.env` |
 
-All data stays in this browser. Clearing site data removes the preview records.
+Run the two browser test commands one after the other: both build into `.next-legal-test`.

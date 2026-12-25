@@ -1,5 +1,6 @@
-import { OverviewDashboard } from "@/components/legal/overview-dashboard";
+import { AreaHome } from "@/legal/components/legal/AreaHome";
 
-export default function OverviewPage() {
-  return <OverviewDashboard />;
+// The shared sidebar's "Legal" link comes here.
+export default function LegalHomePage() {
+  return <AreaHome />;
 }

@@ -1,5 +1,7 @@
 # Nova Legal: developer guide
 
+> Since 26 December 2026 the Legal pages also live in the shared app: `frontend/src/legal/` and `frontend/src/app/legal/`. Work there from now on, and see [`frontend/docs/legal/README.md`](../../frontend/docs/legal/README.md) for its commands and settings. `legal-frontend/` below is the original, kept until the team lead decides.
+
 Covers `legal-frontend/` and how it works with `legal-backend/`. To set up and run the backend, see [`legal-backend/README.md`](../../legal-backend/README.md). Security: [`security-checklist.md`](security-checklist.md).
 
 ## Database (main links)

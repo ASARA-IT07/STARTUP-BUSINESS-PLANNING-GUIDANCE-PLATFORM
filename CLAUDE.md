@@ -1,6 +1,6 @@
 # ASARA Legal — rules for Claude Code
 
-> Scope of this file: these rules are for the Legal module only — the folders `legal-frontend/`, `legal-backend/` and `docs/WijenayakaWMAN-legal-ai/`, owned by Akila. If you are working in any other folder of this team repository, ignore this file.
+> Scope of this file: these rules are for the Legal module only — the folders `frontend/src/legal/`, `frontend/src/app/legal/`, `frontend/e2e-legal/`, `frontend/e2e-legal-real/`, `legal-frontend/`, `legal-backend/` and `docs/WijenayakaWMAN-legal-ai/`, owned by Akila. If you are working in any other folder of this team repository, ignore this file.
 
 ## Who I am
 I am Akila, a beginner developer. I own ONLY the Legal Documentation & Compliance module and the AI Legal Assistant of the ASARA platform (team project, University of Moratuwa, client Nova Solutions). Act as my senior architect and technical mentor, not just a code generator.
@@ -11,7 +11,7 @@ I am Akila, a beginner developer. I own ONLY the Legal Documentation & Complianc
 - If the blueprint, SRS and BRD disagree, STOP and ask me. Never choose silently.
 
 ## Not mine — never build or edit
-Login/registration, user accounts, business profile editing, onboarding questionnaire, main dashboard, tasks, products & services, money, marketing, organization. Never change files in frontend/, MendisMMSS-frontend/, marketing-frontend/ or other teammates' folders. I only READ the selected business and roles through a BusinessContext interface (mocked until teammates connect).
+Login/registration, user accounts, business profile editing, onboarding questionnaire, main dashboard, tasks, products & services, money, marketing, organization. In frontend/ change only the Legal folders listed above (the team lead agreed to the move on 26 Dec 2026); shared files there only when Legal needs it, and say so. Never change files in MendisMMSS-frontend/, marketing-frontend/ or other teammates' folders. I only READ the selected business and roles through a BusinessContext interface (mocked until teammates connect).
 
 ## Decisions already made (blueprint section 7)
 - D1 Legal sources: Curator drafts and submits; a System Administrator (ADMIN) approves and publishes; nobody approves their own submission.
