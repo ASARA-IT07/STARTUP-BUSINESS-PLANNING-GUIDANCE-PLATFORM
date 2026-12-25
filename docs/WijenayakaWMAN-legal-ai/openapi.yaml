@@ -1,0 +1,3824 @@
+openapi: 3.1.0
+info:
+  title: Nova Legal API
+  version: 0.1.0
+  description: >-
+    Contract for the Legal backend. Paths are PROPOSED; operationId names the frontend service
+    function. x-role is the role the server must check on every call. A business call must also
+    check that the caller owns the business. Rules are explained in api-contract.md.
+servers:
+  - url: /api/legal
+security:
+  - session: []
+paths:
+  /businesses:
+    get:
+      operationId: business.listBusinesses
+      tags:
+        - business
+      x-role: OWNER
+      servers:
+        - url: /api
+      description: >-
+        Served by the Business Profile module (D4: agreed in principle, field names to be
+        confirmed with a sample JSON).
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BusinessSummary'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}:
+    get:
+      operationId: business.getBusiness
+      tags:
+        - business
+      x-role: OWNER
+      servers:
+        - url: /api
+      description: Owner only. Served by the Business Profile module (D4).
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BusinessSummary'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/checklist:
+    get:
+      operationId: requirements.listChecklist
+      tags:
+        - checklist
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ChecklistEntry'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/checklist/{requirementId}:
+    get:
+      operationId: requirements.getChecklistEntry
+      tags:
+        - checklist
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: requirementId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChecklistEntry'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/checklist/{requirementId}/confirm:
+    post:
+      operationId: requirements.confirmRequirement
+      tags:
+        - checklist
+      x-role: OWNER
+      description: 'D3: refused when required evidence is reviewed.'
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: requirementId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChecklistEntry'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/checklist/{requirementId}/reopen:
+    post:
+      operationId: requirements.reopenRequirement
+      tags:
+        - checklist
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: requirementId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChecklistEntry'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/evidence:
+    get:
+      operationId: evidence.listEvidence
+      tags:
+        - evidence
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Evidence'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: evidence.createEvidence
+      tags:
+        - evidence
+      x-role: OWNER
+      description: >-
+        PDF, JPG, PNG or DOCX up to 10 MB. ruleId must belong to the requirement. Never completes
+        it.
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - requirementId
+                - details
+                - file
+              properties:
+                requirementId:
+                  type: string
+                details:
+                  $ref: '#/components/schemas/EvidenceDetails'
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evidence'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/evidence/{evidenceId}:
+    get:
+      operationId: evidence.getEvidence
+      tags:
+        - evidence
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: evidenceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evidence'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      operationId: evidence.updateEvidence
+      tags:
+        - evidence
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: evidenceId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EvidenceDetails'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evidence'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: evidence.deleteEvidence
+      tags:
+        - evidence
+      x-role: OWNER
+      description: Only evidence that was never submitted.
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: evidenceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/evidence/{evidenceId}/versions:
+    post:
+      operationId: evidence.replaceFile
+      tags:
+        - evidence
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: evidenceId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Evidence'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/evidence/{evidenceId}/versions/{versionId}/file:
+    get:
+      operationId: evidence.getFile
+      tags:
+        - evidence
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: evidenceId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: versionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                description: A download link that stops working after 5 minutes.
+                required:
+                  - url
+                  - expiresAt
+                properties:
+                  url:
+                    type: string
+                  expiresAt:
+                    type: string
+                    format: date-time
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/actions:
+    get:
+      operationId: actions.listActions
+      tags:
+        - actions
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Action'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: actions.createAction
+      tags:
+        - actions
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - details
+              properties:
+                details:
+                  $ref: '#/components/schemas/ActionDetails'
+                source:
+                  type: object
+                  required:
+                    - origin
+                    - evidenceId
+                  properties:
+                    origin:
+                      type: string
+                    evidenceId:
+                      anyOf:
+                        - type: string
+                        - type: 'null'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Action'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/actions/{actionId}:
+    put:
+      operationId: actions.updateAction
+      tags:
+        - actions
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: actionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActionDetails'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Action'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: actions.deleteAction
+      tags:
+        - actions
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: actionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/actions/{actionId}/status:
+    put:
+      operationId: actions.setActionStatus
+      tags:
+        - actions
+      x-role: OWNER
+      description: Never changes a requirement.
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: actionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Action'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/deadlines:
+    get:
+      operationId: deadlines.listDeadlines
+      tags:
+        - deadlines
+      x-role: OWNER
+      description: Statutory dates come only from a published date rule with a citation.
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Deadline'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: deadlines.createDeadline
+      tags:
+        - deadlines
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeadlineDetails'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deadline'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/deadlines/{deadlineId}:
+    put:
+      operationId: deadlines.updateDeadline
+      tags:
+        - deadlines
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: deadlineId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeadlineDetails'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deadline'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: deadlines.deleteDeadline
+      tags:
+        - deadlines
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: deadlineId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/deadlines/{deadlineId}/done:
+    put:
+      operationId: deadlines.setDeadlineDone
+      tags:
+        - deadlines
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: deadlineId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - done
+              properties:
+                done:
+                  type: boolean
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Deadline'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/reminders:
+    get:
+      operationId: deadlines.listReminders
+      tags:
+        - deadlines
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Reminder'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: deadlines.createReminder
+      tags:
+        - deadlines
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewReminder'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reminder'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/reminders/{reminderId}/dismiss:
+    post:
+      operationId: deadlines.dismissReminder
+      tags:
+        - deadlines
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: reminderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reminder'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/reminders/{reminderId}:
+    delete:
+      operationId: deadlines.deleteReminder
+      tags:
+        - deadlines
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: reminderId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /knowledge/sources:
+    get:
+      operationId: knowledge.listSources
+      tags:
+        - knowledge
+      x-role: OWNER
+      description: Published content only, here and in every knowledge call.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/KnowledgeSource'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /knowledge/sources/{sourceId}:
+    get:
+      operationId: knowledge.getSource
+      tags:
+        - knowledge
+      x-role: OWNER
+      parameters:
+        - name: sourceId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: versionId
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/KnowledgeSourceDetail'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /knowledge/sources/{sourceId}/provisions/{provisionId}:
+    get:
+      operationId: knowledge.getProvision
+      tags:
+        - knowledge
+      x-role: OWNER
+      parameters:
+        - name: sourceId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: provisionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProvisionDetail'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /knowledge/search:
+    get:
+      operationId: knowledge.search
+      tags:
+        - knowledge
+      x-role: OWNER
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SearchResult'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /knowledge/templates:
+    get:
+      operationId: knowledge.listTemplates
+      tags:
+        - knowledge
+      x-role: OWNER
+      parameters:
+        - name: businessType
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Template'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /knowledge/templates/{templateId}/file:
+    get:
+      operationId: knowledge.getTemplateFile
+      tags:
+        - knowledge
+      x-role: OWNER
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: businessType
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                description: A download link that stops working after 5 minutes.
+                required:
+                  - url
+                  - expiresAt
+                properties:
+                  url:
+                    type: string
+                  expiresAt:
+                    type: string
+                    format: date-time
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/conversations:
+    get:
+      operationId: assistant.listConversations
+      tags:
+        - assistant
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Conversation'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/conversations/{conversationId}/messages:
+    get:
+      operationId: assistant.listMessages
+      tags:
+        - assistant
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Message'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/questions:
+    post:
+      operationId: assistant.ask
+      tags:
+        - assistant
+      x-role: OWNER
+      description: >-
+        Streams 'start' (conversationId), 'text' and 'done' events. Answers only from published
+        passages, with citations. Rate limited.
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Question'
+      responses:
+        '200':
+          description: Success
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/messages/{messageId}/retry:
+    post:
+      operationId: assistant.retry
+      tags:
+        - assistant
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: messageId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/conversations/{conversationId}/title:
+    put:
+      operationId: assistant.renameConversation
+      tags:
+        - assistant
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - title
+              properties:
+                title:
+                  type: string
+                  minLength: 1
+                  maxLength: 80
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/conversations/{conversationId}/archived:
+    put:
+      operationId: assistant.setArchived
+      tags:
+        - assistant
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - archived
+              properties:
+                archived:
+                  type: boolean
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/conversations/{conversationId}/pin:
+    patch:
+      operationId: assistant.pinConversation
+      tags:
+        - assistant
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      operationId: assistant.unpinConversation
+      tags:
+        - assistant
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Conversation'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/conversations/{conversationId}:
+    delete:
+      operationId: assistant.deleteConversation
+      tags:
+        - assistant
+      x-role: OWNER
+      description: Removes the conversation, its messages and any reports on its answers.
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: conversationId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/feedback:
+    get:
+      operationId: assistant.listFeedback
+      tags:
+        - assistant
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Feedback'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /businesses/{businessId}/messages/{messageId}/feedback:
+    put:
+      operationId: assistant.saveFeedback
+      tags:
+        - assistant
+      x-role: OWNER
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: messageId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeedbackInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Feedback'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /curator/sources:
+    get:
+      operationId: curator.listSources
+      tags:
+        - curator
+      x-role: CURATOR
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CuratorSource'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: curator.createSource
+      tags:
+        - curator
+      x-role: CURATOR
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - details
+                - file
+              properties:
+                details:
+                  $ref: '#/components/schemas/SourceDetails'
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Source'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /curator/sources/{sourceId}:
+    get:
+      operationId: curator.getSource
+      tags:
+        - curator
+      x-role: CURATOR
+      parameters:
+        - name: sourceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CuratorSourceDetail'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      operationId: curator.updateSource
+      tags:
+        - curator
+      x-role: CURATOR
+      parameters:
+        - name: sourceId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SourceDetails'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Source'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /curator/sources/{sourceId}/versions:
+    post:
+      operationId: curator.newVersion
+      tags:
+        - curator
+      x-role: CURATOR
+      parameters:
+        - name: sourceId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - versionId
+                properties:
+                  versionId:
+                    type: string
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /curator/versions/{versionId}/provisions:
+    put:
+      operationId: curator.saveProvisions
+      tags:
+        - curator
+      x-role: CURATOR
+      parameters:
+        - name: versionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: '#/components/schemas/Provision'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /curator/versions/{versionId}/requirements:
+    post:
+      operationId: curator.saveRequirement (new)
+      tags:
+        - curator
+      x-role: CURATOR
+      parameters:
+        - name: versionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequirementInput'
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequirementDraft'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /curator/versions/{versionId}/requirements/{requirementId}:
+    put:
+      operationId: curator.saveRequirement
+      tags:
+        - curator
+      x-role: CURATOR
+      parameters:
+        - name: versionId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: requirementId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RequirementInput'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RequirementDraft'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /curator/requirements/{requirementId}:
+    delete:
+      operationId: curator.deleteRequirement
+      tags:
+        - curator
+      x-role: CURATOR
+      parameters:
+        - name: requirementId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /curator/versions/{versionId}/submit:
+    post:
+      operationId: curator.submitVersion
+      tags:
+        - curator
+      x-role: CURATOR
+      parameters:
+        - name: versionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /curator/versions/{versionId}/withdraw:
+    post:
+      operationId: curator.withdrawVersion
+      tags:
+        - curator
+      x-role: CURATOR
+      parameters:
+        - name: versionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /curator/requirement-options:
+    get:
+      operationId: curator.listRequirementOptions
+      tags:
+        - curator
+      x-role: CURATOR
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required:
+                    - id
+                    - title
+                  properties:
+                    id:
+                      type: string
+                    title:
+                      type: string
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /curator/templates:
+    get:
+      operationId: curator.listTemplates
+      tags:
+        - curator
+      x-role: CURATOR
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Template'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      operationId: curator.saveTemplate (new)
+      tags:
+        - curator
+      x-role: CURATOR
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - details
+                - file
+              properties:
+                details:
+                  $ref: '#/components/schemas/TemplateDetails'
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Template'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /curator/templates/{templateId}:
+    put:
+      operationId: curator.saveTemplate
+      tags:
+        - curator
+      x-role: CURATOR
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - details
+              properties:
+                details:
+                  $ref: '#/components/schemas/TemplateDetails'
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Template'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /curator/templates/{templateId}/versions:
+    post:
+      operationId: curator.newTemplateVersion
+      tags:
+        - curator
+      x-role: CURATOR
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Template'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /curator/templates/{templateId}/submit:
+    post:
+      operationId: curator.submitTemplate
+      tags:
+        - curator
+      x-role: CURATOR
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /curator/templates/{templateId}/withdraw:
+    post:
+      operationId: curator.withdrawTemplate
+      tags:
+        - curator
+      x-role: CURATOR
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /curator/reports:
+    get:
+      operationId: curator.listReports
+      tags:
+        - curator
+      x-role: CURATOR
+      description: Never identifies the business.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/IssueReport'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /curator/reports/{reportId}/resolve:
+    post:
+      operationId: curator.resolveReport
+      tags:
+        - curator
+      x-role: CURATOR
+      parameters:
+        - name: reportId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /curator/versions/{versionId}/file:
+    put:
+      operationId: curator.uploadVersionFile
+      tags:
+        - curator
+      x-role: CURATOR
+      parameters:
+        - name: versionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required:
+                - file
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /review/versions/{versionId}/file:
+    get:
+      operationId: review.getVersionFile
+      tags:
+        - review
+      x-role: ADMIN
+      parameters:
+        - name: versionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A link that downloads the file for 5 minutes
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - url
+                  - expiresAt
+                properties:
+                  url:
+                    type: string
+                  expiresAt:
+                    type: string
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /review/templates/{templateId}/file:
+    get:
+      operationId: review.getTemplateFile
+      tags:
+        - review
+      x-role: ADMIN
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A link that downloads the file for 5 minutes
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - url
+                  - expiresAt
+                properties:
+                  url:
+                    type: string
+                  expiresAt:
+                    type: string
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /review/queue:
+    get:
+      operationId: review.listSourceQueue
+      tags:
+        - review
+      x-role: ADMIN
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SourceQueue'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /review/versions/{versionId}:
+    get:
+      operationId: review.getVersionReview
+      tags:
+        - review
+      x-role: ADMIN
+      description: Drafts are not found.
+      parameters:
+        - name: versionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VersionReview'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /review/versions/{versionId}/start:
+    post:
+      operationId: review.startReview
+      tags:
+        - review
+      x-role: ADMIN
+      parameters:
+        - name: versionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /review/versions/{versionId}/approve:
+    post:
+      operationId: review.approveVersion
+      tags:
+        - review
+      x-role: ADMIN
+      description: Never the submitter; the same for every decision.
+      parameters:
+        - name: versionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /review/versions/{versionId}/return:
+    post:
+      operationId: review.returnVersion
+      tags:
+        - review
+      x-role: ADMIN
+      parameters:
+        - name: versionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - comment
+              properties:
+                comment:
+                  type: string
+                  minLength: 1
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /review/versions/{versionId}/publish:
+    post:
+      operationId: review.publishVersion
+      tags:
+        - review
+      x-role: ADMIN
+      parameters:
+        - name: versionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - effectiveFrom
+                - previous
+              properties:
+                effectiveFrom:
+                  type: string
+                  format: date
+                previous:
+                  type: string
+                  enum:
+                    - Superseded
+                    - Archived
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /review/versions/{versionId}/archive:
+    post:
+      operationId: review.archiveVersion
+      tags:
+        - review
+      x-role: ADMIN
+      parameters:
+        - name: versionId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - reason
+              properties:
+                reason:
+                  type: string
+                  minLength: 1
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /review/templates/{templateId}/approve:
+    post:
+      operationId: review.approveTemplate
+      tags:
+        - review
+      x-role: ADMIN
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /review/templates/{templateId}/return:
+    post:
+      operationId: review.returnTemplate
+      tags:
+        - review
+      x-role: ADMIN
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - comment
+              properties:
+                comment:
+                  type: string
+                  minLength: 1
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /review/templates/{templateId}/archive:
+    post:
+      operationId: review.archiveTemplate
+      tags:
+        - review
+      x-role: ADMIN
+      parameters:
+        - name: templateId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - reason
+              properties:
+                reason:
+                  type: string
+                  minLength: 1
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /review/audit:
+    get:
+      operationId: review.listAudit
+      tags:
+        - review
+      x-role: ADMIN
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditEntry'
+        '400':
+          $ref: '#/components/responses/Refused'
+        '401':
+          $ref: '#/components/responses/SignedOut'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    session:
+      type: http
+      scheme: bearer
+      description: From the team's sign-in (not yet agreed).
+  responses:
+    Refused:
+      description: A rule refused the request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    SignedOut:
+      description: Not signed in
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Forbidden:
+      description: Role or business not allowed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: Not found, or not visible to the caller
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+  schemas:
+    Error:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+    Entity:
+      type: object
+      required:
+        - id
+        - createdAt
+        - updatedAt
+        - createdBy
+        - isDemo
+      properties:
+        id:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+        createdBy:
+          type: string
+        isDemo:
+          type: boolean
+    BusinessOwned:
+      allOf:
+        - $ref: '#/components/schemas/Entity'
+        - type: object
+          required:
+            - businessId
+          properties:
+            businessId:
+              type: string
+    BusinessSummary:
+      type: object
+      required:
+        - businessId
+        - name
+        - type
+        - location
+        - stage
+        - classification
+      properties:
+        businessId:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          description: Fixed list; these values are placeholders until the sample JSON.
+          enum: [Food retail, Services, Other]
+        location:
+          type: string
+        stage:
+          type: string
+        classification:
+          type: object
+          required: [sells, revenueModel, employeeCount, handlesFood, handlesAlcohol, importsExports, handlesCustomerData]
+          properties:
+            sells:
+              type: [string, 'null']
+              enum: [products, services, both, null]
+            revenueModel:
+              type: [string, 'null']
+            employeeCount:
+              type: [integer, 'null']
+            handlesFood:
+              type: [boolean, 'null']
+            handlesAlcohol:
+              type: [boolean, 'null']
+            importsExports:
+              type: [boolean, 'null']
+            handlesCustomerData:
+              type: [boolean, 'null']
+    Citation:
+      type: object
+      required:
+        - sourceId
+        - versionId
+        - provisionId
+        - label
+      properties:
+        sourceId:
+          type: string
+        versionId:
+          type: string
+        provisionId:
+          type: string
+        label:
+          type: string
+    DatedCitation:
+      allOf:
+        - $ref: '#/components/schemas/Citation'
+        - type: object
+          required:
+            - versionDate
+          properties:
+            versionDate:
+              type: string
+              format: date
+    ApplicabilityRule:
+      type: object
+      required:
+        - allOf
+      properties:
+        allOf:
+          type: array
+          items:
+            type: object
+            required:
+              - fact
+              - equals
+            properties:
+              fact:
+                type: string
+              equals:
+                type: string
+    EvidenceRule:
+      type: object
+      required:
+        - id
+        - description
+        - required
+      properties:
+        id:
+          type: string
+        description:
+          type: string
+        required:
+          type: boolean
+    DateRule:
+      type: object
+      required:
+        - daysAfter
+        - anchorFact
+        - citation
+      properties:
+        daysAfter:
+          type: integer
+        anchorFact:
+          type: string
+        citation:
+          $ref: '#/components/schemas/Citation'
+    Requirement:
+      allOf:
+        - $ref: '#/components/schemas/Entity'
+        - type: object
+          required:
+            - code
+            - title
+            - category
+            - explanation
+            - applicabilityRule
+            - evidenceRules
+            - dateRule
+            - citations
+            - status
+            - stepOrder
+          properties:
+            code:
+              type: string
+            title:
+              type: string
+            category:
+              type: string
+            explanation:
+              type: string
+            applicabilityRule:
+              $ref: '#/components/schemas/ApplicabilityRule'
+            evidenceRules:
+              type: array
+              items:
+                $ref: '#/components/schemas/EvidenceRule'
+            dateRule:
+              anyOf:
+                - $ref: '#/components/schemas/DateRule'
+                - type: 'null'
+            citations:
+              type: array
+              items:
+                $ref: '#/components/schemas/Citation'
+            status:
+              type: string
+              enum:
+                - Draft
+                - Submitted
+                - In review
+                - Approved
+                - Returned
+                - Published
+                - Superseded
+                - Archived
+            stepOrder:
+              anyOf:
+                - type: integer
+                - type: 'null'
+    ChecklistItem:
+      allOf:
+        - $ref: '#/components/schemas/BusinessOwned'
+        - type: object
+          required:
+            - requirementId
+            - status
+            - applicability
+            - reasonText
+            - completedAt
+            - history
+          properties:
+            requirementId:
+              type: string
+            status:
+              type: string
+              enum:
+                - Not started
+                - In progress
+                - Evidence required
+                - Completed
+                - Not applicable
+            applicability:
+              type: string
+              enum:
+                - applies
+                - unknown
+                - not_applicable
+            reasonText:
+              type: string
+            completedAt:
+              anyOf:
+                - type: string
+                  format: date
+                - type: 'null'
+            history:
+              type: array
+              items:
+                type: object
+                required:
+                  - id
+                  - at
+                  - text
+                properties:
+                  id:
+                    type: string
+                  at:
+                    type: string
+                    format: date
+                  text:
+                    type: string
+            guidanceUpdated:
+              type: boolean
+    ChecklistEntry:
+      type: object
+      required:
+        - item
+        - requirement
+      properties:
+        item:
+          $ref: '#/components/schemas/ChecklistItem'
+        requirement:
+          $ref: '#/components/schemas/Requirement'
+    EvidenceVersion:
+      type: object
+      required:
+        - id
+        - versionNo
+        - fileName
+        - mimeType
+        - sizeBytes
+        - uploadedAt
+      properties:
+        id:
+          type: string
+        versionNo:
+          type: integer
+        fileName:
+          type: string
+        mimeType:
+          type: string
+        sizeBytes:
+          type: integer
+        uploadedAt:
+          type: string
+          format: date
+    EvidenceDetails:
+      type: object
+      required:
+        - ruleId
+        - title
+        - description
+        - category
+        - referenceNo
+        - issueDate
+        - expiryDate
+      properties:
+        ruleId:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+        referenceNo:
+          type: string
+        issueDate:
+          type: string
+        expiryDate:
+          anyOf:
+            - type: string
+              format: date
+            - type: 'null'
+    Evidence:
+      allOf:
+        - $ref: '#/components/schemas/BusinessOwned'
+        - type: object
+          required:
+            - ruleId
+            - title
+            - description
+            - category
+            - referenceNo
+            - issueDate
+            - expiryDate
+            - checklistItemId
+            - versions
+            - history
+          properties:
+            ruleId:
+              type: string
+            title:
+              type: string
+            description:
+              type: string
+            category:
+              type: string
+            referenceNo:
+              type: string
+            issueDate:
+              type: string
+            expiryDate:
+              anyOf:
+                - type: string
+                  format: date
+                - type: 'null'
+            checklistItemId:
+              type: string
+            versions:
+              type: array
+              items:
+                $ref: '#/components/schemas/EvidenceVersion'
+            history:
+              type: array
+              items:
+                type: object
+                required:
+                  - id
+                  - at
+                  - text
+                properties:
+                  id:
+                    type: string
+                  at:
+                    type: string
+                    format: date
+                  text:
+                    type: string
+    ActionDetails:
+      type: object
+      required:
+        - title
+        - description
+        - priority
+        - startDate
+        - dueDate
+        - requirementId
+        - notes
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+          enum:
+            - High
+            - Medium
+            - Low
+        startDate:
+          anyOf:
+            - type: string
+              format: date
+            - type: 'null'
+        dueDate:
+          anyOf:
+            - type: string
+              format: date
+            - type: 'null'
+        requirementId:
+          anyOf:
+            - type: string
+            - type: 'null'
+        notes:
+          type: string
+    Action:
+      allOf:
+        - $ref: '#/components/schemas/BusinessOwned'
+        - type: object
+          required:
+            - title
+            - description
+            - priority
+            - startDate
+            - dueDate
+            - requirementId
+            - notes
+            - origin
+            - evidenceId
+            - status
+            - completedAt
+          properties:
+            title:
+              type: string
+            description:
+              type: string
+            priority:
+              type: string
+              enum:
+                - High
+                - Medium
+                - Low
+            startDate:
+              anyOf:
+                - type: string
+                  format: date
+                - type: 'null'
+            dueDate:
+              anyOf:
+                - type: string
+                  format: date
+                - type: 'null'
+            requirementId:
+              anyOf:
+                - type: string
+                - type: 'null'
+            notes:
+              type: string
+            origin:
+              type: string
+              enum:
+                - gap
+                - deadline
+                - manual
+            evidenceId:
+              anyOf:
+                - type: string
+                - type: 'null'
+            status:
+              type: string
+              enum:
+                - To do
+                - In progress
+                - Completed
+                - Cancelled
+            completedAt:
+              anyOf:
+                - type: string
+                  format: date
+                - type: 'null'
+    DeadlineDetails:
+      type: object
+      required:
+        - title
+        - dueDate
+        - requirementId
+        - actionId
+      properties:
+        title:
+          type: string
+        dueDate:
+          type: string
+          format: date
+        requirementId:
+          anyOf:
+            - type: string
+            - type: 'null'
+        actionId:
+          anyOf:
+            - type: string
+            - type: 'null'
+    Deadline:
+      allOf:
+        - $ref: '#/components/schemas/BusinessOwned'
+        - type: object
+          required:
+            - title
+            - dueDate
+            - requirementId
+            - actionId
+            - type
+            - evidenceId
+            - citation
+            - done
+          properties:
+            title:
+              type: string
+            dueDate:
+              type: string
+              format: date
+            requirementId:
+              anyOf:
+                - type: string
+                - type: 'null'
+            actionId:
+              anyOf:
+                - type: string
+                - type: 'null'
+            type:
+              type: string
+              enum:
+                - statutory
+                - internal
+            evidenceId:
+              anyOf:
+                - type: string
+                - type: 'null'
+            citation:
+              anyOf:
+                - $ref: '#/components/schemas/Citation'
+                - type: 'null'
+            done:
+              type: boolean
+    NewReminder:
+      type: object
+      required:
+        - targetType
+        - targetId
+        - remindAt
+      properties:
+        targetType:
+          type: string
+          enum:
+            - deadline
+            - action
+            - requirement
+        targetId:
+          type: string
+        remindAt:
+          type: string
+          format: date
+    Reminder:
+      allOf:
+        - $ref: '#/components/schemas/BusinessOwned'
+        - type: object
+          required:
+            - targetType
+            - targetId
+            - remindAt
+            - userId
+            - status
+          properties:
+            targetType:
+              type: string
+            targetId:
+              type: string
+            remindAt:
+              type: string
+              format: date
+            userId:
+              type: string
+            status:
+              type: string
+              enum:
+                - pending
+                - shown
+    Source:
+      allOf:
+        - $ref: '#/components/schemas/Entity'
+        - type: object
+          required:
+            - title
+            - type
+            - authority
+            - officialRef
+            - category
+            - officialUrl
+            - enactmentDate
+            - effectiveDate
+            - fileName
+            - lastReviewedAt
+          properties:
+            title:
+              type: string
+            type:
+              type: string
+              enum:
+                - Act
+                - Regulation
+                - Rule
+                - Gazette
+                - Circular
+                - Guidance
+            authority:
+              type: string
+            officialRef:
+              type: string
+            category:
+              type: string
+            officialUrl:
+              type: string
+            enactmentDate:
+              type: string
+            effectiveDate:
+              type: string
+              format: date
+            fileName:
+              anyOf:
+                - type: string
+                - type: 'null'
+            lastReviewedAt:
+              anyOf:
+                - type: string
+                  format: date
+                - type: 'null'
+    SourceVersion:
+      allOf:
+        - $ref: '#/components/schemas/Entity'
+        - type: object
+          required:
+            - sourceId
+            - versionNo
+            - status
+            - effectiveFrom
+            - submittedBy
+            - reviewedBy
+            - publishedAt
+            - comment
+            - revision
+            - history
+          properties:
+            sourceId:
+              type: string
+            versionNo:
+              type: integer
+            status:
+              type: string
+              enum:
+                - Draft
+                - Submitted
+                - In review
+                - Approved
+                - Returned
+                - Published
+                - Superseded
+                - Archived
+            effectiveFrom:
+              type: string
+              format: date
+            submittedBy:
+              anyOf:
+                - type: string
+                - type: 'null'
+            reviewedBy:
+              anyOf:
+                - type: string
+                - type: 'null'
+            publishedAt:
+              anyOf:
+                - type: string
+                  format: date
+                - type: 'null'
+            comment:
+              anyOf:
+                - type: string
+                - type: 'null'
+            revision:
+              type: integer
+            history:
+              type: array
+              items:
+                type: object
+                required:
+                  - id
+                  - at
+                  - text
+                properties:
+                  id:
+                    type: string
+                  at:
+                    type: string
+                    format: date
+                  text:
+                    type: string
+    Provision:
+      allOf:
+        - $ref: '#/components/schemas/Entity'
+        - type: object
+          required:
+            - versionId
+            - parentId
+            - kind
+            - number
+            - heading
+            - text
+            - order
+          properties:
+            versionId:
+              type: string
+            parentId:
+              anyOf:
+                - type: string
+                - type: 'null'
+            kind:
+              type: string
+              enum:
+                - part
+                - section
+            number:
+              type: string
+            heading:
+              type: string
+            text:
+              type: string
+            order:
+              type: integer
+    KnowledgeSource:
+      type: object
+      required:
+        - source
+        - version
+      properties:
+        source:
+          $ref: '#/components/schemas/Source'
+        version:
+          $ref: '#/components/schemas/SourceVersion'
+    KnowledgeSourceDetail:
+      allOf:
+        - $ref: '#/components/schemas/KnowledgeSource'
+        - type: object
+          required:
+            - versions
+            - provisions
+            - state
+          properties:
+            versions:
+              type: array
+              items:
+                $ref: '#/components/schemas/SourceVersion'
+            provisions:
+              type: array
+              items:
+                $ref: '#/components/schemas/Provision'
+            state:
+              type: string
+              enum:
+                - Current
+                - Amended
+                - Archived
+    ProvisionDetail:
+      allOf:
+        - $ref: '#/components/schemas/KnowledgeSourceDetail'
+        - type: object
+          required:
+            - provision
+          properties:
+            provision:
+              $ref: '#/components/schemas/Provision'
+    SearchResult:
+      type: object
+      required:
+        - source
+        - provision
+      properties:
+        source:
+          $ref: '#/components/schemas/Source'
+        provision:
+          anyOf:
+            - $ref: '#/components/schemas/Provision'
+            - type: 'null'
+    Template:
+      allOf:
+        - $ref: '#/components/schemas/Entity'
+        - type: object
+          required:
+            - title
+            - sourceId
+            - businessTypes
+            - requirementIds
+            - versionNo
+            - versionDate
+            - fileName
+            - status
+            - comment
+            - replacesId
+          properties:
+            title:
+              type: string
+            sourceId:
+              type: string
+            businessTypes:
+              type: array
+              items:
+                type: string
+            requirementIds:
+              type: array
+              items:
+                type: string
+            versionNo:
+              type: integer
+            versionDate:
+              type: string
+              format: date
+            fileName:
+              type: string
+            status:
+              type: string
+              enum:
+                - Draft
+                - Submitted
+                - In review
+                - Approved
+                - Returned
+                - Published
+                - Superseded
+                - Archived
+            comment:
+              anyOf:
+                - type: string
+                - type: 'null'
+            submittedBy:
+              anyOf:
+                - type: string
+                - type: 'null'
+            replacesId:
+              anyOf:
+                - type: string
+                - type: 'null'
+    Conversation:
+      allOf:
+        - $ref: '#/components/schemas/BusinessOwned'
+        - type: object
+          required:
+            - title
+            - archivedAt
+            - pinned
+            - lastMessageAt
+          properties:
+            title:
+              type: string
+            archivedAt:
+              anyOf:
+                - type: string
+                  format: date
+                - type: 'null'
+            pinned:
+              type: boolean
+            lastMessageAt:
+              type: string
+    Message:
+      allOf:
+        - $ref: '#/components/schemas/BusinessOwned'
+        - type: object
+          required:
+            - conversationId
+            - role
+            - content
+            - status
+            - citations
+          properties:
+            conversationId:
+              type: string
+            role:
+              type: string
+              enum:
+                - user
+                - assistant
+            content:
+              type: string
+            status:
+              type: string
+              enum:
+                - streaming
+                - done
+                - failed
+                - not_available
+            citations:
+              type: array
+              items:
+                $ref: '#/components/schemas/DatedCitation'
+            facts:
+              type: array
+              items:
+                type: string
+            requirementId:
+              anyOf:
+                - type: string
+                - type: 'null'
+    Question:
+      type: object
+      required:
+        - conversationId
+        - question
+        - requirementId
+      properties:
+        conversationId:
+          anyOf:
+            - type: string
+            - type: 'null'
+        question:
+          type: string
+          maxLength: 1000
+        requirementId:
+          anyOf:
+            - type: string
+            - type: 'null'
+        localHour:
+          type: integer
+          minimum: 0
+          maximum: 23
+    FeedbackInput:
+      type: object
+      required:
+        - comment
+      properties:
+        rating:
+          anyOf:
+            - type: string
+              enum:
+                - helpful
+                - not_helpful
+            - type: 'null'
+        issueType:
+          anyOf:
+            - type: string
+            - type: 'null'
+        comment:
+          type: string
+    Feedback:
+      allOf:
+        - $ref: '#/components/schemas/BusinessOwned'
+        - type: object
+          required:
+            - messageId
+            - rating
+            - issueType
+            - comment
+            - status
+          properties:
+            messageId:
+              type: string
+            rating:
+              anyOf:
+                - type: string
+                - type: 'null'
+            issueType:
+              anyOf:
+                - type: string
+                - type: 'null'
+            comment:
+              type: string
+            status:
+              type: string
+              enum:
+                - open
+                - resolved
+    RequirementDraft:
+      allOf:
+        - $ref: '#/components/schemas/Requirement'
+        - type: object
+          required:
+            - versionId
+            - basedOn
+          properties:
+            versionId:
+              type: string
+            basedOn:
+              anyOf:
+                - type: string
+                - type: 'null'
+    RequirementInput:
+      type: object
+      required:
+        - title
+        - category
+        - explanation
+        - applicabilityRule
+        - evidenceRules
+        - dateRule
+        - provisionIds
+      properties:
+        title:
+          type: string
+        category:
+          type: string
+        explanation:
+          type: string
+        applicabilityRule:
+          $ref: '#/components/schemas/ApplicabilityRule'
+        evidenceRules:
+          type: array
+          items:
+            type: object
+            required:
+              - description
+              - required
+            properties:
+              id:
+                type: string
+              description:
+                type: string
+              required:
+                type: boolean
+        dateRule:
+          anyOf:
+            - type: object
+              required:
+                - daysAfter
+                - anchorFact
+                - provisionId
+              properties:
+                daysAfter:
+                  type: integer
+                anchorFact:
+                  type: string
+                provisionId:
+                  type: string
+            - type: 'null'
+        provisionIds:
+          type: array
+          items:
+            type: string
+          minItems: 1
+    SourceDetails:
+      type: object
+      required:
+        - title
+        - type
+        - authority
+        - officialRef
+        - category
+        - officialUrl
+        - enactmentDate
+        - effectiveDate
+      properties:
+        title:
+          type: string
+        type:
+          type: string
+          enum:
+            - Act
+            - Regulation
+            - Rule
+            - Gazette
+            - Circular
+            - Guidance
+        authority:
+          type: string
+        officialRef:
+          type: string
+        category:
+          type: string
+        officialUrl:
+          type: string
+        enactmentDate:
+          type: string
+        effectiveDate:
+          type: string
+          format: date
+    CuratorSource:
+      type: object
+      required:
+        - source
+        - versions
+      properties:
+        source:
+          $ref: '#/components/schemas/Source'
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/SourceVersion'
+    CuratorSourceDetail:
+      allOf:
+        - $ref: '#/components/schemas/CuratorSource'
+        - type: object
+          required:
+            - provisions
+            - requirements
+          properties:
+            provisions:
+              type: array
+              items:
+                $ref: '#/components/schemas/Provision'
+            requirements:
+              type: array
+              items:
+                $ref: '#/components/schemas/RequirementDraft'
+    TemplateDetails:
+      type: object
+      required:
+        - title
+        - sourceId
+        - businessTypes
+        - requirementIds
+      properties:
+        title:
+          type: string
+        sourceId:
+          type: string
+        businessTypes:
+          type: array
+          items:
+            type: string
+        requirementIds:
+          type: array
+          items:
+            type: string
+    IssueReport:
+      type: object
+      required:
+        - id
+        - createdAt
+        - question
+        - answer
+        - citations
+        - issueType
+        - comment
+        - status
+      properties:
+        id:
+          type: string
+        createdAt:
+          type: string
+        question:
+          type: string
+        answer:
+          type: string
+        citations:
+          type: array
+          items:
+            $ref: '#/components/schemas/DatedCitation'
+        issueType:
+          type: string
+        comment:
+          type: string
+        status:
+          type: string
+          enum:
+            - open
+            - resolved
+    QueuedVersion:
+      type: object
+      required:
+        - source
+        - version
+        - own
+      properties:
+        source:
+          $ref: '#/components/schemas/Source'
+        version:
+          $ref: '#/components/schemas/SourceVersion'
+        own:
+          type: boolean
+    QueuedTemplate:
+      type: object
+      required:
+        - template
+        - own
+      properties:
+        template:
+          $ref: '#/components/schemas/Template'
+        own:
+          type: boolean
+    SourceQueue:
+      type: object
+      required:
+        - waiting
+        - published
+        - templates
+        - publishedTemplates
+      properties:
+        waiting:
+          type: array
+          items:
+            $ref: '#/components/schemas/QueuedVersion'
+        published:
+          type: array
+          items:
+            $ref: '#/components/schemas/QueuedVersion'
+        templates:
+          type: array
+          items:
+            $ref: '#/components/schemas/QueuedTemplate'
+        publishedTemplates:
+          type: array
+          items:
+            $ref: '#/components/schemas/QueuedTemplate'
+    VersionReview:
+      allOf:
+        - $ref: '#/components/schemas/QueuedVersion'
+        - type: object
+          required:
+            - provisions
+            - requirements
+            - live
+          properties:
+            provisions:
+              type: array
+              items:
+                $ref: '#/components/schemas/Provision'
+            requirements:
+              type: array
+              items:
+                $ref: '#/components/schemas/RequirementDraft'
+            live:
+              anyOf:
+                - type: object
+                  required:
+                    - version
+                    - provisions
+                  properties:
+                    version:
+                      $ref: '#/components/schemas/SourceVersion'
+                    provisions:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/Provision'
+                - type: 'null'
+    QueuedEvidence:
+      type: object
+      required:
+        - evidence
+        - businessName
+        - requirementTitle
+        - own
+      properties:
+        evidence:
+          $ref: '#/components/schemas/Evidence'
+        businessName:
+          type: string
+        requirementTitle:
+          type: string
+        own:
+          type: boolean
+    EvidenceReview:
+      allOf:
+        - $ref: '#/components/schemas/QueuedEvidence'
+        - type: object
+          required:
+            - rules
+          properties:
+            rules:
+              type: array
+              items:
+                $ref: '#/components/schemas/EvidenceRule'
+    AuditEntry:
+      allOf:
+        - $ref: '#/components/schemas/Entity'
+        - type: object
+          required:
+            - actorId
+            - role
+            - action
+            - entityType
+            - entityId
+            - label
+            - businessId
+          properties:
+            actorId:
+              type: string
+            role:
+              type: string
+              enum:
+                - OWNER
+                - CURATOR
+                - ADMIN
+            action:
+              type: string
+            entityType:
+              type: string
+              enum:
+                - source_version
+                - template
+                - evidence
+                - requirement
+            entityId:
+              type: string
+            label:
+              type: string
+            businessId:
+              anyOf:
+                - type: string
+                - type: 'null'

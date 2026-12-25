@@ -1,0 +1,81 @@
+# The whole Legal module on one PC, with demo data. From legal-backend:
+#   docker compose -f docker-compose.demo.yml up --build -d --wait
+# Then open http://localhost:3200/legal. Stop it with "down"; "down -v" also
+# deletes the demo's data.
+#
+# NOT for a public server: the sign-in is a stand-in. Every port below is open to
+# this PC only. Its database is separate from your development one.
+#
+# Settings start with DEMO_ so that nothing in your .env is picked up by accident.
+name: nova-legal-demo
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: legal
+      POSTGRES_PASSWORD: legal_demo_only
+      POSTGRES_DB: legal
+    # The backend's port. It is listed here because the backend shares this
+    # container's network.
+    ports:
+      - "127.0.0.1:4200:4000"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U legal -d legal"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: .
+    # The database is then at 127.0.0.1, which the demo seed insists on: it
+    # refuses to add demo rows to a database anywhere else.
+    network_mode: "service:postgres"
+    environment:
+      HOST: 0.0.0.0
+      PORT: "4000"
+      DATABASE_URL: postgresql://legal:legal_demo_only@127.0.0.1:5432/legal
+      REDIS_URL: redis://redis:6379
+      AUTH_MODE: dev
+      FRONTEND_ORIGINS: http://localhost:3200,http://127.0.0.1:3200
+      # "demo" sends nothing anywhere.
+      LLM_PROVIDER: ${DEMO_LLM_PROVIDER:-demo}
+      GEMINI_API_KEY: ${DEMO_GEMINI_API_KEY:-}
+    volumes:
+      - uploads:/app/storage
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+
+  frontend:
+    build:
+      context: ../legal-frontend
+      args:
+        NEXT_PUBLIC_API_URL: http://127.0.0.1:4200
+    ports:
+      - "127.0.0.1:3200:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
+  uploads:
