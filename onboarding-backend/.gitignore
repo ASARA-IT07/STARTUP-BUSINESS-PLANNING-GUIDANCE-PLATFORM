@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+
+# Settings with secrets: commit .env.example instead.
+.env
+.env.*
+!.env.example
+
+# Made by "prisma generate" from prisma/schema.prisma.
+src/generated/
