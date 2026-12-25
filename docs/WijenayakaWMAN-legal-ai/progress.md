@@ -1,6 +1,9 @@
 # Legal module progress
 
-Last updated: 22 December 2026. Branch: `feature/legal-srs-roles` (from `feature/legal-backend`, not pushed).
+Last updated: 25 December 2026. Branch: `feature/legal-srs-roles` (pushed; PR #22 is open against `main`).
+
+## Repository hygiene (25 December 2026)
+- Added the repository-root `.gitignore` for dependencies, build output, local environment files, and other generated files. Previously staged generated files and `backend/.env` were unstaged; local copies were preserved.
 
 ## SRS roles change (21 to 22 December 2026)
 - Roles are now exactly OWNER, CURATOR, ADMIN (System Administrator). REVIEWER is renamed ADMIN; COMPLIANCE_REVIEWER and the whole evidence-review feature are removed (BR-37). The owner confirms every requirement. A guest gets 401 on every Legal route.
