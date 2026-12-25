@@ -1,7 +1,9 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
+import { Public } from '@nestjs/authentication';
 import { PrismaService } from '../database/prisma.service.js';
 
-// GET /health: is the server up, and can it reach the database?
+// GET /health: is the server up, and can it reach the database? Needs no sign-in.
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(private readonly prisma: PrismaService) {}

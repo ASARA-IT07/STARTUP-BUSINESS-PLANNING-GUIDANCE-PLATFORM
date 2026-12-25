@@ -68,9 +68,26 @@ src/health/                 GET /health
 src/generated/              made by "prisma generate" (not committed)
 ```
 
+## Endpoints
+
+Every route needs `Authorization: Bearer <accessToken>` unless marked public.
+
+| Route | | What it does |
+|---|---|---|
+| `GET /health` | public | Server and database status |
+| `POST /auth/signup` | public | `{ fullName, email, password, businessName?, region? }` → 201 `{ accessToken, expiresIn, user }`. Also creates the business and default preferences. 409 if the email is taken |
+| `POST /auth/login` | public | `{ email, password }` → 200 `{ accessToken, expiresIn, user }`, or 401 "Wrong email or password" |
+| `POST /auth/logout` | | 204. The frontend deletes its token (tokens can't be cancelled on the server yet) |
+| `GET /me` | | The signed-in user |
+
+- Passwords are hashed with scrypt; a wrong password and an unknown email get the same answer in the same time.
+- Tokens are JWTs (HS256) signed with `JWT_SECRET`, valid for `JWT_TTL` (12h). The token's `sub` is the user id: teammates' backends can check tokens with the same secret.
+- The `/auth` routes allow 10 requests a minute per IP (then 429).
+- No refresh tokens yet: after 12 hours the user logs in again.
+
 ## Still to build
 
-1. Auth: sign up, log in, log out, the signed-in user (`/auth/*`, `/me`)
+1. ~~Auth: sign up, log in, log out, the signed-in user~~ (done)
 2. Onboarding progress: `GET/PUT /onboarding/progress`
 3. Business and preferences: `GET/PUT /business`, `GET/PUT /me/preferences`
 4. Switch `frontend/src/lib/onboarding` from localStorage to these endpoints

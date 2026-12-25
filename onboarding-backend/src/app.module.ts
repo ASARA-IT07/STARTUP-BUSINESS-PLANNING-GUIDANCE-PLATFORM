@@ -1,11 +1,35 @@
-import { Module } from '@nestjs/common';
-import { ConfigModule } from './config/config.module.js';
+import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
+import { APP_PIPE } from '@nestjs/core';
+import { AuthenticationModule } from '@nestjs/authentication';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { AuthModule } from './auth/auth.module.js';
+import { ENV, ConfigModule } from './config/config.module.js';
+import type { Env } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthController } from './health/health.controller.js';
+import { MeController } from './me/me.controller.js';
 
-// The root module. Feature modules (auth, onboarding progress, preferences) are added here.
+// The root module. Every route needs a valid sign-in token unless it is marked @Public().
 @Module({
-  imports: [ConfigModule, DatabaseModule],
-  controllers: [HealthController],
+  imports: [
+    ConfigModule,
+    DatabaseModule,
+    AuthenticationModule.forRootAsync({
+      inject: [ENV],
+      useFactory: (env: Env) => ({
+        accessToken: { key: env.JWT_SECRET, ttl: env.JWT_TTL },
+        // No refresh tokens yet: they need their own table. Users sign in again after JWT_TTL.
+        refreshToken: false,
+      }),
+    }),
+    // Used by the auth routes: 10 requests a minute per IP.
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 10 }]),
+    AuthModule,
+  ],
+  controllers: [HealthController, MeController],
+  providers: [
+    // Checks request bodies against their Zod schema (@Body({ schema })): a bad body is a 400.
+    { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
+  ],
 })
 export class AppModule {}
