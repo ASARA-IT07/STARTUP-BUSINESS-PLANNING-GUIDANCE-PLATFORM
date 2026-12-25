@@ -1,6 +1,7 @@
-import Sidebar from "@/components/sidebar/Sidebar-prod-servs";
+import Sidebar from "@/components/sidebar/Sidebar";
 import TopNavbar from "@/components/TopNavbar";
-import { ArrowLeft, ChevronDown } from "lucide-react";
+import Link from "next/link";
+import { ArrowLeft, ChevronDown, Link as LinkIcon} from "lucide-react";
 
 export default function AddServicePage() {
   return (
@@ -22,10 +23,10 @@ export default function AddServicePage() {
                 </h1>   
               </div>
 
-              <button className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-[11px] font-medium text-gray-800">
+              <Link href="/prod-servs/view-services" className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-[11px] font-medium text-gray-800">
                 <ArrowLeft size={12} />
                 Back to Services
-              </button>
+              </Link>
             </header>
 
             {/* Form + summary */}
@@ -218,9 +219,9 @@ export default function AddServicePage() {
 
             {/* Bottom buttons */}
             <div className="mt-5 flex justify-end gap-3">
-              <button className="rounded-lg border border-gray-300 bg-white px-8 py-2.5 text-[11px] font-semibold text-gray-800">
+              <Link href="/prod-servs/view-services" className="rounded-lg border border-gray-300 bg-white px-8 py-2.5 text-[11px] font-semibold text-gray-800">
                 Cancel
-              </button>
+              </Link>
               <button className="rounded-lg bg-[#1f5136] px-8 py-2.5 text-[11px] font-semibold text-white">
                 Save Service
               </button>

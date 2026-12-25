@@ -1,5 +1,6 @@
-import Sidebar from "@/components/sidebar/Sidebar-prod-servs";
+import Sidebar from "@/components/sidebar/Sidebar";
 import TopNavbar from "@/components/TopNavbar";
+import Link from "next/link";
 import {
   Check,
   ChevronDown,
@@ -54,10 +55,10 @@ export default function ServicesPage() {
                 </p>
               </div>
 
-              <button className="flex items-center gap-2 rounded-lg bg-[#1f5136] px-6 py-3 text-[12px] font-semibold text-white">
+              <Link href="/prod-servs/add-new-service" className="flex items-center gap-2 rounded-lg bg-[#1f5136] px-6 py-3 text-[12px] font-semibold text-white">
                 <Plus size={14} />
                 Add New
-              </button>
+              </Link>
             </header>
 
             {/* Tabs */}
@@ -66,9 +67,9 @@ export default function ServicesPage() {
                 <button className="rounded-lg px-6 py-2 text-[11px] font-semibold text-[#1f4d36]">
                   All
                 </button>
-                <button className="rounded-lg px-6 py-2 text-[11px] font-semibold text-[#1f4d36]">
+                <Link href="/prod-servs/view-products" className="rounded-lg px-6 py-2 text-[11px] font-semibold text-[#1f4d36]">
                   Products
-                </button>
+                </Link>
                 <button className="rounded-lg bg-[#1f5136] px-6 py-2 text-[11px] font-semibold text-white">
                   Services
                 </button>

@@ -4,7 +4,7 @@ import { RequireSignIn } from "@/components/onboarding/require-sign-in";
 import { useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import Sidebar from "@/components/sidebar/Sidebar-dashboard";
+import Sidebar from "@/components/sidebar/Sidebar";
 import TopNavbar from "@/components/TopNavbar-onboarding";
 import { loadProgress, pageAfterLogin } from "@/lib/onboarding/progress";
 import { buildDashboard } from "@/lib/onboarding/dashboard";
