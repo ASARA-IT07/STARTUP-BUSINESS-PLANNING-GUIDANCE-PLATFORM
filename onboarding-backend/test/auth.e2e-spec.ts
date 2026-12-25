@@ -11,7 +11,7 @@ import { PrismaService } from '../src/database/prisma.service.js';
 describe('Auth (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
-  const email = `e2e-${Date.now()}@example.com`;
+  const email = `e2e-auth-${Date.now()}@example.com`;
   const password = 'correct horse battery';
   let token = '';
 
@@ -27,7 +27,7 @@ describe('Auth (e2e)', () => {
   });
 
   afterAll(async () => {
-    await prisma.user.deleteMany({ where: { email: { startsWith: 'e2e-' } } });
+    await prisma.user.deleteMany({ where: { email: { startsWith: 'e2e-auth-' } } });
     await app.close();
   });
 
@@ -62,7 +62,7 @@ describe('Auth (e2e)', () => {
     const wrongPassword = await http().post('/auth/login').send({ email, password: 'nope-nope' }).expect(401);
     const unknownEmail = await http()
       .post('/auth/login')
-      .send({ email: 'e2e-nobody@example.com', password })
+      .send({ email: 'e2e-auth-nobody@example.com', password })
       .expect(401);
     expect(wrongPassword.body).toEqual(unknownEmail.body);
   });

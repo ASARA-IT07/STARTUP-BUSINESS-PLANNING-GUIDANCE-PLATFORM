@@ -21,6 +21,7 @@ docker run -d --name onboarding-postgres \
   --restart unless-stopped postgres:17
 
 npm run db:deploy                # create the tables
+npm run db:seed                  # add the demo account: kasun@gmail.com / asara1234
 npm run start:dev                # server with auto-restart
 ```
 
@@ -32,6 +33,7 @@ Check it: open http://127.0.0.1:4100/health, which shows `{"status":"ok","databa
 |---|---|
 | `npm run start:dev` | Run the server, restarting on every save |
 | `npm run db:migrate -- --name <what-changed>` | After editing `prisma/schema.prisma`: make and apply a migration |
+| `npm run db:seed` | Add (or reset) the demo account `kasun@gmail.com` / `asara1234` |
 | `npm run db:studio` | Browse and edit the tables in the browser |
 | `npm run typecheck` / `npm run lint` | Check the code |
 | `npm run test:e2e` | End-to-end tests (needs the database running) |
@@ -78,7 +80,12 @@ Every route needs `Authorization: Bearer <accessToken>` unless marked public.
 | `POST /auth/signup` | public | `{ fullName, email, password, businessName?, region? }` → 201 `{ accessToken, expiresIn, user }`. Also creates the business and default preferences. 409 if the email is taken |
 | `POST /auth/login` | public | `{ email, password }` → 200 `{ accessToken, expiresIn, user }`, or 401 "Wrong email or password" |
 | `POST /auth/logout` | | 204. The frontend deletes its token (tokens can't be cancelled on the server yet) |
-| `GET /me` | | The signed-in user |
+| `GET /me` | | The signed-in user, with `business: { id, name }`. Other modules use these ids |
+| `PATCH /me` | | Settings → Profile. Any of `{ fullName, email, businessName, phone, region }`; empty phone/region clears it. 409 if the email is taken |
+| `GET /me/export` | | Settings → Download my data: profile, business, progress, preferences (never the password) |
+| `DELETE /me` | | Settings → Delete account: 204, removes the account and everything saved for it |
+| `GET /onboarding/progress` | | `{ answers, currentId, completed, completedAt, updatedAt }`, or 404 if nothing is saved yet |
+| `PUT /onboarding/progress` | | `{ answers, currentId, completed? }`: replaces the saved progress (same shape as the frontend's `saveProgress()`). `completed: true` on Review; leaving it out marks it unfinished again |
 
 - Passwords are hashed with scrypt; a wrong password and an unknown email get the same answer in the same time.
 - Tokens are JWTs (HS256) signed with `JWT_SECRET`, valid for `JWT_TTL` (12h). The token's `sub` is the user id: teammates' backends can check tokens with the same secret.
@@ -88,6 +95,7 @@ Every route needs `Authorization: Bearer <accessToken>` unless marked public.
 ## Still to build
 
 1. ~~Auth: sign up, log in, log out, the signed-in user~~ (done)
-2. Onboarding progress: `GET/PUT /onboarding/progress`
-3. Business and preferences: `GET/PUT /business`, `GET/PUT /me/preferences`
-4. Switch `frontend/src/lib/onboarding` from localStorage to these endpoints
+2. ~~Onboarding progress: `GET/PUT /onboarding/progress`~~ (done)
+3. ~~Profile, business name, export, delete account~~ (done)
+4. Preferences (colour theme, dashboard layout): `GET/PUT /me/preferences` (the table exists; on hold)
+5. Switch `frontend/src/lib/onboarding` from localStorage to these endpoints
