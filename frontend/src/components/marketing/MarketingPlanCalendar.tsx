@@ -350,12 +350,12 @@ export default function MarketingPlanCalendar({
     return tierSum;
   }, [channelAllocations, monthlyBudget, preferredChannels]);
 
+  const hasSavedTasks = actionPlanRaw !== "";
   const defaultRecommendedTasks = useMemo(
-    () => createRecommendedTasks(monthlyBudget, preferredChannels, channelAllocations),
-    [monthlyBudget, preferredChannels, channelAllocations]
+    () => hasSavedTasks ? [] : createRecommendedTasks(monthlyBudget, preferredChannels, channelAllocations),
+    [channelAllocations, hasSavedTasks, monthlyBudget, preferredChannels]
   );
 
-  const hasSavedTasks = actionPlanRaw !== "";
   const tasks = useMemo(() => {
     if (!hasSavedTasks) return defaultRecommendedTasks;
     return parseActionPlanTasks(actionPlanRaw);
@@ -377,14 +377,25 @@ export default function MarketingPlanCalendar({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [modalOpen]);
 
-  const completedTasks = tasks.filter((task) => task.completed);
-  const completedCount = completedTasks.length;
-  const totalCount = tasks.length;
-  const completionPercent =
-    totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0;
-
-  const totalPlannedBudget = tasks.reduce((sum, task) => sum + task.budget, 0);
-  const spentBudget = completedTasks.reduce((sum, task) => sum + task.budget, 0);
+  const { completedCount, totalCount, completionPercent, totalPlannedBudget, spentBudget } = useMemo(() => {
+    let completedCount = 0;
+    let totalPlannedBudget = 0;
+    let spentBudget = 0;
+    for (const task of tasks) {
+      totalPlannedBudget += task.budget;
+      if (!task.completed) continue;
+      completedCount += 1;
+      spentBudget += task.budget;
+    }
+    const totalCount = tasks.length;
+    return {
+      completedCount,
+      totalCount,
+      completionPercent: totalCount > 0 ? Math.round((completedCount / totalCount) * 100) : 0,
+      totalPlannedBudget,
+      spentBudget,
+    };
+  }, [tasks]);
   const availableBalance = Math.max(0, allocatedTotal - spentBudget);
 
   const getChannelAssignedTotal = (channel: ChannelId, excludeTaskId?: string | null) =>

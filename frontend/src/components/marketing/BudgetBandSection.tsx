@@ -10,9 +10,9 @@ interface BudgetBandSectionProps {
 }
 
 const BANDS: { band: BudgetBand; label: string; range: string }[] = [
-  { band: "Low", label: "Starter", range: "LKR 10,000–24,000" },
-  { band: "Medium", label: "Growing", range: "LKR 25,000–99,000" },
-  { band: "High", label: "Expanded", range: "LKR 100,000+" },
+  { band: "Low", label: "Low", range: "LKR 10,000–24,999" },
+  { band: "Medium", label: "Medium", range: "LKR 25,000–99,999" },
+  { band: "High", label: "High", range: "LKR 100,000–150,000" },
 ];
 
 function getBudgetBand(amount: number): BudgetBand {
@@ -22,7 +22,7 @@ function getBudgetBand(amount: number): BudgetBand {
 }
 
 function formatBudget(amount: number) {
-  return `LKR ${amount.toLocaleString("en-LK")}${amount >= 100_000 ? "+" : ""}`;
+  return `LKR ${amount.toLocaleString("en-LK")}`;
 }
 
 export default function BudgetBandSection({ monthlyBudget, onBudgetChange, hasSetBudget }: BudgetBandSectionProps) {
@@ -45,15 +45,17 @@ export default function BudgetBandSection({ monthlyBudget, onBudgetChange, hasSe
           id="monthly-marketing-budget"
           type="range"
           min={10_000}
-          max={100_000}
-          step={1_000}
+          max={150_000}
+          step={5_000}
           value={monthlyBudget}
           onChange={(event) => onBudgetChange(Number(event.target.value))}
           aria-valuetext={`${formatBudget(monthlyBudget)} per month`}
           className="h-3 w-full cursor-pointer appearance-none rounded-full bg-[#dbe7dc] accent-[#2f6b4f] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#d7ead8]"
         />
-        <div className="mt-2 flex justify-between text-[12px] font-medium text-[#78877e]">
-          <span>LKR 10,000</span><span>LKR 50,000</span><span>LKR 100,000+</span>
+        <div className="relative mt-2 h-5 text-[12px] font-medium text-[#78877e]">
+          <span className="absolute left-0">LKR 10,000</span>
+          <span className="absolute -translate-x-1/2" style={{ left: `${((80_000 - 10_000) / (150_000 - 10_000)) * 100}%` }}>LKR 80,000</span>
+          <span className="absolute right-0">LKR 150,000</span>
         </div>
       </div>
 
@@ -69,7 +71,7 @@ export default function BudgetBandSection({ monthlyBudget, onBudgetChange, hasSe
                 className={`rounded-xl border px-3.5 py-2 transition-all ${
                   isSelected
                     ? "border-[#2f6b4f] bg-[#edf6ef] ring-2 ring-[#2f6b4f]/15 shadow-sm"
-                    : "border-[#e0e8e1] bg-white"
+                    : "border-[#e0e8e1] bg-white/55 opacity-55"
                 }`}
               >
                 <span className="text-[12px] font-semibold text-[#294638]">{label}</span>

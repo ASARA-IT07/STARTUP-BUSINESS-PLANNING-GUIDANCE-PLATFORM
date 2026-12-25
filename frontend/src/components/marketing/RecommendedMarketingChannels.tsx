@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, Check, ChevronRight, ShieldCheck, X } from "lucide-react";
 
 type BudgetTier = "Starter" | "Growing" | "Expanded";
@@ -250,8 +250,8 @@ const CHANNELS: Record<ChannelId, ChannelConfig> = {
 
 const CHANNELS_BY_TIER: Record<BudgetTier, ChannelId[]> = {
   Starter: ["Facebook", "Instagram", "WhatsApp", "Google Search"],
-  Growing: ["Facebook", "Instagram", "Google Search", "WhatsApp"],
-  Expanded: ["Google Search", "Facebook", "Instagram", "TikTok"],
+  Growing: ["Facebook", "Instagram", "WhatsApp", "Google Search"],
+  Expanded: ["Facebook", "Instagram", "WhatsApp", "Google Search", "TikTok", "YouTube"],
 };
 
 function normaliseAllocations(value: unknown): ChannelAllocations {
@@ -270,11 +270,12 @@ function createDefaultAllocations(tier: BudgetTier, total: number): ChannelAlloc
   const result = { ...EMPTY_ALLOCATIONS };
   const channels = CHANNELS_BY_TIER[tier];
   const amount = Math.max(0, Math.floor(total));
+  const totalWeight = channels.reduce((sum, id) => sum + CHANNELS[id].share[tier], 0);
   let distributed = 0;
   channels.forEach((id, index) => {
     const value = index === channels.length - 1
       ? amount - distributed
-      : Math.round(amount * CHANNELS[id].share[tier] / 100);
+      : Math.round(amount * CHANNELS[id].share[tier] / totalWeight);
     result[id] = value;
     distributed += value;
   });
@@ -298,14 +299,23 @@ function persistChannelAllocations(
   announce = true,
 ) {
   const total = Math.min(monthlyBudget, totalForChannels(allocations, channelIds));
+  const mix = JSON.stringify({ budget: monthlyBudget, allocations });
+  const allocationsJson = JSON.stringify(allocations);
+  const totalText = String(total);
+  let changed = true;
   try {
-    window.localStorage.setItem(CHANNEL_MIX_STORAGE_KEY, JSON.stringify({ budget: monthlyBudget, allocations }));
-    window.localStorage.setItem(ALLOCATIONS_STORAGE_KEY, JSON.stringify(allocations));
-    window.localStorage.setItem(ALLOCATED_BUDGET_STORAGE_KEY, String(total));
+    changed = window.localStorage.getItem(CHANNEL_MIX_STORAGE_KEY) !== mix
+      || window.localStorage.getItem(ALLOCATIONS_STORAGE_KEY) !== allocationsJson
+      || window.localStorage.getItem(ALLOCATED_BUDGET_STORAGE_KEY) !== totalText;
+    if (changed) {
+      window.localStorage.setItem(CHANNEL_MIX_STORAGE_KEY, mix);
+      window.localStorage.setItem(ALLOCATIONS_STORAGE_KEY, allocationsJson);
+      window.localStorage.setItem(ALLOCATED_BUDGET_STORAGE_KEY, totalText);
+    }
   } catch {
     // The allocation stays editable in memory if browser storage is unavailable.
   }
-  if (announce) {
+  if (announce && changed) {
     window.dispatchEvent(new CustomEvent(ALLOCATION_CHANGE_EVENT, { detail: { source: "channel-mix" } }));
   }
 }
@@ -366,6 +376,7 @@ export default function RecommendedMarketingChannels({
   const [allocationChannel, setAllocationChannel] = useState<ChannelId | null>(null);
   const [allocationDraft, setAllocationDraft] = useState("");
   const [allocationError, setAllocationError] = useState("");
+  const previousBudget = useRef(monthlyBudget);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -385,9 +396,10 @@ export default function RecommendedMarketingChannels({
   }, [selectedChannels, tier]);
 
   useEffect(() => {
+    const budgetChanged = previousBudget.current !== monthlyBudget;
+    previousBudget.current = monthlyBudget;
     const timer = window.setTimeout(() => {
       let next: ChannelAllocations | null = null;
-      let targetTotal = monthlyBudget;
       try {
         const savedMix = window.localStorage.getItem(CHANNEL_MIX_STORAGE_KEY);
         if (savedMix) {
@@ -401,10 +413,11 @@ export default function RecommendedMarketingChannels({
           }
         }
 
-        if (!next) {
+        if (!next && !budgetChanged) {
           const storedTotal = window.localStorage.getItem(ALLOCATED_BUDGET_STORAGE_KEY);
           if (storedTotal !== null && Number.isFinite(Number(storedTotal))) {
-            targetTotal = Math.max(0, Math.min(monthlyBudget, Number(storedTotal)));
+            const targetTotal = Math.max(0, Math.min(monthlyBudget, Number(storedTotal)));
+            next = createDefaultAllocations(tier, targetTotal);
           } else {
             const legacy = window.localStorage.getItem(ALLOCATIONS_STORAGE_KEY);
             if (legacy) {
@@ -418,10 +431,10 @@ export default function RecommendedMarketingChannels({
         // Use the budget-band defaults if saved data is invalid or unavailable.
       }
 
-      if (!next) next = createDefaultAllocations(tier, targetTotal);
+      if (!next) next = createDefaultAllocations(tier, monthlyBudget);
       setAllocations(next);
       setAllocationsReady(true);
-      persistChannelAllocations(next, monthlyBudget, channelIds);
+      persistChannelAllocations(next, monthlyBudget, channelIds, false);
     }, 0);
     return () => window.clearTimeout(timer);
   }, [channelIds, monthlyBudget, tier]);

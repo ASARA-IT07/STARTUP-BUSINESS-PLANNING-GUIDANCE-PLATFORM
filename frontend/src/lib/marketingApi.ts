@@ -7,6 +7,7 @@ export const API_BASE_URL =
 export const BudgetBandSchema = z.enum(["Low", "Medium", "High"]);
 
 export const PlanPayloadSchema = z.object({
+  founderId: z.string().trim().min(1).optional(),
   vision: z.string().trim().min(1),
   mission: z.string().trim().min(1),
   ageRange: z.string().trim().min(1),
@@ -34,8 +35,83 @@ export interface BackendPlanResponse {
   monthlyBudget: number;
 }
 
+export interface SavedPlan extends BackendPlanResponse {
+  vision: string;
+  mission: string;
+  ageRange: string;
+  location: string;
+  incomeLevel: string;
+  selectedProblems: string[];
+  selectedPlatforms: string[];
+  status: string;
+  channels: Array<{
+    channelKey: string;
+    name: string;
+    category: "organic" | "paid" | "retention" | "brand";
+    description: string;
+    allocatedAmount: number;
+    sharePercent: number;
+  }>;
+  tasks: Array<{
+    channelKey: string;
+    weekIndex: number;
+    dayIndex: number;
+    title: string;
+    description: string;
+    budget: number;
+    completed: boolean;
+  }>;
+}
+
+export async function fetchLatestMarketingPlan(founderId: string): Promise<SavedPlan | null> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/plans?founderId=${encodeURIComponent(founderId)}`);
+    if (!response.ok) return null;
+    const plans = (await response.json()) as SavedPlan[];
+    return plans[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveMarketingWorkspace(
+  planId: string,
+  workspace: {
+    channels: Array<{
+      channelKey: string;
+      name: string;
+      category: "organic" | "paid" | "retention" | "brand";
+      description: string;
+      allocatedAmount: number;
+      sharePercent: number;
+      isRecommended: boolean;
+    }>;
+    tasks: Array<{
+      channelKey: string;
+      weekIndex: number;
+      dayIndex: number;
+      title: string;
+      description: string;
+      budget: number;
+      completed: boolean;
+    }>;
+  }
+): Promise<SavedPlan | null> {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/plans/${planId}/workspace`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(workspace),
+    });
+    if (!response.ok) return null;
+    return (await response.json()) as SavedPlan;
+  } catch {
+    return null;
+  }
+}
+
 export async function createMarketingPlan(
-  payload: z.infer<typeof PlanPayloadSchema>
+  payload: z.infer<typeof PlanPayloadSchema> & { founderId?: string }
 ): Promise<BackendPlanResponse | null> {
   const parsed = PlanPayloadSchema.safeParse(payload);
   if (!parsed.success) return null;

@@ -39,7 +39,7 @@ export default function ServiceProviderDirectory({
       if (active) {
         setRemoteProviders(result ? result.providers : null);
       }
-    }, 150);
+    }, 300);
     return () => {
       active = false;
       window.clearTimeout(timer);
