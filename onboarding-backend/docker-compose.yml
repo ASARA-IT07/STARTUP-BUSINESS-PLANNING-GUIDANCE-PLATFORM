@@ -1,0 +1,25 @@
+# Local development database only. Open to this PC alone.
+# Start:  docker compose up -d --wait      Stop: docker compose down
+# "docker compose down -v" also deletes the data.
+name: onboarding-backend
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: onboarding
+      POSTGRES_PASSWORD: onboarding_local_only
+      POSTGRES_DB: onboarding
+    # 5434 so it doesn't clash with legal-backend's database (5433) or a local PostgreSQL (5432).
+    ports:
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U onboarding -d onboarding"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  postgres-data:

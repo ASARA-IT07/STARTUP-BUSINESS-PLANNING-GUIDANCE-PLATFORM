@@ -1,0 +1,83 @@
+// Tables of the Onboarding module: accounts, businesses, questionnaire progress and
+// each user's preferences. Other modules (Legal, Marketing, ...) refer to users and
+// businesses by their ids.
+//
+// They mirror what frontend/src/lib/onboarding keeps in the browser today:
+//   asara-accounts + asara-user  -> users
+//   user.businessName            -> businesses
+//   asara-onboarding             -> onboarding_progress
+//   (new) theme, dashboard order -> user_preferences
+// The result summary and dashboard tasks are worked out from the answers with fixed
+// rules, so they are not stored.
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  /// Always saved in lower case, so "Kasun@Gmail.com" and "kasun@gmail.com" are one account.
+  email        String   @unique
+  /// Never the password itself: a slow, salted hash of it.
+  passwordHash String   @map("password_hash")
+  fullName     String   @map("full_name")
+  phone        String?
+  region       String?
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  businesses  Business[]
+  progress    OnboardingProgress?
+  preferences UserPreferences?
+
+  @@map("users")
+}
+
+model Business {
+  id        String   @id @default(uuid()) @db.Uuid
+  ownerId   String   @map("owner_id") @db.Uuid
+  /// Empty until the user names it; the frontend then shows "your business".
+  name      String   @default("")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId])
+  @@map("businesses")
+}
+
+model OnboardingProgress {
+  userId            String    @id @map("user_id") @db.Uuid
+  /// Question id -> answer: a string, or a list of strings for multiple-choice questions.
+  answers           Json      @default("{}")
+  /// The question the user is on.
+  currentQuestionId String    @map("current_question_id")
+  /// Set when they confirm their answers on the Review page.
+  completedAt       DateTime? @map("completed_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("onboarding_progress")
+}
+
+model UserPreferences {
+  userId          String   @id @map("user_id") @db.Uuid
+  /// Colour theme name, e.g. "default", "dark", "ocean".
+  theme           String   @default("default")
+  /// Order (and visibility) of the dashboard blocks, e.g. ["tasks", "stats", "plan"]. Null = default order.
+  dashboardLayout Json?    @map("dashboard_layout")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
+}
