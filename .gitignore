@@ -30,6 +30,11 @@ build/
 # ==========================================
 coverage/
 .nyc_output/
+# Browser test builds and results
+.next-*/
+test-results/
+playwright-report/
+blob-report/
 
 # ==========================================
 # Environment Variables & Secrets

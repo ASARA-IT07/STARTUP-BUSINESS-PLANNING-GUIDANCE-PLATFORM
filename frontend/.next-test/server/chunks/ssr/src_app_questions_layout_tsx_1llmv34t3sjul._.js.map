@@ -1,9 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 0, "column": 39}, "map": {"version":3,"sources":["../../../../src/app/questions/layout.tsx"],"sourcesContent":["import type { Metadata } from \"next\";\r\n\r\nexport const metadata: Metadata = {\r\n  title: \"Tell us about your business · ASARA\",\r\n};\r\n\r\nexport default function QuestionsLayout({ children }: { children: React.ReactNode }) {\r\n  return children;\r\n}\r\n"],"names":["metadata","title","QuestionsLayout","children"],"mappings":"iBAMe,SAASE,AAAgB,UAAEC,CAAQ,CAAiC,EACjF,OAAOA,CACT,eANkC,CAChCF,MAAO,qCACT"}},
-    {"offset": {"line": 0, "column": 150}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
-    {"offset": {"line": 0, "column": 157}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
-    {"offset": {"line": 0, "column": 185}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
-}

@@ -1,9 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 0, "column": 39}, "map": {"version":3,"sources":["../../../../src/app/result/layout.tsx"],"sourcesContent":["import type { Metadata } from \"next\";\r\n\r\nexport const metadata: Metadata = {\r\n  title: \"Here's what we learned · ASARA\",\r\n};\r\n\r\nexport default function ResultLayout({ children }: { children: React.ReactNode }) {\r\n  return children;\r\n}\r\n"],"names":["metadata","title","ResultLayout","children"],"mappings":"iBAMe,SAASE,AAAa,UAAEC,CAAQ,CAAiC,EAC9E,OAAOA,CACT,eANkC,CAChCF,MAAO,gCACT"}},
-    {"offset": {"line": 0, "column": 145}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
-    {"offset": {"line": 0, "column": 152}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
-    {"offset": {"line": 0, "column": 180}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
-}

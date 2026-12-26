@@ -1,9 +1,0 @@
-{
-  "version": 3,
-  "sources": [],
-  "sections": [
-    {"offset": {"line": 0, "column": 39}, "map": {"version":3,"sources":["../../../../src/app/signup/layout.tsx"],"sourcesContent":["import type { Metadata } from \"next\";\r\n\r\nexport const metadata: Metadata = {\r\n  title: \"Sign up · ASARA\",\r\n};\r\n\r\nexport default function SignupLayout({ children }: { children: React.ReactNode }) {\r\n  return children;\r\n}\r\n"],"names":["metadata","title","SignupLayout","children"],"mappings":"iBAMe,SAASE,AAAa,UAAEC,CAAQ,CAAiC,EAC9E,OAAOA,CACT,eANkC,CAChCF,MAAO,iBACT"}},
-    {"offset": {"line": 0, "column": 130}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}},
-    {"offset": {"line": 0, "column": 137}, "map": {"version":3,"sources":[],"names":[],"mappings":""}},
-    {"offset": {"line": 0, "column": 165}, "map": {"version":3,"sources":[],"names":[],"mappings":"A"}}]
-}
