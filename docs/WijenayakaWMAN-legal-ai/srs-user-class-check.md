@@ -2,7 +2,7 @@
 
 Written for: a student explaining the Legal module's roles and security to a lecturer panel.
 
-Updated 21 Dec 2026. The Legal module now uses exactly the SRS 2.3 classes that act inside it. Verified by the real test runs listed in `progress.md`. See `roles-and-flows.md` for flows and `integration-guide.md` for connecting to the platform. `BE` = `legal-backend/src/legal/`, `FE` = `legal-frontend/src/`.
+Updated 21 Dec 2026. The Legal module now uses exactly the SRS 2.3 classes that act inside it. Verified by the real test runs listed in `progress.md`. See `roles-and-flows.md` for flows and `integration-guide.md` for connecting to the platform. `BE` = `backend/src/legal/`, `FE` = `legal-frontend/src/`.
 
 ## 0. What the SRS says
 
@@ -19,7 +19,7 @@ Updated 21 Dec 2026. The Legal module now uses exactly the SRS 2.3 classes that 
 | Content Curator | `CURATOR` | `/legal/curator/**` | `/curator/...` (`@Roles("CURATOR")`) | shared legal content and issue reports; no business data |
 | System Administrator | `ADMIN` | `/legal/review/**` (shown as "Administration") | `/review/...`, `/review/audit` (`@Roles("ADMIN")`) | submitted versions and the audit log; no business data |
 
-`enum Role` in `legal-backend/prisma/schema.prisma` is `OWNER, CURATOR, ADMIN`, and the frontend list `ROLES` in `FE/types/auth.ts` is the same. There is **no** `GUEST` role, no `REVIEWER` and no `COMPLIANCE_REVIEWER`.
+`enum Role` in `backend/prisma/schema.prisma` is `OWNER, CURATOR, ADMIN`, and the frontend list `ROLES` in `FE/types/auth.ts` is the same. There is **no** `GUEST` role, no `REVIEWER` and no `COMPLIANCE_REVIEWER`.
 
 ## 2. Owner
 - Covered: checklist from the live profile, confirm / reopen by the owner, evidence upload, templates, assistant with citations.

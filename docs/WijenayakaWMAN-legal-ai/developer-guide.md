@@ -2,10 +2,10 @@
 
 > Since 26 December 2026 the Legal pages also live in the shared app: `frontend/src/legal/` and `frontend/src/app/legal/`. Work there from now on, and see [`frontend/docs/legal/README.md`](../../frontend/docs/legal/README.md) for its commands and settings. `legal-frontend/` below is the original, kept until the team lead decides.
 
-Covers `legal-frontend/` and how it works with `legal-backend/`. To set up and run the backend, see [`legal-backend/README.md`](../../legal-backend/README.md). Security: [`security-checklist.md`](security-checklist.md).
+Covers `legal-frontend/` and how it works with `backend/`. To set up and run the backend, see [`backend/README.md`](../../backend/README.md). Security: [`security-checklist.md`](security-checklist.md).
 
 ## Database (main links)
-Described in `legal-backend/prisma/schema.prisma`. Users and businesses are not stored, only their ids.
+Described in `backend/prisma/schema.prisma`. Legal's tables store only the ids of users and businesses; the accounts tables hold the rest.
 
 ```mermaid
 erDiagram
@@ -80,7 +80,7 @@ The browser tests build with `NEXT_PUBLIC_TEST_BUILD=on`, which obeys those valu
 3. Add it to `docs/WijenayakaWMAN-legal-ai/openapi.yaml` and `api-contract.md`. A unit test fails until the contract lists it.
 
 ## Backend access checks
-Every endpoint in `legal-backend` is checked, in order: signed in, role (`@Roles`), and business ownership (any address with `:businessId`). Only `@Public()` skips sign-in. A new endpoint needs `@Roles`, and must look up records by both `id` and `businessId`. Code: `src/legal/auth`, `src/legal/business`, `src/legal/evidence`.
+Every endpoint in `backend` is checked, in order: signed in, role (`@Roles`), and business ownership (any address with `:businessId`). Only `@Public()` skips sign-in. A new endpoint needs `@Roles`, and must look up records by both `id` and `businessId`. Code: `src/legal/auth`, `src/legal/business`, `src/legal/evidence`.
 
 ## Source workflow (backend)
 `Draft → Submitted → In review → Approved → Published → Superseded or Archived`, with `Returned` going back to be edited. Code: `src/legal/sources` (curator), `review`, `knowledge` (published only), `audit`. Change a version's state only through `changeVersion`, which refuses a state that has moved on, and write the history and audit entries in the same transaction.
@@ -105,10 +105,10 @@ Real models are in `ai-models.ts` (Vercel AI SDK), chosen by `LLM_PROVIDER`. `re
 In `legal-frontend/.env.local` set `NEXT_PUBLIC_API_MODE=http` and, if the server is elsewhere, `NEXT_PUBLIC_API_URL` (default `http://127.0.0.1:4000`). The real calls are in `src/services/http`. Sign-in is a stand-in: `client.ts` picks a test token from the role and person in Test settings.
 
 ## Browser tests against the real server (B9b)
-With Docker Desktop running, in `legal-frontend`: `npm run test:e2e:real` (installed Edge: set `$env:E2E_CHANNEL = "msedge"` first). It rebuilds the database `legal_e2e` (`legal-backend/scripts/e2e-server.ts`), starts its own servers on ports 4103 and 3104 with the demo AI on, and runs `e2e-real/workflows.spec.ts` one test at a time. Your database is not touched. Do not run it at the same time as `npm run test:e2e`: both build into `.next-test`.
+With Docker Desktop running, in `legal-frontend`: `npm run test:e2e:real` (installed Edge: set `$env:E2E_CHANNEL = "msedge"` first). It rebuilds the database `legal_e2e` (`backend/scripts/e2e-server.ts`), starts its own servers on ports 4103 and 3104 with the demo AI on, and runs `e2e-real/workflows.spec.ts` one test at a time. Your database is not touched. Do not run it at the same time as `npm run test:e2e`: both build into `.next-test`.
 
 ## Docker demo (B9c)
-`legal-backend/docker-compose.demo.yml` runs PostgreSQL, Redis, the backend and the frontend on ports 3200 and 4200, this PC only, with its own database. The backend applies migrations and adds demo rows at each start. The frontend is built with `NEXT_PUBLIC_DEMO_SIGN_IN=on`, which shows `DemoSignIn` and reads only the stored role, person and business. Never set it outside the demo. Rebuild with `up --build` after a code change.
+`backend/docker-compose.demo.yml` runs PostgreSQL, Redis, the backend and the frontend on ports 3200 and 4200, this PC only, with its own database. The backend applies migrations and adds demo rows at each start. The frontend is built with `NEXT_PUBLIC_DEMO_SIGN_IN=on`, which shows `DemoSignIn` and reads only the stored role, person and business. Never set it outside the demo. Rebuild with `up --build` after a code change.
 Optional, set in the terminal before starting (your `.env` is deliberately not used): `DEMO_LLM_PROVIDER=gemini` with `DEMO_GEMINI_API_KEY`.
 
 ## For the backend

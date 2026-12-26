@@ -1,4 +1,4 @@
-# For the local demo only (legal-backend/docker-compose.demo.yml).
+# For the local demo only (backend/docker-compose.demo.yml).
 FROM node:24-alpine
 WORKDIR /app
 COPY package.json package-lock.json ./

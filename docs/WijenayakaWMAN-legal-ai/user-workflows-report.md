@@ -2,11 +2,11 @@
 
 Written for: a student explaining the Legal module to a lecturer panel.
 
-Branch: `feature/legal-srs-roles`. Paths are from `C:\Users\TUF\Asara`. **BE** = `legal-backend/src/legal/`, **FE** = `legal-frontend/src/`.
+Branch: `feature/legal-srs-roles`. Paths are from `C:\Users\TUF\Asara`. **BE** = `backend/src/legal/`, **FE** = `legal-frontend/src/`.
 
 ## How this report was made (inspected versus run)
 
-- **Inspected (read the real code, did not run for this report):** all controllers and their `@Roles(...)`, the three guards, the services named below, `legal-backend/prisma/schema.prisma`, the migrations, and the frontend files `FE/config/navigation.ts`, `FE/components/legal/LegalShell.tsx`, `RoleGate.tsx`, `Sidebar.tsx`, `DemoSignIn.tsx`, `FE/services/http/client.ts`, `FE/context/AuthContext.tsx`.
+- **Inspected (read the real code, did not run for this report):** all controllers and their `@Roles(...)`, the three guards, the services named below, `backend/prisma/schema.prisma`, the migrations, and the frontend files `FE/config/navigation.ts`, `FE/components/legal/LegalShell.tsx`, `RoleGate.tsx`, `Sidebar.tsx`, `DemoSignIn.tsx`, `FE/services/http/client.ts`, `FE/context/AuthContext.tsx`.
 - **Run earlier in this working session (real output, not re-run for this report):**
   - On a live server, with each demo token against the route groups: owner, other owner, curator, admin, curator+admin, no token, a wrong token.
   - One assistant question over the streaming (SSE) route.
@@ -97,7 +97,7 @@ All business routes start `/api/legal/businesses/:businessId/...`, so Guard 3 ru
 ## 2. Prospective / Guest User = no Legal role
 
 ### a. Who, sign-in, first page
-- Anyone who is not signed in. There is **no `GUEST` role** (`enum Role { OWNER CURATOR ADMIN }` in `legal-backend/prisma/schema.prisma`; `ROLES` in `FE/types/auth.ts`).
+- Anyone who is not signed in. There is **no `GUEST` role** (`enum Role { OWNER CURATOR ADMIN }` in `backend/prisma/schema.prisma`; `ROLES` in `FE/types/auth.ts`).
 - "Sign in" for a guest is the absence of a token. In the frontend demo, ticking no role makes `devToken()` return the unknown token `no-role` (`FE/services/http/client.ts`), so the server treats the caller as a guest. The real sign-in and registration pages belong to teammates.
 - First page: none in Legal. The SRS says guests see public/marketing content only; that content is in the marketing module, not in Legal.
 

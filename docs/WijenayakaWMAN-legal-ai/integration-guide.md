@@ -6,8 +6,10 @@ The Legal module is built so that **only two classes** touch the rest of the pla
 
 | Slot | File | Today | You provide |
 |---|---|---|---|
-| Who is signed in | `legal-backend/src/legal/auth/auth.provider.ts` (`AuthProvider`) | `DevAuthProvider` (test tokens) | a class that checks the platform's login token |
-| Which businesses a person owns | `legal-backend/src/legal/business/business-context.ts` (`BusinessContext`) | `MockBusinessContext` (three demo businesses) | a class that reads the real Business Profile data |
+| Who is signed in | `backend/src/legal/auth/auth.provider.ts` (`AuthProvider`) | `DevAuthProvider` (test tokens) | a class that checks the platform's login token |
+| Which businesses a person owns | `backend/src/legal/business/business-context.ts` (`BusinessContext`) | `MockBusinessContext` (three demo businesses) | a class that reads the real Business Profile data |
+
+> **Connected on 26 Dec 2026** (accounts moved into `backend`). `PlatformAuthProvider` checks real login tokens and reads the role from the `users` table; `PlatformBusinessContext` reads the `businesses` table. One backend and one database now serve every module. Still open: only a business's name is stored, so type, location, stage, `registeredOn` and the classification are `null` (unknown), and Legal's pages still use the test tokens (`AUTH_MODE=dev`). Section 2's replacement steps 1 to 3 are done; 4 and 5 are not.
 
 ## 1. Exact role names
 
@@ -44,10 +46,10 @@ Legal sends the browser's `Authorization: Bearer <token>` value to `authenticate
 - Do not return roles Legal does not know. Map the platform's role names to the three names above first.
 
 ### Steps to replace `DevAuthProvider`
-1. Create `legal-backend/src/legal/auth/<your>-auth.provider.ts` with a class that `extends AuthProvider`.
-2. In `legal-backend/src/legal/auth/auth.module.ts`, change `{ provide: AuthProvider, useClass: DevAuthProvider }` to your class.
-3. In `legal-backend/src/config/env.ts`, `AUTH_MODE` only accepts `"dev"`, and the server refuses to start with it when `NODE_ENV=production`. Add your mode (for example `"platform"`), allow it in production, and put your own settings (such as the JWT public key) in the same file and in `.env.example`.
-4. Delete `dev-auth.provider.ts` and the `dev-*` tokens once your provider works. Run `npm test` in `legal-backend`: the tests in `test/roles.e2e.test.ts` use a fake `AuthProvider`, so they show exactly what your provider must satisfy.
+1. Create `backend/src/legal/auth/<your>-auth.provider.ts` with a class that `extends AuthProvider`.
+2. In `backend/src/legal/auth/auth.module.ts`, change `{ provide: AuthProvider, useClass: DevAuthProvider }` to your class.
+3. In `backend/src/config/env.ts`, `AUTH_MODE` only accepts `"dev"`, and the server refuses to start with it when `NODE_ENV=production`. Add your mode (for example `"platform"`), allow it in production, and put your own settings (such as the JWT public key) in the same file and in `.env.example`.
+4. Delete `dev-auth.provider.ts` and the `dev-*` tokens once your provider works. Run `npm test` in `backend`: the tests in `test/roles.e2e.test.ts` use a fake `AuthProvider`, so they show exactly what your provider must satisfy.
 5. In `frontend`, `src/legal/services/http/client.ts` (or `legal-frontend/src/services/http/client.ts` while that folder exists) function `devToken()` picks a test token from the "Test settings" panel. Replace it with the platform's real token (from its login session) and remove the "Test settings" and "Demo sign-in" switchers from the layout. Set `NEXT_PUBLIC_DEMO_SIGN_IN` to off (it is off by default).
 
 ## 3. What `BusinessContext` must provide
@@ -69,8 +71,8 @@ abstract class BusinessContext {
 |---|---|
 | `businessId` | string, stable |
 | `name` | string |
-| `type` | `"Food retail"`, `"Services"` or `"Other"` |
-| `location`, `stage` | strings |
+| `type` | `"Food retail"`, `"Services"`, `"Other"` or `null` = unknown |
+| `location`, `stage` | strings, or `null` = unknown |
 | `registeredOn` | optional date; without it there are no statutory deadlines |
 | `classification` | `sells`, `revenueModel`, `employeeCount`, `handlesFood`, `handlesAlcohol`, `importsExports`, `handlesCustomerData` (each may be `null` = unknown) |
 
@@ -79,9 +81,9 @@ Rules Legal relies on:
 - `businessId` values must never change or be reused. Every Legal record carries `businessId`.
 - Legal never writes to the business profile.
 
-Steps: create your class `extends BusinessContext`, then replace `MockBusinessContext` in `legal-backend/src/legal/business/business.module.ts`. The routes `GET /api/legal/businesses` and `GET /api/legal/businesses/:id` then serve your data, and the frontend business selector shows it.
+Steps: create your class `extends BusinessContext`, then replace `MockBusinessContext` in `backend/src/legal/business/business.module.ts`. The routes `GET /api/legal/businesses` and `GET /api/legal/businesses/:id` then serve your data, and the frontend business selector shows it.
 
-## 4. Environment variables (`legal-backend/.env`, see `.env.example`)
+## 4. Environment variables (`backend/.env`, see `.env.example`)
 
 | Variable | Meaning | Default |
 |---|---|---|
@@ -89,7 +91,9 @@ Steps: create your class `extends BusinessContext`, then replace `MockBusinessCo
 | `HOST` | listening address (a container needs `0.0.0.0`) | 127.0.0.1 |
 | `DATABASE_URL` | PostgreSQL with the pgvector extension | none (required) |
 | `REDIS_URL` | Redis (assistant rate limit and indexing queue) | none (required) |
-| `AUTH_MODE` | sign-in mode; today only `dev` | none (required) |
+| `AUTH_MODE` | `platform` = real logins only; `dev` also accepts Legal's test tokens on Legal's routes | none (required) |
+| `JWT_SECRET` | signs the login tokens, at least 32 characters, only in `.env` | none (required) |
+| `JWT_TTL` | how long a login lasts | `12h` |
 | `FILE_STORAGE_DIR` | where uploaded files are saved | `storage` |
 | `FRONTEND_ORIGINS` | web addresses allowed to call the server (CORS), comma separated | `http://localhost:3000,http://127.0.0.1:3000` |
 | `ASSISTANT_PER_MINUTE`, `ASSISTANT_PER_DAY` | questions a person may ask | 10, 100 |
@@ -104,7 +108,7 @@ Steps: create your class `extends BusinessContext`, then replace `MockBusinessCo
 
 - **Prefix:** every Legal route starts with `/api/legal` (for example `/api/legal/businesses`). Swagger is at `/api/docs`. `GET /health` has no prefix and no sign-in.
 - **CORS:** add the platform's web address to `FRONTEND_ORIGINS`.
-- **Database:** PostgreSQL with the `vector` extension (developed against the `pgvector/pgvector:pg17` image). Apply the tables with `npx prisma migrate deploy` in `legal-backend` (latest migration: `20261221000000_srs_roles`). Legal uses its own database; table names are Legal's own (`LegalSource`, `SourceVersion`, `Evidence`, `AuditEntry`, ...). Use a separate database or schema so nothing collides with other modules.
+- **Database:** PostgreSQL with the `vector` extension (developed against the `pgvector/pgvector:pg17` image). Apply the tables with `npx prisma migrate deploy` in `backend` (latest migration: `20261226120000_accounts`). All modules share this one database; Legal's table names are its own (`LegalSource`, `SourceVersion`, `Evidence`, `AuditEntry`, ...).
 - **Redis:** one instance, used for the assistant's per-person rate limit and the search-indexing queue. If Redis is down the assistant refuses to answer (503) rather than run without a limit.
 - **Files:** uploads go to `FILE_STORAGE_DIR` (local disk). Production needs S3-compatible storage (decision D11).
 
