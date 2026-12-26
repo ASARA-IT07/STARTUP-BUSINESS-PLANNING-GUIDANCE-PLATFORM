@@ -39,10 +39,10 @@ export function OrganizationTabs({ active }: OrganizationTabsProps) {
 
   function openDialog(mode: "create" | "edit") {
     setDialogMode(mode);
-    setName(mode === "edit" ? organization?.name ?? "" : "");
+    setName(mode === "edit" ? (organization?.name ?? "") : "");
     setCurrency(
       mode === "edit"
-        ? organization?.currency ?? DEFAULT_CURRENCY
+        ? (organization?.currency ?? DEFAULT_CURRENCY)
         : DEFAULT_CURRENCY,
     );
     setFormError("");
@@ -98,11 +98,12 @@ export function OrganizationTabs({ active }: OrganizationTabsProps) {
           role="alert"
         >
           <span>
-            Dashboard refresh failed. The displayed data may be outdated. {refreshError}
+            Organization data refresh failed. The displayed data may be
+            outdated. {refreshError}
           </span>
           <button
             className="rounded border border-[#8b1d1d] px-3 py-1 font-semibold disabled:opacity-60"
-            disabled={loading}
+            disabled={loading || saving}
             onClick={() => void refresh()}
             type="button"
           >
@@ -177,7 +178,11 @@ export function OrganizationTabs({ active }: OrganizationTabsProps) {
         </div>
       </div>
       {loading && (
-        <p aria-live="polite" className="mb-3 text-xs text-[#61776a]" role="status">
+        <p
+          aria-live="polite"
+          className="mb-3 text-xs text-[#61776a]"
+          role="status"
+        >
           Loading organization data…
         </p>
       )}

@@ -19,8 +19,12 @@ import {
 import type { EquipmentItem } from "./organization-equipment-data";
 import type { Role, TeamMember } from "./organization-types";
 import {
+  mergeCreatedOrganization,
+  mergeCreatedOrganizations,
   runDashboardRefresh,
   runMutationWithRefresh,
+  runOrganizationCreation,
+  selectionHasNotChanged,
 } from "./organization-mutation";
 
 type NewTeamMember = Omit<TeamMember, "id" | "roleCount">;
@@ -87,21 +91,34 @@ export function OrganizationDataProvider({
 }) {
   const [organizations, setOrganizations] = useState<OrganizationSummary[]>([]);
   const [organizationId, setOrganizationId] = useState<number | null>(null);
-  const [dashboard, setDashboard] = useState<OrganizationDashboard | null>(null);
+  const [dashboard, setDashboard] = useState<OrganizationDashboard | null>(
+    null,
+  );
   const [organizationsLoading, setOrganizationsLoading] = useState(true);
   const [dashboardLoading, setDashboardLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [refreshError, setRefreshError] = useState<string | null>(null);
+  const [organizationListRefreshError, setOrganizationListRefreshError] =
+    useState<string | null>(null);
+  const [dashboardRefreshError, setDashboardRefreshError] = useState<
+    string | null
+  >(null);
   const selectedOrganizationRef = useRef<number | null>(null);
   const dashboardRequestRef = useRef(0);
+  const organizationListRequestRef = useRef(0);
+  const selectionVersionRef = useRef(0);
+  const organizationListRecoveryRef = useRef(
+    new Map<number, OrganizationSummary>(),
+  );
 
   useEffect(() => {
     let isActive = true;
+    const requestId = ++organizationListRequestRef.current;
     organizationApi
       .listOrganizations()
       .then((result) => {
-        if (!isActive) return;
+        if (!isActive || organizationListRequestRef.current !== requestId)
+          return;
         setOrganizations(result);
         const savedId = window.localStorage.getItem(
           selectedOrganizationStorageKey,
@@ -124,10 +141,14 @@ export function OrganizationDataProvider({
         setError(null);
       })
       .catch((requestError: unknown) => {
-        if (isActive) setError(messageFrom(requestError));
+        if (isActive && organizationListRequestRef.current === requestId) {
+          setError(messageFrom(requestError));
+        }
       })
       .finally(() => {
-        if (isActive) setOrganizationsLoading(false);
+        if (isActive && organizationListRequestRef.current === requestId) {
+          setOrganizationsLoading(false);
+        }
       });
     return () => {
       isActive = false;
@@ -147,14 +168,14 @@ export function OrganizationDataProvider({
         dashboardRequestRef.current === requestId
       ) {
         setDashboard(result);
-        setRefreshError(null);
+        setDashboardRefreshError(null);
       }
     } catch (requestError) {
       if (
         selectedOrganizationRef.current === organizationId &&
         dashboardRequestRef.current === requestId
       ) {
-        setRefreshError(messageFrom(requestError));
+        setDashboardRefreshError(messageFrom(requestError));
       }
       throw requestError;
     } finally {
@@ -181,7 +202,7 @@ export function OrganizationDataProvider({
           dashboardRequestRef.current === requestId
         ) {
           setDashboard(result);
-          setRefreshError(null);
+          setDashboardRefreshError(null);
         }
       })
       .catch((requestError: unknown) => {
@@ -190,7 +211,7 @@ export function OrganizationDataProvider({
           selectedOrganizationRef.current === organizationId &&
           dashboardRequestRef.current === requestId
         ) {
-          setRefreshError(messageFrom(requestError));
+          setDashboardRefreshError(messageFrom(requestError));
         }
       })
       .finally(() => {
@@ -204,9 +225,69 @@ export function OrganizationDataProvider({
   }, [organizationId]);
 
   const refresh = useCallback(async () => {
-    if (organizationId === null) return;
-    await runDashboardRefresh(() => loadDashboard(organizationId));
-  }, [loadDashboard, organizationId]);
+    if (organizationListRefreshError !== null) {
+      setOrganizationsLoading(true);
+      const requestId = ++organizationListRequestRef.current;
+      const result = await runDashboardRefresh(async () => {
+        let updatedOrganizations: OrganizationSummary[];
+        try {
+          updatedOrganizations = await organizationApi.listOrganizations();
+        } catch (requestError) {
+          if (organizationListRequestRef.current !== requestId) return;
+          throw requestError;
+        }
+        if (organizationListRequestRef.current !== requestId) return;
+        const recoveredOrganizations = [
+          ...organizationListRecoveryRef.current.values(),
+        ];
+        const missingRecoveries = recoveredOrganizations.filter(
+          (recoveredOrganization) =>
+            !updatedOrganizations.some(
+              (organization) => organization.id === recoveredOrganization.id,
+            ),
+        );
+        for (const recoveredOrganization of recoveredOrganizations) {
+          if (
+            updatedOrganizations.some(
+              (organization) => organization.id === recoveredOrganization.id,
+            )
+          ) {
+            organizationListRecoveryRef.current.delete(
+              recoveredOrganization.id,
+            );
+          }
+        }
+        if (missingRecoveries.length > 0) {
+          setOrganizations(
+            mergeCreatedOrganizations(
+              updatedOrganizations,
+              recoveredOrganizations,
+            ),
+          );
+          throw new Error(
+            "The refreshed organization list does not include all locally recovered organizations.",
+          );
+        }
+        setOrganizations(updatedOrganizations);
+        setOrganizationListRefreshError(null);
+      });
+      if (organizationListRequestRef.current === requestId) {
+        if (result.status === "failed") {
+          setOrganizationListRefreshError(messageFrom(result.error));
+        }
+        setOrganizationsLoading(false);
+      }
+    }
+
+    if (dashboardRefreshError !== null && organizationId !== null) {
+      await runDashboardRefresh(() => loadDashboard(organizationId));
+    }
+  }, [
+    dashboardRefreshError,
+    loadDashboard,
+    organizationId,
+    organizationListRefreshError,
+  ]);
 
   const selectOrganization = useCallback(
     (organizationId: number) => {
@@ -219,8 +300,9 @@ export function OrganizationDataProvider({
       }
       setDashboard(null);
       setError(null);
-      setRefreshError(null);
+      setDashboardRefreshError(null);
       setDashboardLoading(organizationId !== null);
+      selectionVersionRef.current += 1;
       selectedOrganizationRef.current = organizationId;
       setOrganizationId(organizationId);
       window.localStorage.setItem(
@@ -236,7 +318,8 @@ export function OrganizationDataProvider({
       operation: (organizationId: number) => Promise<void>,
     ): Promise<boolean> => {
       if (organizationId === null) {
-        const message = "Create or select an organization before saving changes.";
+        const message =
+          "Create or select an organization before saving changes.";
         setError(message);
         return false;
       }
@@ -263,37 +346,122 @@ export function OrganizationDataProvider({
 
   const createOrganization = useCallback(
     async (input: CreateOrganizationInput): Promise<boolean> => {
+      const selectionVersionAtStart = selectionVersionRef.current;
       setSaving(true);
       setError(null);
       try {
-        const created = await organizationApi.createOrganization(input);
-        const updatedOrganizations = await organizationApi.listOrganizations();
-        setOrganizations(updatedOrganizations);
-        setDashboard(null);
-        setDashboardLoading(true);
-        selectedOrganizationRef.current = created.id;
-        setOrganizationId(created.id);
-        window.localStorage.setItem(
-          selectedOrganizationStorageKey,
-          String(created.id),
+        const result = await runOrganizationCreation(
+          () => organizationApi.createOrganization(input),
+          async (created) => {
+            const requestId = ++organizationListRequestRef.current;
+            let updatedOrganizations: OrganizationSummary[];
+            try {
+              updatedOrganizations = await organizationApi.listOrganizations();
+            } catch (requestError) {
+              if (organizationListRequestRef.current !== requestId) return;
+              throw requestError;
+            } finally {
+              if (organizationListRequestRef.current === requestId) {
+                setOrganizationsLoading(false);
+              }
+            }
+            if (organizationListRequestRef.current !== requestId) return;
+            const recoveries = new Map(organizationListRecoveryRef.current);
+            recoveries.set(created.id, created);
+            const missingRecoveries = [...recoveries.values()].filter(
+              (recoveredOrganization) =>
+                !updatedOrganizations.some(
+                  (organization) =>
+                    organization.id === recoveredOrganization.id,
+                ),
+            );
+            for (const recoveredOrganization of recoveries.values()) {
+              if (
+                updatedOrganizations.some(
+                  (organization) =>
+                    organization.id === recoveredOrganization.id,
+                )
+              ) {
+                organizationListRecoveryRef.current.delete(
+                  recoveredOrganization.id,
+                );
+              }
+            }
+            if (missingRecoveries.length > 0) {
+              for (const recoveredOrganization of missingRecoveries) {
+                organizationListRecoveryRef.current.set(
+                  recoveredOrganization.id,
+                  recoveredOrganization,
+                );
+              }
+              throw new Error(
+                "The refreshed organization list does not include all locally recovered organizations.",
+              );
+            }
+            setOrganizations(updatedOrganizations);
+            setOrganizationListRefreshError(null);
+          },
         );
-        await loadDashboard(created.id);
+
+        if (result.status === "creation-failed") {
+          if (
+            selectionHasNotChanged(
+              selectionVersionAtStart,
+              selectionVersionRef.current,
+            )
+          ) {
+            setError(messageFrom(result.error));
+          }
+          return false;
+        }
+
+        const created = result.organization;
+        setOrganizations((current) =>
+          mergeCreatedOrganization(current, created),
+        );
+        if (result.organizationListRefresh.status === "failed") {
+          organizationListRecoveryRef.current.set(created.id, created);
+          setOrganizationListRefreshError(
+            messageFrom(result.organizationListRefresh.error),
+          );
+        }
+
+        if (
+          selectionHasNotChanged(
+            selectionVersionAtStart,
+            selectionVersionRef.current,
+          )
+        ) {
+          selectionVersionRef.current += 1;
+          setDashboard(null);
+          setDashboardRefreshError(null);
+          setDashboardLoading(true);
+          selectedOrganizationRef.current = created.id;
+          setOrganizationId(created.id);
+          try {
+            window.localStorage.setItem(
+              selectedOrganizationStorageKey,
+              String(created.id),
+            );
+          } catch {
+            // The server-side creation already succeeded; persistence is optional.
+          }
+        }
         return true;
-      } catch (requestError) {
-        setError(messageFrom(requestError));
-        return false;
       } finally {
         setSaving(false);
       }
     },
-    [loadDashboard],
+    [],
   );
 
   const updateOrganization = useCallback(
     async (input: Partial<CreateOrganizationInput>): Promise<boolean> => {
       return runMutation(async (organizationId) => {
-        const updated =
-          await organizationApi.updateOrganization(organizationId, input);
+        const updated = await organizationApi.updateOrganization(
+          organizationId,
+          input,
+        );
         setOrganizations((current) =>
           current.map((organization) =>
             organization.id === updated.id ? updated : organization,
@@ -304,9 +472,17 @@ export function OrganizationDataProvider({
     [runMutation],
   );
 
-  const organization = organizations.find(
-    (item) => item.id === organizationId,
-  ) ?? null;
+  const organization =
+    organizations.find((item) => item.id === organizationId) ?? null;
+  const refreshError =
+    [
+      organizationListRefreshError &&
+        `Organization list refresh failed: ${organizationListRefreshError}`,
+      dashboardRefreshError &&
+        `Dashboard refresh failed: ${dashboardRefreshError}`,
+    ]
+      .filter(Boolean)
+      .join(" ") || null;
 
   const value = useMemo<OrganizationDataContextValue>(
     () => ({
