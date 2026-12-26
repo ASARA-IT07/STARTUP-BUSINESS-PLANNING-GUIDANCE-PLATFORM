@@ -1,25 +1,18 @@
 import {
   ArrowUpRight,
-  BookOpenText,
-  CalendarDays,
-  CheckSquare2,
   Circle,
   FileText,
   House,
   LayoutDashboard,
-  ListChecks,
   Scale,
   Wallet,
   type LucideIcon,
 } from "lucide-react";
 
-export type NavigationItem = {
+type WorkspaceNavigationItem = {
   href: string;
   label: string;
   icon: LucideIcon;
-};
-
-type WorkspaceNavigationItem = NavigationItem & {
   description: string;
 };
 
@@ -68,16 +61,6 @@ export const workspaceNavigationItems: WorkspaceNavigationItem[] = [
     icon: Scale,
     description: "Legal workspace",
   },
-];
-
-export const legalNavigationItems: NavigationItem[] = [
-  { href: "/legal/overview", label: "Overview", icon: LayoutDashboard },
-  { href: "/legal/business-profile", label: "Business Profile", icon: FileText },
-  { href: "/legal/checklist", label: "Checklist", icon: ListChecks },
-  { href: "/legal/action-plan", label: "Action Plan", icon: CheckSquare2 },
-  { href: "/legal/deadlines", label: "Deadlines", icon: CalendarDays },
-  { href: "/legal/documents", label: "Documents", icon: FileText },
-  { href: "/legal/knowledge-base", label: "Knowledge Base", icon: BookOpenText },
 ];
 
 export function isLegalPath(pathname: string): boolean {

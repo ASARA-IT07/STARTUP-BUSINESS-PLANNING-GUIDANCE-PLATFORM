@@ -1,5 +1,5 @@
 import { AppLayout } from "@/components/layout/app-layout";
-import "../legal/legal.css";
+import "./workspace.css";
 
 // The legal module's placeholder pages (/tasks, /organization, ...) used to sit inside its root
 // layout. They keep the same shell here.

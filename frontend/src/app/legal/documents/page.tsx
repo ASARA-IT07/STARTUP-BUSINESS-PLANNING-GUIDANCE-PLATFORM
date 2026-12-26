@@ -1,17 +1,6 @@
-import { Suspense } from "react";
-import { PageTitle } from "@/components/page-title";
-import { DocumentsWorkspace } from "@/components/legal/documents-workspace";
+import { redirect } from "next/navigation";
 
-export default function DocumentsPage() {
-  return (
-    <>
-      <PageTitle
-        title="Documents"
-        description="Manage supporting evidence and legal source records."
-      />
-      <Suspense fallback={<div className="content-card">Loading documents…</div>}>
-        <DocumentsWorkspace />
-      </Suspense>
-    </>
-  );
+// The address the old Legal prototype used.
+export default function MovedPage() {
+  redirect("/legal/evidence");
 }

@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { Overview } from "@/legal/features/overview/Overview";
 
-export default function LegalIndexPage() {
-  redirect("/legal/overview");
+export default function LegalOverviewPage() {
+  return <Overview />;
 }

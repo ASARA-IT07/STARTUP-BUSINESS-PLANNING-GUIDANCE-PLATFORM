@@ -1,6 +1,13 @@
 # Legal module progress
 
-Last updated: 25 December 2026. Branch: `feature/legal-srs-roles` (pushed; PR #22 is open against `main`).
+Last updated: 26 December 2026. Branch: `feature/legal-srs-roles` (pushed; PR #22 is open against `main`).
+
+## Move into the shared frontend (26 December 2026)
+- The team lead agreed that Akila moves the real Legal pages into `frontend/`. Done on a branch, for the lead to review; `legal-frontend/` is unchanged.
+- The old prototype in `frontend/` is removed. Legal code is in `frontend/src/legal/`, with its own colours, dark mode and settings names, so it does not affect other modules.
+- Legal opens only after the team's login. The demo roles for `legal-backend` stay as a test setting beside it.
+- One browser test (source links on a slow first load) used to pass only sometimes. The test sent a made-up empty answer; it now delays the server's real one.
+- Still open: real login and business data from the team (D4). Until then every team account sees the same demo businesses.
 
 ## Repository hygiene (25 December 2026)
 - Added the repository-root `.gitignore` for dependencies, build output, local environment files, and other generated files. Previously staged generated files and `backend/.env` were unstaged; local copies were preserved.

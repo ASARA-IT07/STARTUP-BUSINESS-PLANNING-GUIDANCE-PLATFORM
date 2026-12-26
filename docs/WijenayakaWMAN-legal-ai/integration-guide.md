@@ -48,7 +48,7 @@ Legal sends the browser's `Authorization: Bearer <token>` value to `authenticate
 2. In `legal-backend/src/legal/auth/auth.module.ts`, change `{ provide: AuthProvider, useClass: DevAuthProvider }` to your class.
 3. In `legal-backend/src/config/env.ts`, `AUTH_MODE` only accepts `"dev"`, and the server refuses to start with it when `NODE_ENV=production`. Add your mode (for example `"platform"`), allow it in production, and put your own settings (such as the JWT public key) in the same file and in `.env.example`.
 4. Delete `dev-auth.provider.ts` and the `dev-*` tokens once your provider works. Run `npm test` in `legal-backend`: the tests in `test/roles.e2e.test.ts` use a fake `AuthProvider`, so they show exactly what your provider must satisfy.
-5. In `legal-frontend`, `src/services/http/client.ts` function `devToken()` picks a test token from the "Test settings" panel. Replace it with the platform's real token (from its login session) and remove the "Test settings" and "Demo sign-in" switchers from the layout. Set `NEXT_PUBLIC_DEMO_SIGN_IN` to off (it is off by default).
+5. In `frontend`, `src/legal/services/http/client.ts` (or `legal-frontend/src/services/http/client.ts` while that folder exists) function `devToken()` picks a test token from the "Test settings" panel. Replace it with the platform's real token (from its login session) and remove the "Test settings" and "Demo sign-in" switchers from the layout. Set `NEXT_PUBLIC_DEMO_SIGN_IN` to off (it is off by default).
 
 ## 3. What `BusinessContext` must provide
 
@@ -95,6 +95,8 @@ Steps: create your class `extends BusinessContext`, then replace `MockBusinessCo
 | `ASSISTANT_PER_MINUTE`, `ASSISTANT_PER_DAY` | questions a person may ask | 10, 100 |
 | `LLM_PROVIDER` | `demo`, `gemini` or `openai` | `demo` |
 | `GEMINI_API_KEY`, `OPENAI_API_KEY` | only with that provider; only in `.env`, never committed | empty |
+
+`frontend`: `NEXT_PUBLIC_LEGAL_API_MODE` and `NEXT_PUBLIC_LEGAL_API_URL`, with the same meaning as the next two names (see `frontend/.env.example`).
 
 `legal-frontend`: `NEXT_PUBLIC_API_MODE` (`mock` or `http`) and `NEXT_PUBLIC_API_URL` (the Legal server's address, default `http://127.0.0.1:4000`). The old `EVIDENCE_REVIEW` settings no longer exist; remove them if you still have them.
 

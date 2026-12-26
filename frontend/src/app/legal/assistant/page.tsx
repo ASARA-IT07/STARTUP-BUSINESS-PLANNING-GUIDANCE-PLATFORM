@@ -1,14 +1,14 @@
-import { PageTitle } from "@/components/page-title";
-import { AssistantWorkspace } from "@/components/legal/assistant-workspace";
+import { Workspace } from "@/legal/features/assistant/Workspace";
 
-export default function AssistantPage() {
+export default async function AssistantPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ requirement?: string | string[] }>;
+}) {
+  const { requirement } = await searchParams;
   return (
-    <>
-      <PageTitle
-        title="Legal Assistant"
-        description="Search published source records and their recorded metadata."
-      />
-      <AssistantWorkspace />
-    </>
+    <Workspace
+      requirementId={typeof requirement === "string" ? requirement : null}
+    />
   );
 }
