@@ -6,10 +6,10 @@ The Legal module is built so that **only two classes** touch the rest of the pla
 
 | Slot | File | Today | You provide |
 |---|---|---|---|
-| Who is signed in | `legal-backend/src/legal/auth/auth.provider.ts` (`AuthProvider`) | `DevAuthProvider` (test tokens) | a class that checks the platform's login token |
-| Which businesses a person owns | `legal-backend/src/legal/business/business-context.ts` (`BusinessContext`) | `MockBusinessContext` (three demo businesses) | a class that reads the real Business Profile data |
+| Who is signed in | `backend/src/legal/auth/auth.provider.ts` (`AuthProvider`) | `DevAuthProvider` (test tokens) | a class that checks the platform's login token |
+| Which businesses a person owns | `backend/src/legal/business/business-context.ts` (`BusinessContext`) | `MockBusinessContext` (three demo businesses) | a class that reads the real Business Profile data |
 
-> **Connected on 26 Dec 2026** (accounts moved into `legal-backend`). `PlatformAuthProvider` checks real login tokens and reads the role from the `users` table; `PlatformBusinessContext` reads the `businesses` table. One backend and one database now serve every module. Still open: only a business's name is stored, so type, location, stage, `registeredOn` and the classification are `null` (unknown), and Legal's pages still use the test tokens (`AUTH_MODE=dev`). Section 2's replacement steps 1 to 3 are done; 4 and 5 are not.
+> **Connected on 26 Dec 2026** (accounts moved into `backend`). `PlatformAuthProvider` checks real login tokens and reads the role from the `users` table; `PlatformBusinessContext` reads the `businesses` table. One backend and one database now serve every module. Still open: only a business's name is stored, so type, location, stage, `registeredOn` and the classification are `null` (unknown), and Legal's pages still use the test tokens (`AUTH_MODE=dev`). Section 2's replacement steps 1 to 3 are done; 4 and 5 are not.
 
 ## 1. Exact role names
 
@@ -46,10 +46,10 @@ Legal sends the browser's `Authorization: Bearer <token>` value to `authenticate
 - Do not return roles Legal does not know. Map the platform's role names to the three names above first.
 
 ### Steps to replace `DevAuthProvider`
-1. Create `legal-backend/src/legal/auth/<your>-auth.provider.ts` with a class that `extends AuthProvider`.
-2. In `legal-backend/src/legal/auth/auth.module.ts`, change `{ provide: AuthProvider, useClass: DevAuthProvider }` to your class.
-3. In `legal-backend/src/config/env.ts`, `AUTH_MODE` only accepts `"dev"`, and the server refuses to start with it when `NODE_ENV=production`. Add your mode (for example `"platform"`), allow it in production, and put your own settings (such as the JWT public key) in the same file and in `.env.example`.
-4. Delete `dev-auth.provider.ts` and the `dev-*` tokens once your provider works. Run `npm test` in `legal-backend`: the tests in `test/roles.e2e.test.ts` use a fake `AuthProvider`, so they show exactly what your provider must satisfy.
+1. Create `backend/src/legal/auth/<your>-auth.provider.ts` with a class that `extends AuthProvider`.
+2. In `backend/src/legal/auth/auth.module.ts`, change `{ provide: AuthProvider, useClass: DevAuthProvider }` to your class.
+3. In `backend/src/config/env.ts`, `AUTH_MODE` only accepts `"dev"`, and the server refuses to start with it when `NODE_ENV=production`. Add your mode (for example `"platform"`), allow it in production, and put your own settings (such as the JWT public key) in the same file and in `.env.example`.
+4. Delete `dev-auth.provider.ts` and the `dev-*` tokens once your provider works. Run `npm test` in `backend`: the tests in `test/roles.e2e.test.ts` use a fake `AuthProvider`, so they show exactly what your provider must satisfy.
 5. In `frontend`, `src/legal/services/http/client.ts` (or `legal-frontend/src/services/http/client.ts` while that folder exists) function `devToken()` picks a test token from the "Test settings" panel. Replace it with the platform's real token (from its login session) and remove the "Test settings" and "Demo sign-in" switchers from the layout. Set `NEXT_PUBLIC_DEMO_SIGN_IN` to off (it is off by default).
 
 ## 3. What `BusinessContext` must provide
@@ -81,9 +81,9 @@ Rules Legal relies on:
 - `businessId` values must never change or be reused. Every Legal record carries `businessId`.
 - Legal never writes to the business profile.
 
-Steps: create your class `extends BusinessContext`, then replace `MockBusinessContext` in `legal-backend/src/legal/business/business.module.ts`. The routes `GET /api/legal/businesses` and `GET /api/legal/businesses/:id` then serve your data, and the frontend business selector shows it.
+Steps: create your class `extends BusinessContext`, then replace `MockBusinessContext` in `backend/src/legal/business/business.module.ts`. The routes `GET /api/legal/businesses` and `GET /api/legal/businesses/:id` then serve your data, and the frontend business selector shows it.
 
-## 4. Environment variables (`legal-backend/.env`, see `.env.example`)
+## 4. Environment variables (`backend/.env`, see `.env.example`)
 
 | Variable | Meaning | Default |
 |---|---|---|
@@ -108,7 +108,7 @@ Steps: create your class `extends BusinessContext`, then replace `MockBusinessCo
 
 - **Prefix:** every Legal route starts with `/api/legal` (for example `/api/legal/businesses`). Swagger is at `/api/docs`. `GET /health` has no prefix and no sign-in.
 - **CORS:** add the platform's web address to `FRONTEND_ORIGINS`.
-- **Database:** PostgreSQL with the `vector` extension (developed against the `pgvector/pgvector:pg17` image). Apply the tables with `npx prisma migrate deploy` in `legal-backend` (latest migration: `20261226120000_accounts`). All modules share this one database; Legal's table names are its own (`LegalSource`, `SourceVersion`, `Evidence`, `AuditEntry`, ...).
+- **Database:** PostgreSQL with the `vector` extension (developed against the `pgvector/pgvector:pg17` image). Apply the tables with `npx prisma migrate deploy` in `backend` (latest migration: `20261226120000_accounts`). All modules share this one database; Legal's table names are its own (`LegalSource`, `SourceVersion`, `Evidence`, `AuditEntry`, ...).
 - **Redis:** one instance, used for the assistant's per-person rate limit and the search-indexing queue. If Redis is down the assistant refuses to answer (503) rather than run without a limit.
 - **Files:** uploads go to `FILE_STORAGE_DIR` (local disk). Production needs S3-compatible storage (decision D11).
 

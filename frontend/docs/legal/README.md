@@ -16,9 +16,9 @@ Shared with the team and not copied: `components/sidebar/Sidebar.tsx`, and `lib/
 
 Docker Desktop must be running. The Marketing module expects its own server on port 4000, so Legal uses 4100.
 
-1. In `legal-backend/.env` set `PORT=4100`. Then:
+1. In `backend/.env` set `PORT=4100`. Then:
    ```powershell
-   cd C:\Users\TUF\Asara\legal-backend
+   cd C:\Users\TUF\Asara\backend
    npm install
    docker compose up -d --wait
    npm run db:migrate
@@ -39,7 +39,7 @@ Without `.env.local`, Legal shows built-in demo data and needs no server.
 ## Signing in
 
 - The team's login decides whether someone may open Legal. A visitor is sent to `/login`. Legal never changes that login, sign-up or profile.
-- The team's login lives in the browser only, so `legal-backend` cannot check it yet. Until it can, Legal sends one of the server's **demo accounts**. Every team account therefore sees the same demo businesses. Do not put real documents in.
+- The backend can check real logins, but the login page still keeps accounts in the browser only. Until it uses the backend, Legal sends one of the server's **demo accounts**. Every team account therefore sees the same demo businesses. Do not put real documents in.
 - To test the other roles, open **Legal test settings** at the top of a Legal page (`npm run dev` only) and pick the owner, curator or administrator. A production build ignores it and always uses the demo owner, unless `NEXT_PUBLIC_LEGAL_DEMO_SIGN_IN=on` is set for a demo.
 - To connect a real login later, follow `docs/WijenayakaWMAN-legal-ai/integration-guide.md`. In this folder only `devToken()` in `src/legal/services/http/client.ts` changes, and the test switchers go.
 
@@ -49,6 +49,6 @@ Without `.env.local`, Legal shows built-in demo data and needs no server.
 |---|---|
 | `npm run test:legal` | Legal unit tests |
 | `npm run test:legal:e2e` | Legal browser tests with demo data |
-| `npm run test:legal:e2e:real` | Legal browser tests with the real server and a throwaway database. Needs the Docker containers and `legal-backend/.env` |
+| `npm run test:legal:e2e:real` | Legal browser tests with the real server and a throwaway database. Needs the Docker containers and `backend/.env` |
 
 Run the two browser test commands one after the other: both build into `.next-legal-test`.

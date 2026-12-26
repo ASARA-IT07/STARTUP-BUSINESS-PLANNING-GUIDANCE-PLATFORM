@@ -421,7 +421,7 @@ The most effective setup is a **`CLAUDE.md` file** at the root of your copy of t
 ```markdown
 # ASARA Legal — rules for Claude Code
 
-> Scope of this file: these rules are for the Legal module only — the folders `legal-frontend/`, `legal-backend/` and `docs/WijenayakaWMAN-legal-ai/`, owned by Akila. If you are working in any other folder of this team repository, ignore this file.
+> Scope of this file: these rules are for the Legal module only — the folders `legal-frontend/`, `backend/src/legal/` and `docs/WijenayakaWMAN-legal-ai/`, owned by Akila. If you are working in any other folder of this team repository, ignore this file.
 
 ## Who I am
 I am Akila, a beginner developer. I own ONLY the Legal Documentation & Compliance module and the AI Legal Assistant of the ASARA platform (team project, University of Moratuwa, client Nova Solutions). Act as my senior architect and technical mentor, not just a code generator.
@@ -442,7 +442,7 @@ Login/registration, user accounts, business profile editing, onboarding question
 - D5 Include document templates, answer feedback / report issue, and action plan PDF export.
 - D6 Assistant answers legal questions only; keep retrieval generic so other curated content can be added later.
 - D7 TanStack Query, React Hook Form + Zod, Vitest, Playwright.
-- D8 Code lives in this team repo: legal-frontend/ and legal-backend/ at the repo root, on branch feature/legal-frontend (then feature/legal-backend).
+- D8 Code lives in this team repo: legal-frontend/ and backend/ at the repo root, on branch feature/legal-frontend (then feature/legal-backend).
 - D9 Legal actions will later be exposed read-only to the team Tasks module.
 - D10 Product name is "Nova" (decided 19 Dec 2026): keep it in ONE constant (src/config/brand.ts).
 - D11 Prisma, PostgreSQL + pgvector, SSE streaming, local disk storage in dev then S3-compatible storage.
@@ -452,7 +452,7 @@ Login/registration, user accounts, business profile editing, onboarding question
 
 ## Stack
 - Frontend: legal-frontend/ — Next.js (App Router, src/ folder) + TypeScript + Tailwind CSS 4 + ESLint, lucide-react icons. Match the team look: greens #2F6B4F / #739472 / #436E58, sidebar background #F4F4F2, rounded-xl cards, left sidebar with a CURRENT BUSINESS card, white top bar with profile and bell buttons.
-- Backend (later): legal-backend/ — NestJS, Zod, Swagger/OpenAPI, PostgreSQL + Prisma + pgvector, Redis, LangChain, Vercel AI SDK, Gemini + OpenAI behind one interface.
+- Backend (later): backend/ — NestJS, Zod, Swagger/OpenAPI, PostgreSQL + Prisma + pgvector, Redis, LangChain, Vercel AI SDK, Gemini + OpenAI behind one interface.
 
 ## Architecture rules
 - Pages never fetch directly. They call typed services in src/services/*.service.ts. Mock implementations live in src/services/mock, HTTP ones in src/services/http, switched by NEXT_PUBLIC_API_MODE=mock|http.

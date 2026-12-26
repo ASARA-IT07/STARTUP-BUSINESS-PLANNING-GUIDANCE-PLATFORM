@@ -1,4 +1,4 @@
-# The whole Legal module on one PC, with demo data. From legal-backend:
+# The whole Legal module on one PC, with demo data. From backend:
 #   docker compose -f docker-compose.demo.yml up --build -d --wait
 # Then open http://localhost:3200/legal. Stop it with "down"; "down -v" also
 # deletes the demo's data.

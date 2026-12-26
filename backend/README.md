@@ -9,7 +9,7 @@ Node 22.12 or newer, and Docker Desktop (running).
 ## Run it (Windows PowerShell)
 
 ```powershell
-cd C:\Users\TUF\Asara\legal-backend
+cd C:\Users\TUF\Asara\backend
 npm install
 Copy-Item .env.example .env   # first time only
 docker compose up -d --wait
@@ -108,7 +108,7 @@ Local only: the sign-in is a stand-in. See `docs/WijenayakaWMAN-legal-ai/securit
 ## Notes
 
 - PostgreSQL is on port **5433**, so it does not clash with a PostgreSQL installed on Windows.
-- If every test fails with "failed to find the runner", your terminal path starts with a lowercase `c:`. Run `cd C:\Users\TUF\Asara\legal-backend` with a capital C.
+- If every test fails with "failed to find the runner", your terminal path starts with a lowercase `c:`. Run `cd C:\Users\TUF\Asara\backend` with a capital C.
 - `.env` is not committed. A missing or wrong setting stops the server and names it.
 - The server answers this PC only (`HOST`), because the sign-in is a stand-in.
 - Every address starts with `/api`, except `/health`. Legal's start with `/api/legal`.

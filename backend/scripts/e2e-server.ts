@@ -1,7 +1,7 @@
 // The server for the browser tests (npm run test:e2e:real in legal-frontend).
 // It rebuilds the database "legal_e2e" with demo data, then starts the built
 // server on it. Your own database and uploaded files are not touched.
-import { execSync } from "node:child_process";
+import { execSync, spawn } from "node:child_process";
 import { rmSync } from "node:fs";
 import pg from "pg";
 
@@ -34,6 +34,9 @@ const options = { env: process.env, stdio: "inherit" } as const;
 execSync("npx prisma migrate deploy", options);
 execSync("npx prisma db seed", options);
 
-// The built server. A variable, because the build has no type declarations.
-const server = "../dist/main.js";
-await import(server);
+// The built server, in plain Node as in real use. Inside tsx, @nestjs/throttler
+// would get a second copy of NestJS and the server would not start.
+const server = spawn(process.execPath, ["dist/main.js"], options);
+server.on("exit", (code) => process.exit(code ?? 1));
+for (const signal of ["SIGINT", "SIGTERM"] as const)
+  process.on(signal, () => server.kill(signal));

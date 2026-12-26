@@ -1,4 +1,6 @@
 # Local development only. Both ports are open to this PC alone.
+# Keep this old name: Docker finds your existing database by it. With another name
+# it would start a new, empty one.
 name: legal-backend
 
 services:

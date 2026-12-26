@@ -1,6 +1,6 @@
 # Nova Legal: security check (OWASP Top 10, 2021)
 
-20 December 2026. This covers the Legal module only (`legal-backend/`, `legal-frontend/`). It is a review by the developer with automated tests, not a penetration test.
+20 December 2026. This covers the Legal module only (`backend/src/legal/`, `legal-frontend/`). It is a review by the developer with automated tests, not a penetration test.
 
 **Verdict: suitable for a local demo with fictional data. Not ready for a public server or real business data.** The reasons are under "Before any real use".
 

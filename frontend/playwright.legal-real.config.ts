@@ -16,7 +16,7 @@ export default defineConfig({
   webServer: [
     {
       command: "npm run build && npx tsx scripts/e2e-server.ts",
-      cwd: "../legal-backend",
+      cwd: "../backend",
       url: `${API}/health`,
       timeout: 240_000,
       reuseExistingServer: false,

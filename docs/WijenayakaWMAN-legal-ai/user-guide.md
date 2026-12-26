@@ -8,7 +8,7 @@ The menu shows only the areas your role allows.
 Needs Docker Desktop, running. In PowerShell:
 
 ```powershell
-cd C:\Users\TUF\Asara\legal-backend
+cd C:\Users\TUF\Asara\backend
 docker compose -f docker-compose.demo.yml up --build -d --wait
 ```
 
