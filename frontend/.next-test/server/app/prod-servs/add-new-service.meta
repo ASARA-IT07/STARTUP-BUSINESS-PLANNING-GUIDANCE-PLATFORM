@@ -1,0 +1,38 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/prod-servs/layout,_N_T_/prod-servs/add-new-service/layout,_N_T_/prod-servs/add-new-service/page,_N_T_/prod-servs/add-new-service"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/prod-servs/add-new-service/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 160,
+                "slots": null
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/e9947512957ade24f741eddff4f90ea20c25cfa4dff59057d75d593d6d36b884/$/prod-servs/add-new-service",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/prod-servs/add-new-service/page"
+    },
+    "isFallback": false
+  }
+}

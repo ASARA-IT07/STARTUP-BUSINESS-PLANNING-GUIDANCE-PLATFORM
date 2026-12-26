@@ -89,7 +89,7 @@ export default function Sidebar({
     {
       label: "Money",
       icon: <Wallet size={16} />,
-      href: "/financial-modelling",
+      href: "/financial-modelling/pricing-sales-assumptions",
     },
     {
       label: "Marketing",

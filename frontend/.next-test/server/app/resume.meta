@@ -1,0 +1,33 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/resume/layout,_N_T_/resume/page,_N_T_/resume"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/resume/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 160,
+            "slots": null
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/dfac0f9e79874ce97e6ecce23d3f38eadce74b5b277d3905ec0b073dca3ba6c8/$/resume",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/resume/page"
+    },
+    "isFallback": false
+  }
+}

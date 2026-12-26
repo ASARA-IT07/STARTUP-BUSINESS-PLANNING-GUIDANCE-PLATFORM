@@ -1,0 +1,43 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/legal/layout,_N_T_/legal/action-plan/layout,_N_T_/legal/action-plan/export/layout,_N_T_/legal/action-plan/export/page,_N_T_/legal/action-plan/export"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/legal/action-plan/export/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 160,
+                    "slots": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/61568819a14b57411bbd7d442409e8ddb665f10964c08aed4b582fe9095e2d77/$/legal/action-plan/export",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/legal/action-plan/export/page"
+    },
+    "isFallback": false
+  }
+}

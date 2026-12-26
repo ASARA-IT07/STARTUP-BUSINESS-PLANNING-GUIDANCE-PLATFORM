@@ -25,7 +25,7 @@ export type DashboardData = {
 
 // Routes the other team members are building.
 export const MODULE_HREF: Record<Module, string> = {
-  Money: "/financial-modelling",
+  Money: "/financial-modelling/pricing-sales-assumptions",
   Marketing: "/marketing",
   Organization: "/organization",
   Legal: "/legal",

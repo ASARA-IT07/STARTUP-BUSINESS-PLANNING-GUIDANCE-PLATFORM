@@ -1,0 +1,3 @@
+module.exports=[(()=>{"use strict";return[72511,a=>{var b=a.i(7997),c=a.i(32898);a.s(["default",0,function({children:a}){return(0,b.jsx)(c.AppLayout,{children:a})}])},95122,a=>{let b=(0,a.i(11857).registerClientReference)(function(){throw Error("Attempted to call AppLayout() from the server but AppLayout is on the client. It's not possible to invoke a client function from the server, it can only be rendered as a Component or passed to props of a Client Component.")},"[project]/src/components/layout/app-layout.tsx","AppLayout");a.s(["AppLayout",0,b])},32898,a=>{var b=a.i(95122);a.n(b)}]})(),17309,function(a){a.n(a.i(72511))}];
+
+//# sourceMappingURL=src_1_lg3try6tzz4._.js.map

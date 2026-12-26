@@ -1,0 +1,43 @@
+{
+  "headers": {
+    "x-nextjs-stale-time": "300",
+    "x-nextjs-prerender": "1",
+    "x-next-cache-tags": "_N_T_/layout,_N_T_/legal/layout,_N_T_/legal/review/layout,_N_T_/legal/review/audit/layout,_N_T_/legal/review/audit/page,_N_T_/legal/review/audit"
+  },
+  "segmentPaths": [
+    "/_tree",
+    "/legal/review/audit/__PAGE__"
+  ],
+  "prefetchHints": {
+    "hints": 64,
+    "slots": {
+      "children": {
+        "hints": 96,
+        "slots": {
+          "children": {
+            "hints": 96,
+            "slots": {
+              "children": {
+                "hints": 96,
+                "slots": {
+                  "children": {
+                    "hints": 160,
+                    "slots": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "routeCache": {
+    "key": "/route-cache/APP_PAGE/472bc6767a8f556f80c2fde5c097388fcbee5c40ecbde2a7cf737f2c6e7803b0/$/legal/review/audit",
+    "owner": {
+      "kind": "APP_PAGE",
+      "sourceRoute": "/legal/review/audit/page"
+    },
+    "isFallback": false
+  }
+}
