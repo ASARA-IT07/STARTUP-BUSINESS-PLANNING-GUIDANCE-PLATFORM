@@ -17,9 +17,14 @@ interface Route {
   path: string;
 }
 
-// Open without signing in: the health check, and a download link, which
-// carries its own signature.
-const PUBLIC = ["/health", "/api/legal/files/{fileId}"];
+// Open without signing in: the health check, signing up and in, and a download
+// link, which carries its own signature.
+const PUBLIC = [
+  "/health",
+  "/api/auth/signup",
+  "/api/auth/login",
+  "/api/legal/files/{fileId}",
+];
 
 function routes(): Route[] {
   const document = SwaggerModule.createDocument(

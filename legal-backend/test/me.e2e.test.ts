@@ -1,15 +1,14 @@
-import { Test } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import type { INestApplication } from '@nestjs/common';
 import { TokenService } from '@nestjs/authentication';
 import request from 'supertest';
-import { App } from 'supertest/types.js';
-import { AppModule } from '../src/app.module.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/database/prisma.service.js';
+import { startApi } from './api.js';
 
 // The signed-in user's account: profile, export and delete, through the real app and database.
-// Needs the local database running (see README). Test users are deleted afterwards.
+// Needs the containers: docker compose up -d --wait. Test users are deleted afterwards.
 describe('Account /me (e2e)', () => {
-  let app: INestApplication<App>;
+  let app: INestApplication;
   let prisma: PrismaService;
   const stamp = Date.now();
 
@@ -22,7 +21,7 @@ describe('Account /me (e2e)', () => {
         email: `e2e-me-${name}-${stamp}@example.com`,
         passwordHash: 'secret-hash-must-never-be-exported',
         fullName: name,
-        businesses: { create: { name: '' } },
+        business: { create: { name: '' } },
         preferences: { create: {} },
       },
     });
@@ -31,9 +30,7 @@ describe('Account /me (e2e)', () => {
   }
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = moduleRef.createNestApplication();
-    await app.init();
+    ({ app } = await startApi());
     prisma = app.get(PrismaService);
   });
 
@@ -44,7 +41,7 @@ describe('Account /me (e2e)', () => {
 
   it('GET /me includes the business id and name', async () => {
     const { user, token } = await signedInUser('nimal');
-    const res = await http().get('/me').set(as(token)).expect(200);
+    const res = await http().get('/api/me').set(as(token)).expect(200);
     expect(res.body).toMatchObject({ id: user.id, fullName: 'nimal', business: { id: expect.any(String), name: '' } });
     expect(res.body.passwordHash).toBeUndefined();
   });
@@ -54,7 +51,7 @@ describe('Account /me (e2e)', () => {
     const newEmail = `e2e-me-amara-new-${stamp}@example.com`;
 
     const res = await http()
-      .patch('/me')
+      .patch('/api/me')
       .set(as(token))
       .send({ fullName: 'Amara Silva', email: newEmail.toUpperCase(), businessName: 'Amara Bakes', phone: '+94 77 123 4567', region: 'Kandy' })
       .expect(200);
@@ -66,7 +63,7 @@ describe('Account /me (e2e)', () => {
       business: { name: 'Amara Bakes' },
     });
 
-    const cleared = await http().patch('/me').set(as(token)).send({ phone: '' }).expect(200);
+    const cleared = await http().patch('/api/me').set(as(token)).send({ phone: '' }).expect(200);
     expect(cleared.body.phone).toBeNull();
     expect(cleared.body.region).toBe('Kandy'); // untouched
   });
@@ -75,21 +72,21 @@ describe('Account /me (e2e)', () => {
     const { user: taken } = await signedInUser('ruwan');
     const { token } = await signedInUser('dilani');
 
-    await http().patch('/me').set(as(token)).send({ email: taken.email }).expect(409);
-    await http().patch('/me').set(as(token)).send({}).expect(400);
-    await http().patch('/me').set(as(token)).send({ fullName: '' }).expect(400);
-    await http().patch('/me').set(as(token)).send({ email: 'not-an-email' }).expect(400);
-    await http().patch('/me').set(as(token)).send({ passwordHash: 'x' }).expect(400); // unknown field
+    await http().patch('/api/me').set(as(token)).send({ email: taken.email }).expect(409);
+    await http().patch('/api/me').set(as(token)).send({}).expect(400);
+    await http().patch('/api/me').set(as(token)).send({ fullName: '' }).expect(400);
+    await http().patch('/api/me').set(as(token)).send({ email: 'not-an-email' }).expect(400);
+    await http().patch('/api/me').set(as(token)).send({ passwordHash: 'x' }).expect(400); // unknown field
   });
 
   it('GET /me/export has the profile, business, progress and preferences, never the password hash', async () => {
     const { token } = await signedInUser('saman');
-    await http().put('/onboarding/progress').set(as(token)).send({ answers: { journey: 'idea' }, currentId: 'sell' });
+    await http().put('/api/onboarding/progress').set(as(token)).send({ answers: { journey: 'idea' }, currentId: 'sell' });
 
-    const res = await http().get('/me/export').set(as(token)).expect(200);
+    const res = await http().get('/api/me/export').set(as(token)).expect(200);
     expect(res.body).toMatchObject({
       fullName: 'saman',
-      businesses: [expect.objectContaining({ name: '' })],
+      business: { name: '' },
       progress: { answers: { journey: 'idea' }, currentQuestionId: 'sell' },
       preferences: { theme: 'default' },
     });
@@ -98,13 +95,13 @@ describe('Account /me (e2e)', () => {
 
   it('DELETE /me removes the account and everything with it; the token then stops working', async () => {
     const { user, token } = await signedInUser('kamal');
-    await http().put('/onboarding/progress').set(as(token)).send({ answers: {}, currentId: 'journey' });
+    await http().put('/api/onboarding/progress').set(as(token)).send({ answers: {}, currentId: 'journey' });
 
-    await http().delete('/me').set(as(token)).expect(204);
+    await http().delete('/api/me').set(as(token)).expect(204);
 
     expect(await prisma.user.findUnique({ where: { id: user.id } })).toBeNull();
     expect(await prisma.business.count({ where: { ownerId: user.id } })).toBe(0);
     expect(await prisma.onboardingProgress.findUnique({ where: { userId: user.id } })).toBeNull();
-    await http().get('/me').set(as(token)).expect(401);
+    await http().get('/api/me').set(as(token)).expect(401);
   });
 });

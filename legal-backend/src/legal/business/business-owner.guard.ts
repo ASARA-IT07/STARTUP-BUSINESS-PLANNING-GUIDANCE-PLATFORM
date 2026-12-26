@@ -20,8 +20,8 @@ export class BusinessOwnerGuard implements CanActivate {
     const { businessId } = request.params;
     if (businessId === undefined) return true;
     const owned =
-      request.user && typeof businessId === "string"
-        ? await this.businesses.findOwned(request.user.userId, businessId)
+      request.legalUser && typeof businessId === "string"
+        ? await this.businesses.findOwned(request.legalUser.userId, businessId)
         : null;
     if (!owned) throw new ForbiddenException("This business is not yours.");
     return true;

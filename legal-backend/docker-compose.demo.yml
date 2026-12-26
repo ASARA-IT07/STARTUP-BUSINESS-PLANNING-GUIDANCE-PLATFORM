@@ -48,6 +48,8 @@ services:
       DATABASE_URL: postgresql://legal:legal_demo_only@127.0.0.1:5432/legal
       REDIS_URL: redis://redis:6379
       AUTH_MODE: dev
+      # Not a real secret: this demo is open to this PC only.
+      JWT_SECRET: demo-only-not-a-secret-demo-only-not-a-secret
       FRONTEND_ORIGINS: http://localhost:3200,http://127.0.0.1:3200
       # "demo" sends nothing anywhere.
       LLM_PROVIDER: ${DEMO_LLM_PROVIDER:-demo}

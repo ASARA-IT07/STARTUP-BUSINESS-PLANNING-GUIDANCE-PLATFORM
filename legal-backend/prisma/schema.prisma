@@ -1,6 +1,6 @@
-// Tables of the Legal module. Users and businesses belong to teammates, so only
-// their ids are stored (text, no foreign keys). Rules Prisma cannot express are
-// written by hand at the end of the first migration.
+// Tables of the platform: accounts first, then the Legal module. The Legal tables
+// store only user and business ids (text, no foreign keys). Rules Prisma cannot
+// express are written by hand at the end of the first migration.
 
 generator client {
   provider            = "prisma-client"
@@ -137,6 +137,70 @@ enum HistoryTarget {
 enum Visibility {
   private
   public
+}
+
+// Accounts: users, their business, questionnaire progress and preferences.
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  /// Always saved in lower case, so "Kasun@Gmail.com" and "kasun@gmail.com" are one account.
+  email        String   @unique
+  /// Never the password itself: a slow, salted hash of it.
+  passwordHash String   @map("password_hash")
+  fullName     String   @map("full_name")
+  phone        String?
+  region       String?
+  /// Sign-up always makes an OWNER. No route changes it.
+  role         Role     @default(OWNER)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  business    Business?
+  progress    OnboardingProgress?
+  preferences UserPreferences?
+
+  @@map("users")
+}
+
+model Business {
+  id        String   @id @default(uuid()) @db.Uuid
+  /// Unique: one business per user.
+  ownerId   String   @unique @map("owner_id") @db.Uuid
+  /// Empty until the user names it; the frontend then shows "your business".
+  name      String   @default("")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@map("businesses")
+}
+
+model OnboardingProgress {
+  userId            String    @id @map("user_id") @db.Uuid
+  /// Question id -> answer: a string, or a list of strings for multiple-choice questions.
+  answers           Json      @default("{}")
+  /// The question the user is on.
+  currentQuestionId String    @map("current_question_id")
+  /// Set when they confirm their answers on the Review page.
+  completedAt       DateTime? @map("completed_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("onboarding_progress")
+}
+
+model UserPreferences {
+  userId          String   @id @map("user_id") @db.Uuid
+  /// Colour theme name, e.g. "default", "dark", "ocean".
+  theme           String   @default("default")
+  /// Order (and visibility) of the dashboard blocks, e.g. ["tasks", "stats", "plan"]. Null = default order.
+  dashboardLayout Json?    @map("dashboard_layout")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_preferences")
 }
 
 model LegalSource {

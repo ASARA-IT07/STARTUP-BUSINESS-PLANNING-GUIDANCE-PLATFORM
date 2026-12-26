@@ -35,7 +35,7 @@ export class AuthGuard implements CanActivate {
     const roles = user.roles.filter(isRole);
     if (roles.length === 0)
       throw new ForbiddenException("Your role does not allow this.");
-    request.user = { ...user, roles };
+    request.legalUser = { ...user, roles };
     return true;
   }
 }

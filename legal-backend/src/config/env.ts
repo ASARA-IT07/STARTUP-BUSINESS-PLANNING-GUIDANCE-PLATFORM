@@ -8,8 +8,20 @@ const schema = z
     HOST: z.string().min(1).default("127.0.0.1"),
     DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
     REDIS_URL: z.url({ protocol: /^rediss?$/ }),
-    // "dev" is the temporary stand-in sign-in. No default, so it is a choice.
-    AUTH_MODE: z.enum(["dev"]),
+    // "platform": real accounts only. "dev" also accepts Legal's test tokens, on
+    // Legal's addresses. No default, so it is a choice.
+    AUTH_MODE: z.enum(["dev", "platform"]),
+    // Signs the sign-in tokens. The example text is refused.
+    JWT_SECRET: z
+      .string()
+      .min(32)
+      .refine((value) => !value.startsWith("replace-with")),
+    // How long a sign-in lasts, e.g. "12h" or "30m".
+    JWT_TTL: z
+      .string()
+      .regex(/^[1-9]\d*[smhd]$/)
+      .default("12h")
+      .transform((value) => value as `${number}${"s" | "m" | "h" | "d"}`),
     // Where uploaded files are saved on this PC.
     FILE_STORAGE_DIR: z.string().min(1).default("storage"),
     // How many questions one person may ask the assistant.
@@ -31,9 +43,9 @@ const schema = z
       .default("http://localhost:3000,http://127.0.0.1:3000"),
     NODE_ENV: z.string().optional(),
   })
-  .refine((env) => env.NODE_ENV !== "production", {
+  .refine((env) => env.NODE_ENV !== "production" || env.AUTH_MODE !== "dev", {
     path: ["AUTH_MODE"],
-    message: "the stand-in sign-in cannot run in production",
+    message: "the test tokens cannot be used in production",
   })
   .refine((env) => env.LLM_PROVIDER !== "gemini" || env.GEMINI_API_KEY, {
     path: ["GEMINI_API_KEY"],

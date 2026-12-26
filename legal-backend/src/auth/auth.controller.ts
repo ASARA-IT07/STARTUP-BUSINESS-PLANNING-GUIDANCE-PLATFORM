@@ -6,15 +6,16 @@ import {
   UnauthorizedException,
   UseGuards,
 } from '@nestjs/common';
-import { Public, TokenService } from '@nestjs/authentication';
+import { TokenService } from '@nestjs/authentication';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import type { User } from '../users/users.repository.js';
 import { logInSchema, signUpSchema, type LogInBody, type SignUpBody } from './auth.schemas.js';
 import { CredentialsService } from './credentials.service.js';
+import { Public } from './public.decorator.js';
 
 type SignedIn = { accessToken: string; expiresIn: number; user: User };
 
-// POST /auth/signup, /auth/login, /auth/logout.
+// POST /api/auth/signup, /api/auth/login, /api/auth/logout.
 // Each IP may try these 10 times a minute, which slows down password guessing.
 @Controller('auth')
 @UseGuards(ThrottlerGuard)

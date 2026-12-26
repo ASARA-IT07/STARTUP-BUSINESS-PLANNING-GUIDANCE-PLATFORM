@@ -46,19 +46,49 @@ Your questions and the published passages are then sent to Google. Never commit 
 
 To change a table: edit `prisma/schema.prisma`, then run `npx prisma migrate dev --name what-changed`. If it offers to **reset** the database, stop: that erases its data. Rules Prisma cannot express (checks, triggers, partial indexes) are at the end of the first migration.
 
-Tests use their own database, `legal_test`, which they delete and rebuild on each run.
+Tests use their own databases, `legal_test` and `legal_test_api`, which they delete and rebuild on each run.
 
-## Signing in (temporary stand-in)
+## Settings: your own JWT_SECRET
 
-Send `Authorization: Bearer <token>`. On the API page, press **Authorize** and type the token only. This is **not security**, and the server will not start with it when `NODE_ENV` is `production`.
+The server signs login tokens with `JWT_SECRET` and refuses the example text. Run this once in this folder; it adds or replaces your secret in `.env` without showing it:
 
-| Token                  | Who                                               |
-| ---------------------- | ------------------------------------------------- |
-| `dev-owner`            | Owns the businesses `demo-biz-a` and `demo-biz-b` |
-| `dev-other-owner`      | Owns `demo-biz-c`                                 |
-| `dev-curator`          | Content curator                                   |
-| `dev-admin`            | System Administrator                              |
-| `dev-curator-admin`    | Curator and administrator, to try self-approval   |
+```powershell
+node -e "const f=require('fs'),c=require('crypto');let s=f.readFileSync('.env','utf8').replace(/^JWT_(SECRET|TTL)=.*\r?\n?/gm,'').trimEnd();f.writeFileSync('.env',s+'\nJWT_SECRET='+c.randomBytes(32).toString('base64')+'\nJWT_TTL=12h\n')"
+```
+
+A new secret signs everyone out.
+
+## Accounts
+
+Code: `src/auth`, `src/users`, `src/me`, `src/onboarding`. Every route needs `Authorization: Bearer <accessToken>` unless marked public.
+
+| Route                                  | What it does                                                                                                                                               |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /api/auth/signup` (public)       | `{ fullName, email, password, businessName?, region? }` gives 201 `{ accessToken, expiresIn, user }`. Also creates the business. 409 if the email is taken |
+| `POST /api/auth/login` (public)        | `{ email, password }` gives 200 `{ accessToken, expiresIn, user }`, or 401                                                                                 |
+| `POST /api/auth/logout`                | 204. The frontend deletes its token; the server cannot cancel one yet                                                                                      |
+| `GET /api/me`                          | The signed-in user, with `role` and `business: { id, name }`                                                                                               |
+| `PATCH /api/me`                        | Any of `{ fullName, email, businessName, phone, region }`; an empty phone or region clears it                                                              |
+| `GET /api/me/export`                   | Everything the accounts tables hold about the user, never the password. Legal records are not included yet                                                 |
+| `DELETE /api/me`                       | Deletes the account, business, progress and preferences. **Legal records and files of that business are not deleted yet**                                  |
+| `GET` / `PUT /api/onboarding/progress` | `{ answers, currentId, completed }`; 404 if nothing is saved yet                                                                                           |
+
+- One business per user; the database enforces it.
+- Everyone who signs up is an `OWNER`. No route changes a role: set `CURATOR` or `ADMIN` in the `users` table (`npm run db:studio`).
+- `/api/auth` routes allow 10 requests a minute per IP (then 429).
+- `npm run db:seed` also adds the demo account `kasun@gmail.com` / `asara1234`, on a local database only.
+
+## Legal's test tokens (temporary)
+
+With `AUTH_MODE=dev`, Legal's addresses also accept the tokens below, next to real logins. No other address does. With `AUTH_MODE=platform` only real logins work. On the API page, press **Authorize** and type the token only. This is **not security**, and the server will not start with `dev` when `NODE_ENV` is `production`.
+
+| Token               | Who                                               |
+| ------------------- | ------------------------------------------------- |
+| `dev-owner`         | Owns the businesses `demo-biz-a` and `demo-biz-b` |
+| `dev-other-owner`   | Owns `demo-biz-c`                                 |
+| `dev-curator`       | Content curator                                   |
+| `dev-admin`         | System Administrator                              |
+| `dev-curator-admin` | Curator and administrator, to try self-approval   |
 
 ## Check it
 
@@ -81,4 +111,4 @@ Local only: the sign-in is a stand-in. See `docs/WijenayakaWMAN-legal-ai/securit
 - If every test fails with "failed to find the runner", your terminal path starts with a lowercase `c:`. Run `cd C:\Users\TUF\Asara\legal-backend` with a capital C.
 - `.env` is not committed. A missing or wrong setting stops the server and names it.
 - The server answers this PC only (`HOST`), because the sign-in is a stand-in.
-- Legal addresses start with `/api/legal`.
+- Every address starts with `/api`, except `/health`. Legal's start with `/api/legal`.

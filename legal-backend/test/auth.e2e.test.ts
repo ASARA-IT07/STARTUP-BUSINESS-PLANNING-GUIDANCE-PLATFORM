@@ -14,7 +14,7 @@ import { testDatabaseUrl } from "./global-setup.js";
 
 // Exists only in this test. It stands for a private, business-owned address
 // (evidence arrives in B6) to show the checks apply to any new endpoint.
-@Controller("test/businesses/:businessId/evidence")
+@Controller("legal/test/businesses/:businessId/evidence")
 class ProbeController {
   @Get()
   @Roles("OWNER")

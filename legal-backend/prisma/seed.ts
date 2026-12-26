@@ -1,5 +1,6 @@
 import { existsSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { PasswordHasher } from "@nestjs/authentication";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.js";
 import { createDemoData } from "./demo-data.js";
@@ -63,6 +64,23 @@ export async function seed(db: PrismaClient, today = new Date()) {
   });
 }
 
+// The account the login page advertises (frontend/src/lib/onboarding/account.ts):
+// kasun@gmail.com / asara1234. Local databases only, like the rest of the seed.
+export async function seedAccount(db: PrismaClient) {
+  const email = "kasun@gmail.com";
+  if (await db.user.findUnique({ where: { email } })) return;
+  await db.user.create({
+    data: {
+      email,
+      passwordHash: await new PasswordHasher().hash("asara1234"),
+      fullName: "Kasun Perera",
+      region: "Sri Lanka",
+      business: { create: { name: "Willow & Co." } },
+      preferences: { create: {} },
+    },
+  });
+}
+
 async function run() {
   if (existsSync(".env")) process.loadEnvFile(".env");
   const url = process.env.DATABASE_URL ?? "";
@@ -75,6 +93,7 @@ async function run() {
   });
   try {
     await seed(db);
+    await seedAccount(db);
     console.log("Demo data is in place.");
   } finally {
     await db.$disconnect();

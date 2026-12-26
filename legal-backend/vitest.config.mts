@@ -9,7 +9,11 @@ export default defineConfig({
     globalSetup: "test/global-setup.ts",
     // The database tests share one database.
     fileParallelism: false,
-    // Tests never call a real model, whatever your .env says.
-    env: { LLM_PROVIDER: "demo" },
+    // Whatever your .env says: no real model, Legal's test tokens, a made-up secret.
+    env: {
+      LLM_PROVIDER: "demo",
+      AUTH_MODE: "dev",
+      JWT_SECRET: "only-for-tests-only-for-tests-only-for-tests",
+    },
   },
 });

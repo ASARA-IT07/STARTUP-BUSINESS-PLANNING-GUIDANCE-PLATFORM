@@ -1,15 +1,14 @@
-import { Test } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
+import type { INestApplication } from '@nestjs/common';
 import { TokenService } from '@nestjs/authentication';
 import request from 'supertest';
-import { App } from 'supertest/types.js';
-import { AppModule } from '../src/app.module.js';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PrismaService } from '../src/database/prisma.service.js';
+import { startApi } from './api.js';
 
 // Questionnaire progress through the real app and database.
-// Needs the local database running (see README). Test users are deleted afterwards.
+// Needs the containers: docker compose up -d --wait. Test users are deleted afterwards.
 describe('Onboarding progress (e2e)', () => {
-  let app: INestApplication<App>;
+  let app: INestApplication;
   let prisma: PrismaService;
   let alice = '';
   let bob = '';
@@ -31,9 +30,7 @@ describe('Onboarding progress (e2e)', () => {
   }
 
   beforeAll(async () => {
-    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = moduleRef.createNestApplication();
-    await app.init();
+    ({ app } = await startApi());
     prisma = app.get(PrismaService);
     alice = await signedInUser('alice');
     bob = await signedInUser('bob');
@@ -52,28 +49,28 @@ describe('Onboarding progress (e2e)', () => {
   };
 
   it('needs a sign-in token: 401', async () => {
-    await http().get('/onboarding/progress').expect(401);
-    await http().put('/onboarding/progress').send({ answers: {}, currentId: 'journey' }).expect(401);
+    await http().get('/api/onboarding/progress').expect(401);
+    await http().put('/api/onboarding/progress').send({ answers: {}, currentId: 'journey' }).expect(401);
   });
 
   it('is 404 before anything is saved', () =>
-    http().get('/onboarding/progress').set(as(alice)).expect(404));
+    http().get('/api/onboarding/progress').set(as(alice)).expect(404));
 
   it('saves and reads back the answers and current question', async () => {
     const saved = await http()
-      .put('/onboarding/progress')
+      .put('/api/onboarding/progress')
       .set(as(alice))
       .send({ answers: someAnswers, currentId: 'channel' })
       .expect(200);
     expect(saved.body).toMatchObject({ answers: someAnswers, currentId: 'channel', completed: false });
 
-    const read = await http().get('/onboarding/progress').set(as(alice)).expect(200);
+    const read = await http().get('/api/onboarding/progress').set(as(alice)).expect(200);
     expect(read.body).toMatchObject({ answers: someAnswers, currentId: 'channel', completed: false });
   });
 
   it('marks it completed, keeps the first finish time, and clears it when saved unfinished', async () => {
     const first = await http()
-      .put('/onboarding/progress')
+      .put('/api/onboarding/progress')
       .set(as(alice))
       .send({ answers: someAnswers, currentId: 'worries', completed: true })
       .expect(200);
@@ -81,7 +78,7 @@ describe('Onboarding progress (e2e)', () => {
     expect(first.body.completedAt).toEqual(expect.any(String));
 
     const again = await http()
-      .put('/onboarding/progress')
+      .put('/api/onboarding/progress')
       .set(as(alice))
       .send({ answers: someAnswers, currentId: 'worries', completed: true })
       .expect(200);
@@ -89,7 +86,7 @@ describe('Onboarding progress (e2e)', () => {
 
     // The Review page's "edit answers" saves without `completed`.
     const edited = await http()
-      .put('/onboarding/progress')
+      .put('/api/onboarding/progress')
       .set(as(alice))
       .send({ answers: someAnswers, currentId: 'sell' })
       .expect(200);
@@ -97,14 +94,14 @@ describe('Onboarding progress (e2e)', () => {
   });
 
   it("never shows one user another user's progress", async () => {
-    await http().get('/onboarding/progress').set(as(bob)).expect(404);
+    await http().get('/api/onboarding/progress').set(as(bob)).expect(404);
 
     await http()
-      .put('/onboarding/progress')
+      .put('/api/onboarding/progress')
       .set(as(bob))
       .send({ answers: { journey: 'running' }, currentId: 'sell' })
       .expect(200);
-    const alices = await http().get('/onboarding/progress').set(as(alice)).expect(200);
+    const alices = await http().get('/api/onboarding/progress').set(as(alice)).expect(200);
     expect(alices.body.answers).toEqual(someAnswers);
   });
 
@@ -117,7 +114,7 @@ describe('Onboarding progress (e2e)', () => {
       { currentId: 'journey' },
     ];
     for (const body of bad) {
-      await http().put('/onboarding/progress').set(as(alice)).send(body).expect(400);
+      await http().put('/api/onboarding/progress').set(as(alice)).send(body).expect(400);
     }
   });
 });

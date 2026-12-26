@@ -9,6 +9,8 @@ The Legal module is built so that **only two classes** touch the rest of the pla
 | Who is signed in | `legal-backend/src/legal/auth/auth.provider.ts` (`AuthProvider`) | `DevAuthProvider` (test tokens) | a class that checks the platform's login token |
 | Which businesses a person owns | `legal-backend/src/legal/business/business-context.ts` (`BusinessContext`) | `MockBusinessContext` (three demo businesses) | a class that reads the real Business Profile data |
 
+> **Connected on 26 Dec 2026** (accounts moved into `legal-backend`). `PlatformAuthProvider` checks real login tokens and reads the role from the `users` table; `PlatformBusinessContext` reads the `businesses` table. One backend and one database now serve every module. Still open: only a business's name is stored, so type, location, stage, `registeredOn` and the classification are `null` (unknown), and Legal's pages still use the test tokens (`AUTH_MODE=dev`). Section 2's replacement steps 1 to 3 are done; 4 and 5 are not.
+
 ## 1. Exact role names
 
 Legal accepts **only** these three role names, written exactly like this (capital letters, underscore-free):
@@ -69,8 +71,8 @@ abstract class BusinessContext {
 |---|---|
 | `businessId` | string, stable |
 | `name` | string |
-| `type` | `"Food retail"`, `"Services"` or `"Other"` |
-| `location`, `stage` | strings |
+| `type` | `"Food retail"`, `"Services"`, `"Other"` or `null` = unknown |
+| `location`, `stage` | strings, or `null` = unknown |
 | `registeredOn` | optional date; without it there are no statutory deadlines |
 | `classification` | `sells`, `revenueModel`, `employeeCount`, `handlesFood`, `handlesAlcohol`, `importsExports`, `handlesCustomerData` (each may be `null` = unknown) |
 
@@ -89,7 +91,9 @@ Steps: create your class `extends BusinessContext`, then replace `MockBusinessCo
 | `HOST` | listening address (a container needs `0.0.0.0`) | 127.0.0.1 |
 | `DATABASE_URL` | PostgreSQL with the pgvector extension | none (required) |
 | `REDIS_URL` | Redis (assistant rate limit and indexing queue) | none (required) |
-| `AUTH_MODE` | sign-in mode; today only `dev` | none (required) |
+| `AUTH_MODE` | `platform` = real logins only; `dev` also accepts Legal's test tokens on Legal's routes | none (required) |
+| `JWT_SECRET` | signs the login tokens, at least 32 characters, only in `.env` | none (required) |
+| `JWT_TTL` | how long a login lasts | `12h` |
 | `FILE_STORAGE_DIR` | where uploaded files are saved | `storage` |
 | `FRONTEND_ORIGINS` | web addresses allowed to call the server (CORS), comma separated | `http://localhost:3000,http://127.0.0.1:3000` |
 | `ASSISTANT_PER_MINUTE`, `ASSISTANT_PER_DAY` | questions a person may ask | 10, 100 |
@@ -104,7 +108,7 @@ Steps: create your class `extends BusinessContext`, then replace `MockBusinessCo
 
 - **Prefix:** every Legal route starts with `/api/legal` (for example `/api/legal/businesses`). Swagger is at `/api/docs`. `GET /health` has no prefix and no sign-in.
 - **CORS:** add the platform's web address to `FRONTEND_ORIGINS`.
-- **Database:** PostgreSQL with the `vector` extension (developed against the `pgvector/pgvector:pg17` image). Apply the tables with `npx prisma migrate deploy` in `legal-backend` (latest migration: `20261221000000_srs_roles`). Legal uses its own database; table names are Legal's own (`LegalSource`, `SourceVersion`, `Evidence`, `AuditEntry`, ...). Use a separate database or schema so nothing collides with other modules.
+- **Database:** PostgreSQL with the `vector` extension (developed against the `pgvector/pgvector:pg17` image). Apply the tables with `npx prisma migrate deploy` in `legal-backend` (latest migration: `20261226120000_accounts`). All modules share this one database; Legal's table names are its own (`LegalSource`, `SourceVersion`, `Evidence`, `AuditEntry`, ...).
 - **Redis:** one instance, used for the assistant's per-person rate limit and the search-indexing queue. If Redis is down the assistant refuses to answer (503) rather than run without a limit.
 - **Files:** uploads go to `FILE_STORAGE_DIR` (local disk). Production needs S3-compatible storage (decision D11).
 

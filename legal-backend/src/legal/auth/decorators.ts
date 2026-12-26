@@ -6,18 +6,17 @@ import {
 import type { Request } from "express";
 import type { CurrentUser, Role } from "./current-user.js";
 
-export type SignedInRequest = Request & { user?: CurrentUser };
+export { IS_PUBLIC, Public } from "../../auth/public.decorator.js";
 
-export const IS_PUBLIC = "legal:public";
+// Not "user": the platform's sign-in keeps its own user there.
+export type SignedInRequest = Request & { legalUser?: CurrentUser };
+
 export const ROLES = "legal:roles";
-
-// No sign-in needed. Everything without this label needs it.
-export const Public = () => SetMetadata(IS_PUBLIC, true);
 
 // The signed-in user needs at least one of these roles.
 export const Roles = (...roles: Role[]) => SetMetadata(ROLES, roles);
 
 export const User = createParamDecorator(
   (_: unknown, context: ExecutionContext) =>
-    context.switchToHttp().getRequest<SignedInRequest>().user,
+    context.switchToHttp().getRequest<SignedInRequest>().legalUser,
 );

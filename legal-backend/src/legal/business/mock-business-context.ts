@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { BusinessContext, type BusinessSummary } from "./business-context.js";
 
-// Stand-in until the Business Profile module connects. All fictional. The first
+// The businesses of Legal's test people. All fictional. The first
 // two match the frontend demo and the seed; the third belongs to someone else.
 const BUSINESSES: { ownerId: string; business: BusinessSummary }[] = [
   {

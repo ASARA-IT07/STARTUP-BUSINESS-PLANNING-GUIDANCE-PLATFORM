@@ -26,7 +26,8 @@ function securityHeaders(
 
 // Shared by the server and the tests, so both see the same addresses.
 export function setUpApp(app: INestApplication) {
-  app.setGlobalPrefix("api/legal", { exclude: ["health"] });
+  // Legal adds its own "legal" after it (see legal.module.ts).
+  app.setGlobalPrefix("api", { exclude: ["health"] });
   app.enableShutdownHooks();
   // Do not say which software answers.
   (app as NestExpressApplication).disable("x-powered-by");

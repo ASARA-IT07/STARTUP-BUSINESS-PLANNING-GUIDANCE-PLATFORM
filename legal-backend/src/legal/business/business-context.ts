@@ -14,9 +14,11 @@ export interface Classification {
 export interface BusinessSummary {
   businessId: string;
   name: string;
-  type: "Food retail" | "Services" | "Other";
-  location: string;
-  stage: string;
+  // null = unknown. Never a placeholder: rules would compare it and wrongly say
+  // that a requirement does not apply.
+  type: "Food retail" | "Services" | "Other" | null;
+  location: string | null;
+  stage: string | null;
   // The day statutory deadlines count from. Optional: without it there are
   // none. Still to be agreed with the Business Profile owner (D4).
   registeredOn?: string | null;
