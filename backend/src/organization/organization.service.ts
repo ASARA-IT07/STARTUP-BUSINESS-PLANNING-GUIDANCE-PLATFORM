@@ -26,14 +26,14 @@ import type {
   OrganizationDashboard,
   OrganizationRecord,
 } from './organization.types';
-import { MAX_DATABASE_INTEGER } from './organization.constants';
+import { MAX_DATABASE_INTEGER } from './organization.constants.js';
 
 import {
   buildDashboardGaps,
   buildDashboardSummary,
   buildRoleViews,
   buildTeamMemberViews,
-} from './organization-dashboard.calculations';
+} from './organization-dashboard.calculations.js';
 
 function requirePositiveId(value: number, label: string): void {
   if (

@@ -1,7 +1,7 @@
 import {
   COST_DECIMAL_MULTIPLIER,
   WORKLOAD_OVERLOAD_THRESHOLD,
-} from './organization.constants';
+} from './organization.constants.js';
 import type {
   EquipmentRecord,
   GapView,

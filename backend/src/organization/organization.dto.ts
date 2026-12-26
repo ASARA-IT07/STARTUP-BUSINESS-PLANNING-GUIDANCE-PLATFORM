@@ -15,7 +15,7 @@ import {
   MAX_DATABASE_INTEGER,
   MAX_WEEKLY_CAPACITY_HOURS,
   MIN_WEEKLY_CAPACITY_HOURS,
-} from './organization.constants';
+} from './organization.constants.js';
 
 export interface CreateOrganizationInput {
   name: string;
