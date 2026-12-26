@@ -27,6 +27,8 @@ export function OrganizationTabs({ active }: OrganizationTabsProps) {
     loading,
     saving,
     error,
+    refreshError,
+    refresh,
     clearError,
   } = useOrganizationData();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -87,6 +89,24 @@ export function OrganizationTabs({ active }: OrganizationTabsProps) {
             type="button"
           >
             ×
+          </button>
+        </div>
+      )}
+      {refreshError && (
+        <div
+          className="mb-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#d9a09a] bg-[#fff4f2] px-3 py-2 text-sm text-[#8b1d1d]"
+          role="alert"
+        >
+          <span>
+            Dashboard refresh failed. The displayed data may be outdated. {refreshError}
+          </span>
+          <button
+            className="rounded border border-[#8b1d1d] px-3 py-1 font-semibold disabled:opacity-60"
+            disabled={loading}
+            onClick={() => void refresh()}
+            type="button"
+          >
+            {loading ? "Refreshing…" : "Retry refresh"}
           </button>
         </div>
       )}

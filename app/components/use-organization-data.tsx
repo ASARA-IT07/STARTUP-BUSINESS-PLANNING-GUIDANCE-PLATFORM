@@ -18,6 +18,10 @@ import {
 } from "./organization-api";
 import type { EquipmentItem } from "./organization-equipment-data";
 import type { Role, TeamMember } from "./organization-types";
+import {
+  runDashboardRefresh,
+  runMutationWithRefresh,
+} from "./organization-mutation";
 
 type NewTeamMember = Omit<TeamMember, "id" | "roleCount">;
 type NewRole = Omit<
@@ -38,6 +42,7 @@ type OrganizationDataContextValue = {
   loading: boolean;
   saving: boolean;
   error: string | null;
+  refreshError: string | null;
   selectOrganization: (id: number) => void;
   clearError: () => void;
   refresh: () => Promise<void>;
@@ -87,6 +92,7 @@ export function OrganizationDataProvider({
   const [dashboardLoading, setDashboardLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [refreshError, setRefreshError] = useState<string | null>(null);
   const selectedOrganizationRef = useRef<number | null>(null);
   const dashboardRequestRef = useRef(0);
 
@@ -141,15 +147,14 @@ export function OrganizationDataProvider({
         dashboardRequestRef.current === requestId
       ) {
         setDashboard(result);
-        setError(null);
+        setRefreshError(null);
       }
     } catch (requestError) {
       if (
         selectedOrganizationRef.current === organizationId &&
         dashboardRequestRef.current === requestId
       ) {
-        setDashboard(null);
-        setError(messageFrom(requestError));
+        setRefreshError(messageFrom(requestError));
       }
       throw requestError;
     } finally {
@@ -176,7 +181,7 @@ export function OrganizationDataProvider({
           dashboardRequestRef.current === requestId
         ) {
           setDashboard(result);
-          setError(null);
+          setRefreshError(null);
         }
       })
       .catch((requestError: unknown) => {
@@ -185,8 +190,7 @@ export function OrganizationDataProvider({
           selectedOrganizationRef.current === organizationId &&
           dashboardRequestRef.current === requestId
         ) {
-          setDashboard(null);
-          setError(messageFrom(requestError));
+          setRefreshError(messageFrom(requestError));
         }
       })
       .finally(() => {
@@ -201,7 +205,7 @@ export function OrganizationDataProvider({
 
   const refresh = useCallback(async () => {
     if (organizationId === null) return;
-    await loadDashboard(organizationId);
+    await runDashboardRefresh(() => loadDashboard(organizationId));
   }, [loadDashboard, organizationId]);
 
   const selectOrganization = useCallback(
@@ -215,6 +219,7 @@ export function OrganizationDataProvider({
       }
       setDashboard(null);
       setError(null);
+      setRefreshError(null);
       setDashboardLoading(organizationId !== null);
       selectedOrganizationRef.current = organizationId;
       setOrganizationId(organizationId);
@@ -238,14 +243,17 @@ export function OrganizationDataProvider({
       setSaving(true);
       setError(null);
       try {
-        await operation(organizationId);
-        // A successful mutation refreshes the selected organization's dashboard
-        // before the caller receives success.
-        await loadDashboard(organizationId);
+        const result = await runMutationWithRefresh(
+          () => operation(organizationId),
+          () => loadDashboard(organizationId),
+        );
+        if (result.status === "write-failed") {
+          if (selectedOrganizationRef.current === organizationId) {
+            setError(messageFrom(result.error));
+          }
+          return false;
+        }
         return true;
-      } catch (requestError) {
-        setError(messageFrom(requestError));
-        return false;
       } finally {
         setSaving(false);
       }
@@ -313,6 +321,7 @@ export function OrganizationDataProvider({
       loading: organizationsLoading || dashboardLoading,
       saving,
       error,
+      refreshError,
       selectOrganization,
       clearError: () => setError(null),
       refresh,
@@ -366,6 +375,7 @@ export function OrganizationDataProvider({
       dashboardLoading,
       saving,
       error,
+      refreshError,
       selectOrganization,
       refresh,
       createOrganization,
