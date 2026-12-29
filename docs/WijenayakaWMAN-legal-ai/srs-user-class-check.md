@@ -2,7 +2,7 @@
 
 Written for: a student explaining the Legal module's roles and security to a lecturer panel.
 
-Updated 21 Dec 2026. The Legal module now uses exactly the SRS 2.3 classes that act inside it. Verified by the real test runs listed in `progress.md`. See `roles-and-flows.md` for flows and `integration-guide.md` for connecting to the platform. `BE` = `backend/src/legal/`, `FE` = `legal-frontend/src/`.
+Updated 21 Dec 2026. The Legal module now uses exactly the SRS 2.3 classes that act inside it. Verified by the real test runs listed in `progress.md`. See `roles-and-flows.md` for flows and `integration-guide.md` for connecting to the platform. `BE` = `backend/src/legal/`, `FE` = `frontend/src/legal/`.
 
 ## 0. What the SRS says
 

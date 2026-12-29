@@ -1,6 +1,7 @@
 # The whole Legal module on one PC, with demo data. From backend:
 #   docker compose -f docker-compose.demo.yml up --build -d --wait
-# Then open http://localhost:3200/legal. Stop it with "down"; "down -v" also
+# Then open http://localhost:3200/login and sign in with the team's demo account
+# (see frontend/docs/legal/README.md); it sends you on to /legal. Stop it with "down"; "down -v" also
 # deletes the demo's data.
 #
 # NOT for a public server: the sign-in is a stand-in. Every port below is open to
@@ -69,9 +70,10 @@ services:
 
   frontend:
     build:
-      context: ../legal-frontend
+      context: ../frontend
+      dockerfile: Dockerfile.legal
       args:
-        NEXT_PUBLIC_API_URL: http://127.0.0.1:4200
+        NEXT_PUBLIC_LEGAL_API_URL: http://127.0.0.1:4200
     ports:
       - "127.0.0.1:3200:3000"
     depends_on:

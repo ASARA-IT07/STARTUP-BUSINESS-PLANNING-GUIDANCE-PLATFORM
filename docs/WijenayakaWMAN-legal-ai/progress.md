@@ -3,7 +3,7 @@
 Last updated: 26 December 2026. Branch: `feature/legal-srs-roles` (pushed; PR #22 is open against `main`).
 
 ## Move into the shared frontend (26 December 2026)
-- The team lead agreed that Akila moves the real Legal pages into `frontend/`. Done on a branch, for the lead to review; `legal-frontend/` is unchanged.
+- The team lead agreed that Akila moves the real Legal pages into `frontend/`. Done on branch `legal-into-frontend`, for the lead to review. The old `legal-frontend/` folder is removed only after that branch is merged and checked.
 - The old prototype in `frontend/` is removed. Legal code is in `frontend/src/legal/`, with its own colours, dark mode and settings names, so it does not affect other modules.
 - Legal opens only after the team's login. The demo roles for `legal-backend` stay as a test setting beside it.
 - One browser test (source links on a slow first load) used to pass only sometimes. The test sent a made-up empty answer; it now delays the server's real one.
@@ -24,7 +24,7 @@ Older entries below describe the work as it was then, including the removed Revi
 
 
 ## Completed
-- F0: `legal-frontend/` created (Next.js 16, TypeScript, Tailwind 4, ESLint, Prettier), folder structure, placeholder `/legal` page.
+- F0: the Legal frontend (first `legal-frontend/`, now `frontend/src/legal/`) created (Next.js 16, TypeScript, Tailwind 4, ESLint, Prettier), folder structure, placeholder `/legal` page.
 - F0 approved by Akila (19 December 2026).
 - F1 approved by Akila (19 December 2026).
 - F2: data types, service interfaces, demo data for two businesses, mock/http switch, TanStack Query, cache clearing, test page `/legal/dev/data`, 14 unit tests.
@@ -123,7 +123,7 @@ The original brief is not in this folder, so only the evidence and source versio
 - After changing `next.config.ts`, delete `.next` and restart `npm run dev`.
 
 ## Notes from F4
-- D2 is unanswered. Evidence review is **off** by default. To switch it on, put `NEXT_PUBLIC_EVIDENCE_REVIEW=on` in `legal-frontend/.env.local` and restart. In development, Test settings also has a toggle.
+- D2 is unanswered. Evidence review is **off** by default. To switch it on, put `NEXT_PUBLIC_EVIDENCE_REVIEW=on` in `frontend/.env.local` and restart. In development, Test settings also has a toggle.
 - Review off: the owner confirms requirements that need evidence, and evidence statuses are hidden.
 - Review on: Submit and Withdraw appear, and completion waits for acceptance. Accept and Return are built in F10.
 - The backend must enforce the same setting.
@@ -244,7 +244,7 @@ The original brief is not in this folder, so only the evidence and source versio
 - Agreed (20 December 2026): B9 is split into B9a, B9b and B9c. The enactment date is optional. No dashboard summary address is built. The demo is a Docker package on one PC, not a public website, until there is a real login (to check with the supervisor: the blueprint says "deployed demo").
 - Sign-in is still a stand-in, chosen in Test settings.
 - Found while clicking through the app against the real server, and fixed: a curator or reviewer without the Owner role could open no page, because the app asked for "my businesses" first and the server refused. Only owners ask now. The mock never refused, so no test had caught it.
-- `legal-frontend/.gitignore` ignores every `.env*`, so the frontend settings are described in `developer-guide.md` instead of an example file.
+- The frontend settings are listed in `frontend/.env.example` (and `developer-guide.md`).
 
 ## Notes from B9b
 - W1 to W7 and an owner-isolation check run against the real server in Edge (`npm run test:e2e:real`). No app bug was found; the fixes were in the tests.
@@ -271,7 +271,7 @@ Asked for by Akila as one task, after B9c.
 - Look: white rounded cards, soft shadows, new sidebar and top bar, "Nova Legal" title, greeting on Overview. Colours, radius and shadows are theme tokens in `globals.css`.
 - Conversations: a ⋯ menu with pin, rename (in place), archive and delete. New column `Conversation.pinned` (migration `20261220400000_conversation_pinned`).
 - Greetings, thanks and goodbyes are answered by fixed rules, without search or a model call. They still count towards the question limit.
-- **Decision (20 December 2026):** The Assistant disclaimer ("General guidance only, not legal advice") was removed at the owner's request for a cleaner interface. SRS REQ-LEG-4 and BR-25, BR-31, BRL-04 and SC-09 still ask for it. **Supervisor to confirm.** To restore it, re-add the line in `legal-frontend/src/features/assistant/MessageList.tsx` (and update the browser tests that now expect no disclaimer). Other pages still show their disclaimer.
+- **Decision (20 December 2026):** The Assistant disclaimer ("General guidance only, not legal advice") was removed at the owner's request for a cleaner interface. SRS REQ-LEG-4 and BR-25, BR-31, BRL-04 and SC-09 still ask for it. **Supervisor to confirm.** To restore it, re-add the line in `frontend/src/legal/features/assistant/MessageList.tsx` (and update the browser tests that now expect no disclaimer). Other pages still show their disclaimer.
 - No "Settings" item was added to the conversation list: there is nothing to set.
 - Before and after pictures are in `screenshots/`.
 - Checked (20 December 2026): lint, format and type check in both apps; 154 frontend and 187 backend unit and server tests; 31 browser tests with the mock (Edge, Firefox, WebKit) and 10 against the real server (Edge); demo clicked through at 1440 px and 375 px.

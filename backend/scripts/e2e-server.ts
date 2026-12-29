@@ -1,4 +1,4 @@
-// The server for the browser tests (npm run test:e2e:real in legal-frontend).
+// The server for the browser tests (npm run test:legal:e2e:real in frontend).
 // It rebuilds the database "legal_e2e" with demo data, then starts the built
 // server on it. Your own database and uploaded files are not touched.
 import { execSync, spawn } from "node:child_process";

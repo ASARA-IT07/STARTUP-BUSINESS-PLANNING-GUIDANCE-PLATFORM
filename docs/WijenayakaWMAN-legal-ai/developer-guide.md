@@ -1,8 +1,8 @@
 # Nova Legal: developer guide
 
-> Since 26 December 2026 the Legal pages also live in the shared app: `frontend/src/legal/` and `frontend/src/app/legal/`. Work there from now on, and see [`frontend/docs/legal/README.md`](../../frontend/docs/legal/README.md) for its commands and settings. `legal-frontend/` below is the original, kept until the team lead decides.
+> The Legal pages live in the shared app: `frontend/src/legal/` and `frontend/src/app/legal/`. See [`frontend/docs/legal/README.md`](../../frontend/docs/legal/README.md) for its commands and settings.
 
-Covers `legal-frontend/` and how it works with `backend/`. To set up and run the backend, see [`backend/README.md`](../../backend/README.md). Security: [`security-checklist.md`](security-checklist.md).
+Covers the Legal frontend (`frontend/src/legal/`) and how it works with `backend/`. To set up and run the backend, see [`backend/README.md`](../../backend/README.md). Security: [`security-checklist.md`](security-checklist.md).
 
 ## Database (main links)
 Described in `backend/prisma/schema.prisma`. Legal's tables store only the ids of users and businesses; the accounts tables hold the rest.
@@ -28,7 +28,7 @@ erDiagram
 
 ## Run it (Windows PowerShell)
 ```powershell
-cd C:\Users\TUF\Asara\legal-frontend
+cd C:\Users\TUF\Asara\frontend
 npm install
 npm run dev
 ```
@@ -41,21 +41,21 @@ Run these from a path with a capital drive letter (`C:\`), or Vitest fails to lo
 |---|---|
 | `npm run lint` | Code rules |
 | `npm run typecheck` | Types |
-| `npm test` | Unit tests, including the check that `openapi.yaml` is valid and complete |
+| `npm run test:legal` | Legal unit tests, including the check that `openapi.yaml` is valid and complete |
 | `npm run build` | Production build |
 | `npx playwright install` | Downloads the test browsers, once |
-| `npm run test:e2e` | Browser tests; builds and starts its own server on port 3103 |
+| `npm run test:legal:e2e` | Legal browser tests; builds and starts its own server on port 3103 |
 
-To run the browser tests in an installed Edge: `$env:E2E_CHANNEL = "msedge"; npm run test:e2e -- --project=chromium`.
+To run the browser tests in an installed Edge: `$env:E2E_CHANNEL = "msedge"; npm run test:legal:e2e -- --project=chromium`.
 
 ## Settings (`.env.local`)
 | Name | Values | Meaning |
 |---|---|---|
-| `NEXT_PUBLIC_API_MODE` | `mock` (default), `http` | Where data comes from |
+| `NEXT_PUBLIC_LEGAL_API_MODE` | `mock` (default), `http` | Where data comes from |
 
 In development, **Test settings** also changes roles, person, business and demo answers. It is not part of a production build, and a normal production build ignores the stored test values (`legal.dev.*`), so everyone is a Business owner there. To try other roles, use `npm run dev`. It is not security.
 
-The browser tests build with `NEXT_PUBLIC_TEST_BUILD=on`, which obeys those values, into `.next-test` (with `tsconfig.e2e.json`). Never set it for a real deployment.
+The browser tests build with `NEXT_PUBLIC_LEGAL_TEST_BUILD=on`, which obeys those values, into `.next-legal-test` (with `tsconfig.legal-test.json`). Never set it for a real deployment.
 
 ## Folders (`src/`)
 | Folder | Holds |
@@ -102,10 +102,10 @@ Code: `src/legal/assistant`. Publishing and archiving update `KnowledgeChunk` in
 Real models are in `ai-models.ts` (Vercel AI SDK), chosen by `LLM_PROVIDER`. `retrieve` merges word search and pgvector search. `IndexQueue` (BullMQ) adds embeddings after publishing. Vectors are 768 long; changing the embedding model re-indexes at the next start.
 
 ## Connecting the two (B9a)
-In `legal-frontend/.env.local` set `NEXT_PUBLIC_API_MODE=http` and, if the server is elsewhere, `NEXT_PUBLIC_API_URL` (default `http://127.0.0.1:4000`). The real calls are in `src/services/http`. Sign-in is a stand-in: `client.ts` picks a test token from the role and person in Test settings.
+In `frontend/.env.local` set `NEXT_PUBLIC_LEGAL_API_MODE=http` and, if the server is elsewhere, `NEXT_PUBLIC_LEGAL_API_URL` (default `http://127.0.0.1:4000`). The real calls are in `src/services/http`. Sign-in is a stand-in: `client.ts` picks a test token from the role and person in Test settings.
 
 ## Browser tests against the real server (B9b)
-With Docker Desktop running, in `legal-frontend`: `npm run test:e2e:real` (installed Edge: set `$env:E2E_CHANNEL = "msedge"` first). It rebuilds the database `legal_e2e` (`backend/scripts/e2e-server.ts`), starts its own servers on ports 4103 and 3104 with the demo AI on, and runs `e2e-real/workflows.spec.ts` one test at a time. Your database is not touched. Do not run it at the same time as `npm run test:e2e`: both build into `.next-test`.
+With Docker Desktop running, in `frontend`: `npm run test:legal:e2e:real` (installed Edge: set `$env:E2E_CHANNEL = "msedge"` first). It rebuilds the database `legal_e2e` (`backend/scripts/e2e-server.ts`), starts its own servers on ports 4103 and 3104 with the demo AI on, and runs `e2e-real/workflows.spec.ts` one test at a time. Your database is not touched. Do not run it at the same time as `npm run test:e2e`: both build into `.next-test`.
 
 ## Docker demo (B9c)
 `backend/docker-compose.demo.yml` runs PostgreSQL, Redis, the backend and the frontend on ports 3200 and 4200, this PC only, with its own database. The backend applies migrations and adds demo rows at each start. The frontend is built with `NEXT_PUBLIC_DEMO_SIGN_IN=on`, which shows `DemoSignIn` and reads only the stored role, person and business. Never set it outside the demo. Rebuild with `up --build` after a code change.

@@ -2,7 +2,7 @@
 
 Written for: a student who must explain the Legal module's roles and security to a lecturer panel.
 
-Updated 21 Dec 2026 to the SRS 2.3 role model. It replaces the older version that described `REVIEWER` and `COMPLIANCE_REVIEWER`. `BE` = `backend/src/legal`, `FE` = `legal-frontend/src`.
+Updated 21 Dec 2026 to the SRS 2.3 role model. It replaces the older version that described `REVIEWER` and `COMPLIANCE_REVIEWER`. `BE` = `backend/src/legal`, `FE` = `frontend/src/legal`.
 
 ## 0. The big picture
 

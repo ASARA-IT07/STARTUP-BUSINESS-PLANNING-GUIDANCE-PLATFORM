@@ -2,7 +2,7 @@
 
 Written for: a student explaining the Legal module to a lecturer panel.
 
-Branch: `feature/legal-srs-roles`. Paths are from `C:\Users\TUF\Asara`. **BE** = `backend/src/legal/`, **FE** = `legal-frontend/src/`.
+Branch: `feature/legal-srs-roles`. Paths are from `C:\Users\TUF\Asara`. **BE** = `backend/src/legal/`, **FE** = `frontend/src/legal/`.
 
 ## How this report was made (inspected versus run)
 
@@ -272,7 +272,7 @@ All names are fictional demo data, as the project rules require.
 10. **Owner** asks the assistant "Do I need a sign?" (`POST .../questions`). `retrieval.ts` searches only passages of `Published` versions, finds the new section, and the answer cites "Demo Signs Act (fictional)" with its version date. Before step 6 the same question returned "Not available...".
 11. **If the owner thinks the answer is wrong,** they report it (`PUT .../messages/:id/feedback`); the **Curator** sees it under `/legal/curator/reports` (without the business identity) and resolves it, possibly starting a new version (back to step 1, `POST /curator/sources/:id/versions`).
 
-The browser tests W2 (curator submits), W3 (the administrator publishes, but not their own work) and W5/W6 (a new version is returned, then published, then found by the checklist and the assistant) in `legal-frontend/e2e/workflows.spec.ts` and `e2e-real/workflows.spec.ts` follow this same path. They passed earlier (35 with mock data, 10 against the real server).
+The browser tests W2 (curator submits), W3 (the administrator publishes, but not their own work) and W5/W6 (a new version is returned, then published, then found by the checklist and the assistant) in `frontend/e2e-legal/workflows.spec.ts` and `e2e-legal-real/workflows.spec.ts` follow this same path. They passed earlier (35 with mock data, 10 against the real server).
 
 ---
 

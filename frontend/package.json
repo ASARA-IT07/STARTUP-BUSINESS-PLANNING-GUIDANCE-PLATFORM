@@ -7,6 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "format": "prettier --write src/legal src/app/legal e2e-legal e2e-legal-real",
+    "format:check": "prettier --check src/legal src/app/legal e2e-legal e2e-legal-real",
     "typecheck": "tsc --noEmit",
     "test:e2e": "playwright test",
     "test:legal": "vitest run",
@@ -33,6 +35,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.5.3",
+    "prettier": "^3.10.3",
     "tailwindcss": "4.3.3",
     "typescript": "^5",
     "vitest": "^4.1.12"

@@ -1,6 +1,6 @@
 # ASARA Legal — rules for Claude Code
 
-> Scope of this file: these rules are for the Legal module only — the folders `frontend/src/legal/`, `frontend/src/app/legal/`, `frontend/e2e-legal/`, `frontend/e2e-legal-real/`, `legal-frontend/`, `backend/src/legal/`, Legal's own tests in `backend/test/` and `docs/WijenayakaWMAN-legal-ai/`, owned by Akila. The rest of `backend/` is shared by the whole team. If you are working in any other folder of this team repository, ignore this file.
+> Scope of this file: these rules are for the Legal module only — the folders `frontend/src/legal/`, `frontend/src/app/legal/`, `frontend/e2e-legal/`, `frontend/e2e-legal-real/`, `backend/src/legal/`, Legal's own tests in `backend/test/` and `docs/WijenayakaWMAN-legal-ai/`, owned by Akila. The rest of `backend/` is shared by the whole team. If you are working in any other folder of this team repository, ignore this file.
 
 ## Who I am
 I am Akila, a beginner developer. I own ONLY the Legal Documentation & Compliance module and the AI Legal Assistant of the ASARA platform (team project, University of Moratuwa, client Nova Solutions). Act as my senior architect and technical mentor, not just a code generator.
@@ -21,7 +21,7 @@ Login/registration, user accounts, business profile editing, onboarding question
 - D5 Include document templates, answer feedback / report issue, and action plan PDF export.
 - D6 Assistant answers legal questions only; keep retrieval generic so other curated content can be added later.
 - D7 TanStack Query, React Hook Form + Zod, Vitest, Playwright.
-- D8 Code lives in this team repo: legal-frontend/ and backend/src/legal/ (the shared backend, called legal-backend/ until 26 Dec 2026), on branch feature/legal-frontend (then feature/legal-backend).
+- D8 Code lives in this team repo: the Legal frontend in frontend/src/legal/ (pages in frontend/src/app/legal/) and the Legal backend in backend/src/legal/ (the shared backend, called legal-backend/ until 26 Dec 2026). The frontend was first built in a separate legal-frontend/ folder, now replaced by frontend/src/legal/.
 - D9 Legal actions will later be exposed read-only to the team Tasks module.
 - D10 Product name is "Nova" (decided 19 Dec 2026): keep it in ONE constant (src/config/brand.ts).
 - D11 Prisma, PostgreSQL + pgvector, SSE streaming, local disk storage in dev then S3-compatible storage.
@@ -30,11 +30,11 @@ Login/registration, user accounts, business profile editing, onboarding question
 - D14 Copy the team look (Sidebar, TopNavbar) into our own LegalShell; do not import or edit the team files.
 
 ## Stack
-- Frontend: legal-frontend/ — Next.js (App Router, src/ folder) + TypeScript + Tailwind CSS 4 + ESLint, lucide-react icons. Match the team look: greens #2F6B4F / #739472 / #436E58, sidebar background #F4F4F2, rounded-xl cards, left sidebar with a CURRENT BUSINESS card, white top bar with profile and bell buttons.
+- Frontend: frontend/src/legal/ inside the team's shared frontend/ app — Next.js (App Router, src/ folder) + TypeScript + Tailwind CSS 4 + ESLint, lucide-react icons. Match the team look: greens #2F6B4F / #739472 / #436E58, sidebar background #F4F4F2, rounded-xl cards, left sidebar with a CURRENT BUSINESS card, white top bar with profile and bell buttons.
 - Backend: backend/ (shared by the team; Legal is backend/src/legal/) — NestJS, Zod, Swagger/OpenAPI, PostgreSQL + Prisma + pgvector, Redis, LangChain, Vercel AI SDK, Gemini + OpenAI behind one interface.
 
 ## Architecture rules
-- Pages never fetch directly. They call typed services in src/services/*.service.ts. Mock implementations live in src/services/mock, HTTP ones in src/services/http, switched by NEXT_PUBLIC_API_MODE=mock|http.
+- Pages never fetch directly. They call typed services in src/legal/services/*.service.ts. Mock implementations live in src/legal/services/mock, HTTP ones in src/legal/services/http, switched by NEXT_PUBLIC_LEGAL_API_MODE=mock|http.
 - Every business-owned record has businessId. Every service call takes businessId. Switching business clears cached data. Never show one business's data under another.
 - Roles (SRS 2.3): OWNER, CURATOR, ADMIN (System Administrator). A guest has no Legal role and is refused on every Legal route. Curators and administrators never see private evidence. Nobody approves their own source submission.
 - Status sets exactly as in the blueprint (checklist 7, evidence 6, action 4, source version W5).
