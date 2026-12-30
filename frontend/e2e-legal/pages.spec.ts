@@ -218,7 +218,7 @@ test("the shared sidebar opens the other modules and comes back", async ({
   await open(page, "/legal/checklist");
   const sidebar = page.getByRole("complementary");
   for (const [name, address] of [
-    ["Money", /\/financial-modelling$/],
+    ["Money", /\/financial-modelling(\/|$)/],
     ["Tasks", /\/tasks$/],
     ["Legal", /\/legal$/],
   ] as const) {

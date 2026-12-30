@@ -29,6 +29,6 @@ The Legal module reads the selected business and its classification from the onb
 
 ## To confirm: the Assistant disclaimer (added 20 December 2026)
 
-The Assistant disclaimer ("General guidance only, not legal advice") was removed at the owner's request for a cleaner interface. SRS REQ-LEG-4 and BR-25, BR-31, BRL-04 and SC-09 still ask for it. **Supervisor to confirm.** To restore it, re-add the line in `legal-frontend/src/features/assistant/MessageList.tsx` (and update the browser tests that now expect no disclaimer). Other pages still show their disclaimer.
+The Assistant disclaimer ("General guidance only, not legal advice") was removed at the owner's request for a cleaner interface. SRS REQ-LEG-4 and BR-25, BR-31, BRL-04 and SC-09 still ask for it. **Supervisor to confirm.** To restore it, re-add the line in `frontend/src/legal/features/assistant/MessageList.tsx` (and update the browser tests that now expect no disclaimer). Other pages still show their disclaimer.
 
 Please reply **yes** (keep it removed) or **no** (put it back).

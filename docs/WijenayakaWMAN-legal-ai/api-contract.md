@@ -4,7 +4,7 @@ What the backend must provide. It grows with each frontend phase and becomes `op
 
 ## Rules for every call
 - Pages call typed services in `src/services`; they never fetch directly.
-- `NEXT_PUBLIC_API_MODE=mock|http` selects the implementation (from F2).
+- `NEXT_PUBLIC_LEGAL_API_MODE=mock|http` selects the implementation (from F2).
 - Every business-owned call takes `businessId`, and the backend checks that the user owns it.
 - The backend checks the user's role on every action.
 - Sign-in: `Authorization: Bearer <token>`. Missing or unknown gives 401; a role that is not allowed gives 403.
@@ -58,7 +58,7 @@ Every record: `id`, `createdAt`, `updatedAt`, `createdBy`, `isDemo`. Business-ow
 Citation: `sourceId`, `versionId`, `provisionId`, `label`.
 
 ### Records
-The field lists are the TypeScript files in `legal-frontend/src/types`:
+The field lists are the TypeScript files in `frontend/src/legal/types`:
 
 | File | Shapes |
 |---|---|

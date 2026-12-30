@@ -52,3 +52,11 @@ Without `.env.local`, Legal shows built-in demo data and needs no server.
 | `npm run test:legal:e2e:real` | Legal browser tests with the real server and a throwaway database. Needs the Docker containers and `backend/.env` |
 
 Run the two browser test commands one after the other: both build into `.next-legal-test`.
+
+## Left out on purpose
+
+- **`/legal/dev`** (the component gallery and the sample-data preview) was a developer-only aid in the old `legal-frontend/`. It is **not ported**: it needed a `pageExtensions` change in the shared `next.config.ts`, which would affect the whole team's app. Nothing in the product depends on it.
+
+## Docker demo
+
+`backend/docker-compose.demo.yml` builds this folder with `Dockerfile.legal`. Run `docker compose -f docker-compose.demo.yml up --build` in `backend/`, then open `http://localhost:3200/login` and sign in with the team's demo account. The Legal API is on port 4200 in the demo. (Dockerfile build: not run on this machine yet.)
