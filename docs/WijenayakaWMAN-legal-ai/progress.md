@@ -5,7 +5,7 @@ Last updated: 26 December 2026. Branch: `feature/legal-srs-roles` (pushed; PR #2
 ## Move into the shared frontend (26 December 2026)
 - The team lead agreed that Akila moves the real Legal pages into `frontend/`. Done on branch `legal-into-frontend`, for the lead to review. The old `legal-frontend/` folder is removed only after that branch is merged and checked.
 - The old prototype in `frontend/` is removed. Legal code is in `frontend/src/legal/`, with its own colours, dark mode and settings names, so it does not affect other modules.
-- Legal opens only after the team's login. The demo roles for `legal-backend` stay as a test setting beside it.
+- Legal opens only after the team's login. The demo roles for `backend` stay as a test setting beside it.
 - One browser test (source links on a slow first load) used to pass only sometimes. The test sent a made-up empty answer; it now delays the server's real one.
 - Still open: real login and business data from the team (D4). Until then every team account sees the same demo businesses.
 
@@ -275,7 +275,7 @@ Asked for by Akila as one task, after B9c.
 - No "Settings" item was added to the conversation list: there is nothing to set.
 - Before and after pictures are in `screenshots/`.
 - Checked (20 December 2026): lint, format and type check in both apps; 154 frontend and 187 backend unit and server tests; 31 browser tests with the mock (Edge, Firefox, WebKit) and 10 against the real server (Edge); demo clicked through at 1440 px and 375 px.
-- Run `npm run db:migrate` in `legal-backend/` for the new `pinned` column.
+- Run `npm run db:migrate` in `backend/` for the new `pinned` column.
 - The demo backend image was updated on top of the old one because package downloads inside Docker were too slow. A full `docker compose ... up --build` was not completed for it.
 
 ## Sidebar and Settings (20 December 2026)
