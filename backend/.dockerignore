@@ -1,0 +1,9 @@
+# Never put into the image: passwords and keys, private uploads, local builds.
+.env*
+storage
+node_modules
+dist
+coverage
+src/generated
+*.tsbuildinfo
+*.log

@@ -1,0 +1,9 @@
+# Never put into the image: local settings, local builds and test output.
+.env*
+node_modules
+.next
+.next-test
+test-results
+playwright-report
+*.tsbuildinfo
+*.log

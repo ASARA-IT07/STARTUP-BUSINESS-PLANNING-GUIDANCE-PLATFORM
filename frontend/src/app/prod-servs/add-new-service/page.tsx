@@ -1,4 +1,4 @@
-import Sidebar from "@/components/sidebar/Sidebar-prod-servs";
+import Sidebar from "@/components/sidebar/Sidebar";
 import TopNavbar from "@/components/TopNavbar";
 import Link from "next/link";
 import { ArrowLeft, ChevronDown, Link as LinkIcon} from "lucide-react";

@@ -9,9 +9,12 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    ".next-legal-test/**",
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Archived pages from the frontend unification (kept for reference, not part of the app).
+    "archive/**",
   ]),
 ]);
 

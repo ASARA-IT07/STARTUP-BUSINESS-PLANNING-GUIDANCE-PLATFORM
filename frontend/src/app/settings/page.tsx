@@ -4,7 +4,7 @@ import { RequireSignIn } from "@/components/onboarding/require-sign-in";
 import { Suspense, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Bell } from "lucide-react";
-import Sidebar from "@/components/sidebar/Sidebar-dashboard";
+import Sidebar from "@/components/sidebar/Sidebar";
 import TopNavbar from "@/components/TopNavbar-onboarding";
 import { Field } from "@/components/onboarding/auth";
 import { buildDashboard } from "@/lib/onboarding/dashboard";
@@ -42,7 +42,7 @@ function Settings() {
 
   return (
     <div className="flex min-h-screen font-sans">
-      <Sidebar active="Settings" businessName={user.businessName?.trim() || "Your business"} />
+      <Sidebar activeItem="Settings" businessName={user.businessName?.trim() || "Your business"} />
 
       <div className="flex-1 bg-[#e5ebe0]">
         {/* Pinned: the shared top bar stays visible while the page scrolls. */}
