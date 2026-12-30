@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Bell } from "lucide-react";
 import Sidebar from "@/components/sidebar/Sidebar";
 import TopNavbar from "@/components/TopNavbar-onboarding";
+import { AppearanceSettings } from "@/components/onboarding/appearance-settings";
 import { Field } from "@/components/onboarding/auth";
 import { buildDashboard } from "@/lib/onboarding/dashboard";
 import { changeEmail, deleteAccount as removeAccount } from "@/lib/onboarding/account";
@@ -17,7 +18,8 @@ const noSubscribe = () => () => {};
 const SHOW_QUESTION_EDITOR = process.env.NEXT_PUBLIC_SHOW_QUESTION_EDITOR === "1";
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-type Tab = "profile" | "notifications";
+type Tab = "profile" | "notifications" | "appearance";
+const TABS: Tab[] = ["profile", "notifications", "appearance"];
 
 export default function SettingsPage() {
   // Saved details live in the browser, so wait until we're in the browser to read them.
@@ -37,14 +39,15 @@ function Settings() {
   // Signed in but no saved profile (shouldn't happen)? Show empty boxes to fill in.
   const [user, setUser] = useState<User>(() => loadUser() ?? { fullName: "" });
   // /settings?tab=notifications opens straight on Notifications (the bell links there).
-  const tab: Tab = searchParams.get("tab") === "notifications" ? "notifications" : "profile";
+  const requested = searchParams.get("tab");
+  const tab: Tab = TABS.find((t) => t === requested) ?? "profile";
   const setTab = (t: Tab) => router.replace(t === "profile" ? "/settings" : `/settings?tab=${t}`);
 
   return (
     <div className="flex min-h-screen font-sans">
       <Sidebar activeItem="Settings" businessName={user.businessName?.trim() || "Your business"} />
 
-      <div className="flex-1 bg-[#e5ebe0]">
+      <div className="flex-1 bg-ob-accent-932">
         {/* Pinned: the shared top bar stays visible while the page scrolls. */}
         <div className="sticky top-0 z-20">
           <TopNavbar
@@ -57,7 +60,7 @@ function Settings() {
 
         <main className="px-8 py-8">
           <div role="tablist" aria-label="Settings sections" className="flex w-fit">
-            {(["profile", "notifications"] as const).map((t) => (
+            {TABS.map((t) => (
               <button
                 key={t}
                 role="tab"
@@ -67,8 +70,8 @@ function Settings() {
                 onClick={() => setTab(t)}
                 className={`border-b-[5px] px-6 pb-2 text-sm capitalize transition ${
                   tab === t
-                    ? "border-[#335e48] font-semibold text-[#2f5240]"
-                    : "border-[#c9d4c5] text-[#5f6b63] hover:text-[#2f5240]"
+                    ? "border-ob-brand font-semibold text-ob-brand-406"
+                    : "border-ob-accent-857 text-[#5f6b63] hover:text-ob-brand-406"
                 }`}
               >
                 {t}
@@ -79,7 +82,7 @@ function Settings() {
                 role="tab"
                 aria-selected={false}
                 onClick={() => router.push("/settings/questions")}
-                className="border-b-[5px] border-[#c9d4c5] px-6 pb-2 text-sm text-[#5f6b63] transition hover:text-[#2f5240]"
+                className="border-b-[5px] border-ob-accent-857 px-6 pb-2 text-sm text-[#5f6b63] transition hover:text-ob-brand-406"
               >
                 Questions
               </button>
@@ -87,11 +90,9 @@ function Settings() {
           </div>
 
           <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="mt-6 max-w-[1000px]">
-            {tab === "profile" ? (
-              <ProfileTab user={user} onSaved={setUser} />
-            ) : (
-              <NotificationsTab />
-            )}
+            {tab === "profile" && <ProfileTab user={user} onSaved={setUser} />}
+            {tab === "notifications" && <NotificationsTab />}
+            {tab === "appearance" && <AppearanceSettings />}
           </div>
         </main>
       </div>
@@ -165,7 +166,7 @@ function ProfileTab({ user, onSaved }: { user: User; onSaved: (user: User) => vo
 
   return (
     <>
-      <h2 className="text-sm font-semibold text-[#2f5240]">Profile</h2>
+      <h2 className="text-sm font-semibold text-ob-brand-406">Profile</h2>
       <form
         key={formKey}
         onSubmit={handleSave}
@@ -189,28 +190,28 @@ function ProfileTab({ user, onSaved }: { user: User; onSaved: (user: User) => vo
         <div className="mt-6 flex items-center gap-3">
           <button
             type="submit"
-            className="rounded-md bg-[#335e48] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#2a4f3c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#335e48] focus-visible:ring-offset-2"
+            className="rounded-md bg-ob-brand px-4 py-2 text-[13px] font-semibold text-white hover:bg-ob-brand-394 focus:outline-none focus-visible:ring-2 focus-visible:ring-ob-brand focus-visible:ring-offset-2"
           >
             Save changes
           </button>
           <button
             type="button"
             onClick={handleCancel}
-            className="rounded-md border border-[#9aaea2] bg-white px-4 py-2 text-[13px] font-semibold text-[#2f5240] hover:bg-[#f2f8ee] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#335e48]"
+            className="rounded-md border border-ob-accent-732 bg-white px-4 py-2 text-[13px] font-semibold text-ob-brand-406 hover:bg-ob-accent-972 focus:outline-none focus-visible:ring-2 focus-visible:ring-ob-brand"
           >
             Cancel
           </button>
-          <p aria-live="polite" className="text-sm font-semibold text-[#2f6b3f]">
+          <p aria-live="polite" className="text-sm font-semibold text-ob-brand-476">
             {saved ? "Changes saved." : ""}
           </p>
         </div>
       </form>
 
-      <h2 className="mt-8 text-sm font-semibold text-[#2f5240]">Data and privacy</h2>
-      <div className="mt-3 divide-y divide-[#e7ece5] rounded-xl bg-white px-6 shadow-sm">
+      <h2 className="mt-8 text-sm font-semibold text-ob-brand-406">Data and privacy</h2>
+      <div className="mt-3 divide-y divide-ob-accent-937 rounded-xl bg-white px-6 shadow-sm">
         <div className="flex items-center justify-between py-4">
           <p className="text-sm text-[#27272a]">Export my data</p>
-          <button type="button" onClick={exportData} className="text-sm font-semibold text-[#2f5240] hover:underline">
+          <button type="button" onClick={exportData} className="text-sm font-semibold text-ob-brand-406 hover:underline">
             Download
           </button>
         </div>
@@ -271,7 +272,7 @@ function DeleteDialog({ onConfirm, onCancel }: { onConfirm: () => void; onCancel
             ref={cancelRef}
             type="button"
             onClick={onCancel}
-            className="rounded-md border border-[#9aaea2] bg-white px-4 py-2 text-[13px] font-semibold text-[#2f5240] hover:bg-[#f2f8ee] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#335e48]"
+            className="rounded-md border border-ob-accent-732 bg-white px-4 py-2 text-[13px] font-semibold text-ob-brand-406 hover:bg-ob-accent-972 focus:outline-none focus-visible:ring-2 focus-visible:ring-ob-brand"
           >
             Keep my account
           </button>
@@ -297,11 +298,11 @@ function NotificationsTab() {
 
   return (
     <>
-      <h2 className="text-sm font-semibold text-[#2f5240]">Notifications</h2>
-      <ul className="mt-3 divide-y divide-[#e7ece5] rounded-xl bg-white px-6 shadow-sm">
+      <h2 className="text-sm font-semibold text-ob-brand-406">Notifications</h2>
+      <ul className="mt-3 divide-y divide-ob-accent-937 rounded-xl bg-white px-6 shadow-sm">
         {items.map((item) => (
           <li key={item.title} className="flex items-start gap-3 py-4">
-            <Bell size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-[#5b8461]" />
+            <Bell size={16} aria-hidden="true" className="mt-0.5 shrink-0 text-ob-accent-573" />
             <div>
               <p className="text-sm font-medium text-[#27272a]">{item.title}</p>
               <p className="mt-0.5 text-xs text-[#5f6b63]">{item.detail}</p>

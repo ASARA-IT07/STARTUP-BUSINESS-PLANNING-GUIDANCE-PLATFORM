@@ -118,7 +118,7 @@ export default function SignupPage() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-md bg-[#335e48] py-2.5 text-sm font-medium text-white hover:bg-[#2a4f3c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#335e48] focus-visible:ring-offset-2 disabled:opacity-60"
+              className="w-full rounded-md bg-ob-brand py-2.5 text-sm font-medium text-white hover:bg-ob-brand-394 focus:outline-none focus-visible:ring-2 focus-visible:ring-ob-brand focus-visible:ring-offset-2 disabled:opacity-60"
             >
               {busy ? "Creating account…" : "Create account"}
             </button>
@@ -126,7 +126,7 @@ export default function SignupPage() {
 
           <p className="mt-5 text-sm text-gray-500">
             Already have an account?{" "}
-            <Link href="/login" className="font-semibold text-[#335e48] hover:underline">
+            <Link href="/login" className="font-semibold text-ob-brand hover:underline">
               Log in
             </Link>
           </p>

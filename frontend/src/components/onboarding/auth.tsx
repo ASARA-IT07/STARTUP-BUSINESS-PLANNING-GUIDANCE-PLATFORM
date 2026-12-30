@@ -3,19 +3,19 @@ import { CircleAlert } from "lucide-react";
 
 export function GreenPanel() {
   return (
-    <section className="hidden items-center bg-[#6b8b79] px-12 md:flex">
+    <section className="hidden items-center bg-ob-accent-607 px-12 md:flex">
       <div>
-        <h2 className="max-w-md text-3xl font-semibold text-[#c5dcc8]">
+        <h2 className="max-w-md text-3xl font-semibold text-ob-accent-872">
           From idea to a costed, compliant plan.
         </h2>
-        <ul className="mt-6 space-y-4 text-sm text-[#dfeadf]">
+        <ul className="mt-6 space-y-4 text-sm text-ob-accent-926">
           {[
             "Personalised to your business type",
             "Know your break-even before you spend",
             "Guidance grounded in official sources",
           ].map((point) => (
             <li key={point} className="flex items-center gap-3">
-              <span className="size-4 rounded-full border-2 border-[#c5dcc8]" />
+              <span className="size-4 rounded-full border-2 border-ob-accent-872" />
               {point}
             </li>
           ))}
@@ -58,7 +58,7 @@ export function Field({
 
   return (
     <div>
-      <label htmlFor={name} className="mb-1.5 block text-sm font-medium text-[#2f5240]">
+      <label htmlFor={name} className="mb-1.5 block text-sm font-medium text-ob-brand-406">
         {label}
       </label>
       <input
@@ -74,7 +74,7 @@ export function Field({
         className={`w-full rounded-md border px-3 py-2.5 text-sm text-gray-900 outline-none placeholder:text-gray-400 focus:ring-2 ${
           showRed
             ? "border-[#c0473b] focus:border-[#c0473b] focus:ring-[#c0473b]/20"
-            : "border-[#a9bdb1] focus:border-[#335e48] focus:ring-[#335e48]/20"
+            : "border-ob-accent-780 focus:border-ob-brand focus:ring-ob-brand/20"
         }`}
       />
       {hint && !error && (

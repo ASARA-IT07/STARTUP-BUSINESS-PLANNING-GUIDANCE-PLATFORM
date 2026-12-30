@@ -19,9 +19,9 @@ export default function TopNavbar({
 }: TopNavbarProps) {
   return (
     <header
-      className={`flex h-[88px] w-full shrink-0 items-center justify-between border-b-2 border-[#c3cfbf] bg-white px-8 shadow-[0_2px_6px_rgba(47,93,80,0.08)] ${className}`}
+      className={`flex h-[88px] w-full shrink-0 items-center justify-between border-b-2 border-ob-accent-841 bg-white px-8 shadow-[0_2px_6px_rgba(47,93,80,0.08)] ${className}`}
     >
-      <h1 className="text-xl font-bold tracking-tight text-[#2a6355]">
+      <h1 className="text-xl font-bold tracking-tight text-ob-brand-457">
         {title}
       </h1>
 
@@ -30,7 +30,7 @@ export default function TopNavbar({
           type="button"
           onClick={onProfileClick}
           aria-label="Open user profile"
-          className="flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-[#5b8461] bg-[#8aa893] text-[15px] font-bold text-[#1f4d3f] shadow-[0_3px_5px_rgba(47,93,80,0.3)] transition hover:bg-[#7c9b86] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3f6b4a] focus-visible:ring-offset-2"
+          className="flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-ob-accent-573 bg-ob-accent-703 text-[15px] font-bold text-ob-brand-383 shadow-[0_3px_5px_rgba(47,93,80,0.3)] transition hover:bg-ob-accent-660 focus:outline-none focus-visible:ring-2 focus-visible:ring-ob-brand-486 focus-visible:ring-offset-2"
         >
           <User size={20} />
         </button>
@@ -43,7 +43,7 @@ export default function TopNavbar({
               ? "Notifications, unread messages"
               : "Notifications"
           }
-          className="relative flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-[#5b8461] bg-[#8aa893] text-[#1f4d3f] shadow-[0_3px_5px_rgba(47,93,80,0.3)] transition hover:bg-[#7c9b86] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3f6b4a] focus-visible:ring-offset-2"
+          className="relative flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-ob-accent-573 bg-ob-accent-703 text-ob-brand-383 shadow-[0_3px_5px_rgba(47,93,80,0.3)] transition hover:bg-ob-accent-660 focus:outline-none focus-visible:ring-2 focus-visible:ring-ob-brand-486 focus-visible:ring-offset-2"
         >
           <svg
             width="18"
@@ -61,7 +61,7 @@ export default function TopNavbar({
           {hasUnreadNotifications && (
             <span
               aria-hidden="true"
-              className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-[#3f6b4a]"
+              className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border-2 border-white bg-ob-brand-486"
             />
           )}
         </button>

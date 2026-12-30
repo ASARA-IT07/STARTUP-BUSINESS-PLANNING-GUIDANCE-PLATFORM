@@ -40,14 +40,14 @@ export function SaveExitDialog({ resumeAt, onSave, onCancel }: SaveExitDialogPro
             ref={saveRef}
             type="button"
             onClick={onSave}
-            className="rounded-md bg-[#335e48] px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-[#2a4f3c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#335e48] focus-visible:ring-offset-2"
+            className="rounded-md bg-ob-brand px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-ob-brand-394 focus:outline-none focus-visible:ring-2 focus-visible:ring-ob-brand focus-visible:ring-offset-2"
           >
             Save and exit
           </button>
           <button
             type="button"
             onClick={onCancel}
-            className="rounded-md border border-[#9aaea2] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#2f5240] hover:bg-[#f2f8ee] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#335e48]"
+            className="rounded-md border border-ob-accent-732 bg-white px-5 py-2.5 text-[13px] font-semibold text-ob-brand-406 hover:bg-ob-accent-972 focus:outline-none focus-visible:ring-2 focus-visible:ring-ob-brand"
           >
             Keep going
           </button>

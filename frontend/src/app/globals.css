@@ -38,3 +38,86 @@ body {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Business colour theme (lib/onboarding/theme.ts). Each shade defaults to the original
+   ASARA green; a signed-in user's chosen colours replace them on <html>.
+   Used by the onboarding pages and the shared sidebar as text-ob-brand-406, bg-ob-accent-972, ... ("ob" = onboarding, so they never clash with Legal's brand/accent colours) */
+:root {
+  --ob-brand-383: #1f4d3f;
+  --ob-brand-394: #2a4f3c;
+  --ob-brand-406: #2f5240;
+  --ob-brand-420: #1f5a3d;
+  --ob-brand-434: #355a48;
+  --ob-brand: #335e48;
+  --ob-brand-457: #2a6355;
+  --ob-brand-476: #2f6b3f;
+  --ob-brand-479: #2f6b4f;
+  --ob-brand-486: #3f6b4a;
+  --ob-brand-500: #436e58;
+  --ob-accent-573: #5b8461;
+  --ob-accent-607: #6b8b79;
+  --ob-accent: #739472;
+  --ob-accent-660: #7c9b86;
+  --ob-accent-703: #8aa893;
+  --ob-accent-732: #9aaea2;
+  --ob-accent-780: #a9bdb1;
+  --ob-accent-841: #c3cfbf;
+  --ob-accent-857: #c9d4c5;
+  --ob-accent-872: #c5dcc8;
+  --ob-accent-883: #d3dccd;
+  --ob-accent-888: #d3ded0;
+  --ob-accent-902: #d7e2da;
+  --ob-accent-919: #dfe7dc;
+  --ob-accent-924: #dfeadc;
+  --ob-accent-925: #e3e8df;
+  --ob-accent-926: #dfeadf;
+  --ob-accent-932: #e5ebe0;
+  --ob-accent-937: #e7ece5;
+  --ob-accent-941: #e3efe6;
+  --ob-accent-942: #e8ede9;
+  --ob-accent-953: #edf1ea;
+  --ob-accent-956: #eef2ec;
+  --ob-accent-962: #edf5ef;
+  --ob-accent-966: #f2f5ef;
+  --ob-accent-972: #f2f8ee;
+}
+
+@theme inline {
+  --color-ob-brand-383: var(--ob-brand-383);
+  --color-ob-brand-394: var(--ob-brand-394);
+  --color-ob-brand-406: var(--ob-brand-406);
+  --color-ob-brand-420: var(--ob-brand-420);
+  --color-ob-brand-434: var(--ob-brand-434);
+  --color-ob-brand: var(--ob-brand);
+  --color-ob-brand-457: var(--ob-brand-457);
+  --color-ob-brand-476: var(--ob-brand-476);
+  --color-ob-brand-479: var(--ob-brand-479);
+  --color-ob-brand-486: var(--ob-brand-486);
+  --color-ob-brand-500: var(--ob-brand-500);
+  --color-ob-accent-573: var(--ob-accent-573);
+  --color-ob-accent-607: var(--ob-accent-607);
+  --color-ob-accent: var(--ob-accent);
+  --color-ob-accent-660: var(--ob-accent-660);
+  --color-ob-accent-703: var(--ob-accent-703);
+  --color-ob-accent-732: var(--ob-accent-732);
+  --color-ob-accent-780: var(--ob-accent-780);
+  --color-ob-accent-841: var(--ob-accent-841);
+  --color-ob-accent-857: var(--ob-accent-857);
+  --color-ob-accent-872: var(--ob-accent-872);
+  --color-ob-accent-883: var(--ob-accent-883);
+  --color-ob-accent-888: var(--ob-accent-888);
+  --color-ob-accent-902: var(--ob-accent-902);
+  --color-ob-accent-919: var(--ob-accent-919);
+  --color-ob-accent-924: var(--ob-accent-924);
+  --color-ob-accent-925: var(--ob-accent-925);
+  --color-ob-accent-926: var(--ob-accent-926);
+  --color-ob-accent-932: var(--ob-accent-932);
+  --color-ob-accent-937: var(--ob-accent-937);
+  --color-ob-accent-941: var(--ob-accent-941);
+  --color-ob-accent-942: var(--ob-accent-942);
+  --color-ob-accent-953: var(--ob-accent-953);
+  --color-ob-accent-956: var(--ob-accent-956);
+  --color-ob-accent-962: var(--ob-accent-962);
+  --color-ob-accent-966: var(--ob-accent-966);
+  --color-ob-accent-972: var(--ob-accent-972);
+}

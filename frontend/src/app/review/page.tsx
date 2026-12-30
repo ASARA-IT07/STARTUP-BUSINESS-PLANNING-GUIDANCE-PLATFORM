@@ -54,8 +54,8 @@ function Review() {
         <p className="mt-1.5 text-sm text-[#6b7470]">Check everything before we build your dashboard.</p>
         <h2 className="mt-5 text-[15px] font-semibold text-[#27272a]">Your answers</h2>
 
-        <div className="mt-5 rounded-xl border border-[#dfe7dc] bg-white px-4 py-2">
-          <dl className="divide-y divide-[#e7ece5]">
+        <div className="mt-5 rounded-xl border border-ob-accent-919 bg-white px-4 py-2">
+          <dl className="divide-y divide-ob-accent-937">
             {rows.map((q) => {
               const label = answerLabel(q, answers);
               return (
@@ -71,7 +71,7 @@ function Review() {
                     <Link
                       href={`/questions?edit=${q.id}`}
                       aria-label={`${label ? "Edit" : "Answer"}: ${q.title}`}
-                      className="text-[15px] font-semibold text-[#335e48] hover:underline"
+                      className="text-[15px] font-semibold text-ob-brand hover:underline"
                     >
                       {label ? "Edit" : "Answer"}
                     </Link>
@@ -94,14 +94,14 @@ function Review() {
             type="button"
             onClick={confirm}
             disabled={missing.length > 0}
-            className="rounded-md bg-[#335e48] px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-[#2a4f3c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#335e48] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-md bg-ob-brand px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-ob-brand-394 focus:outline-none focus-visible:ring-2 focus-visible:ring-ob-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Confirm and build my dashboard
           </button>
           <button
             type="button"
             onClick={goBack}
-            className="rounded-md border border-[#9aaea2] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#2f5240] hover:bg-[#f2f8ee] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#335e48]"
+            className="rounded-md border border-ob-accent-732 bg-white px-4 py-2.5 text-[13px] font-semibold text-ob-brand-406 hover:bg-ob-accent-972 focus:outline-none focus-visible:ring-2 focus-visible:ring-ob-brand"
           >
             Back
           </button>

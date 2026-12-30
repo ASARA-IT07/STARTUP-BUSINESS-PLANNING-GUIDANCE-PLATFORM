@@ -107,7 +107,7 @@ export default function Sidebar({
         {/* Logo + Mobile Close */}
         <div className="relative flex items-center justify-center px-6 pt-6 pb-5 lg:block lg:px-0 lg:pt-8 lg:pb-8">
           <Link href="/" onClick={onMobileClose}>
-            <h1 className="text-center text-[26px] font-bold text-[#2F6B4F] lg:text-[30px]">
+            <h1 className="text-center text-[26px] font-bold text-ob-brand-479 lg:text-[30px]">
               Nova
             </h1>
           </Link>
@@ -116,7 +116,7 @@ export default function Sidebar({
               type="button"
               onClick={onMobileClose}
               aria-label="Close navigation menu"
-              className="absolute right-4 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-xl border border-[#d7e2da] bg-white text-[#355a48] transition hover:bg-[#edf5ef] lg:hidden"
+              className="absolute right-4 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-xl border border-ob-accent-902 bg-white text-ob-brand-434 transition hover:bg-ob-accent-962 lg:hidden"
             >
               <X size={18} />
             </button>
@@ -129,7 +129,7 @@ export default function Sidebar({
             Current Business
           </p>
 
-          <div className="rounded-xl bg-[#739472] px-3 py-1.5 shadow-lg">
+          <div className="rounded-xl bg-ob-accent px-3 py-1.5 shadow-lg">
             <div className="flex items-center justify-between">
               <div>
                 <p className="font-semibold text-white">
@@ -231,7 +231,7 @@ function NavItem({
   const content = (
     <div
       onClick={onSelect}
-      className="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-[14px] font-medium text-[#436E58] transition-colors hover:bg-[#e8ede9]"
+      className="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-[14px] font-medium text-ob-brand-500 transition-colors hover:bg-ob-accent-942"
     >
       {icon}
       <span>{label}</span>
@@ -262,9 +262,9 @@ function ActiveNavItem({
   const content = (
     <div
       onClick={onSelect}
-      className="relative flex items-center gap-3 overflow-hidden rounded-xl bg-[#739472] px-4 py-3 text-white shadow-lg"
+      className="relative flex items-center gap-3 overflow-hidden rounded-xl bg-ob-accent px-4 py-3 text-white shadow-lg"
     >
-      <div className="absolute bottom-2 left-0 top-2 w-1 bg-[#2F6B4F]" />
+      <div className="absolute bottom-2 left-0 top-2 w-1 bg-ob-brand-479" />
       <div className="ml-2">{icon}</div>
       <span className="text-[14px] font-semibold">{label}</span>
     </div>

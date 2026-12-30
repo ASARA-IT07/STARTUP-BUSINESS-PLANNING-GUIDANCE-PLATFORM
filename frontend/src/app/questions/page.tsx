@@ -141,7 +141,7 @@ function Questionnaire() {
         {question.multi && (
           <p
             aria-live="polite"
-            className={`mt-6 text-sm ${picked.length >= max ? "font-semibold text-[#2f5240]" : "text-[#6b7470]"}`}
+            className={`mt-6 text-sm ${picked.length >= max ? "font-semibold text-ob-brand-406" : "text-[#6b7470]"}`}
           >
             {picked.length >= max
               ? `${picked.length} of ${max} selected. Unselect one to pick another.`
@@ -154,7 +154,7 @@ function Questionnaire() {
             type="button"
             onClick={goNext}
             disabled={!answered}
-            className="rounded-md bg-[#335e48] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#2a4f3c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#335e48] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-md bg-ob-brand px-4 py-2 text-[13px] font-semibold text-white hover:bg-ob-brand-394 focus:outline-none focus-visible:ring-2 focus-visible:ring-ob-brand focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
           >
             Continue
           </button>
@@ -162,7 +162,7 @@ function Questionnaire() {
             type="button"
             onClick={goBack}
             disabled={stepIndex === 0}
-            className="rounded-md border border-[#9aaea2] bg-white px-4 py-2 text-[13px] font-semibold text-[#2f5240] hover:bg-[#f2f8ee] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#335e48] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-white"
+            className="rounded-md border border-ob-accent-732 bg-white px-4 py-2 text-[13px] font-semibold text-ob-brand-406 hover:bg-ob-accent-972 focus:outline-none focus-visible:ring-2 focus-visible:ring-ob-brand disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-white"
           >
             Back
           </button>

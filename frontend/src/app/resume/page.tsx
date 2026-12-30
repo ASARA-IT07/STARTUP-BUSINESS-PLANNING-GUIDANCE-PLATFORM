@@ -58,7 +58,7 @@ function WelcomeBack() {
           {encouragement(answered)} Your answers so far are saved.
         </p>
 
-        <div className="mt-6 rounded-lg border border-[#9aaea2] bg-white px-6 py-6">
+        <div className="mt-6 rounded-lg border border-ob-accent-732 bg-white px-6 py-6">
           <p className="text-xs font-semibold uppercase tracking-wide text-[#5f6b63]">
             {allAnswered ? "Next step" : "Next question"}
           </p>
@@ -68,9 +68,9 @@ function WelcomeBack() {
           <p className="mt-2 text-sm text-[#6b7470]">
             {answered} of {TOTAL_QUESTIONS} questions answered
           </p>
-          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-[#d3ded0]">
+          <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-ob-accent-888">
             <div
-              className="h-full rounded-full bg-[#335e48]"
+              className="h-full rounded-full bg-ob-brand"
               style={{ width: `${Math.round((answered / TOTAL_QUESTIONS) * 100)}%` }}
             />
           </div>
@@ -79,13 +79,13 @@ function WelcomeBack() {
         <div className="mt-6 flex gap-3">
           <Link
             href={allAnswered ? "/review" : "/questions"}
-            className="rounded-md bg-[#335e48] px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-[#2a4f3c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#335e48] focus-visible:ring-offset-2"
+            className="rounded-md bg-ob-brand px-5 py-2.5 text-[13px] font-semibold text-white hover:bg-ob-brand-394 focus:outline-none focus-visible:ring-2 focus-visible:ring-ob-brand focus-visible:ring-offset-2"
           >
             Continue where I left off
           </Link>
           <Link
             href="/review"
-            className="rounded-md border border-[#9aaea2] bg-white px-5 py-2.5 text-[13px] font-semibold text-[#2f5240] hover:bg-[#f2f8ee] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#335e48]"
+            className="rounded-md border border-ob-accent-732 bg-white px-5 py-2.5 text-[13px] font-semibold text-ob-brand-406 hover:bg-ob-accent-972 focus:outline-none focus-visible:ring-2 focus-visible:ring-ob-brand"
           >
             Review my answers
           </Link>

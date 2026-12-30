@@ -61,7 +61,7 @@ export default function LoginPage() {
 
       <section className="flex items-center justify-center bg-white px-6 py-12">
         <div className="w-full max-w-md">
-          <h1 className="mb-6 text-3xl font-semibold text-[#335e48]">Welcome back</h1>
+          <h1 className="mb-6 text-3xl font-semibold text-ob-brand">Welcome back</h1>
 
           {wrongDetails && (
             <div role="alert" className="mb-5 rounded-md border border-[#f1c4bf] bg-[#fbebe9] px-4 py-3 text-sm">
@@ -96,7 +96,7 @@ export default function LoginPage() {
                 }}
               />
               <div className="mt-2 text-right">
-                <Link href="/forgot-password" className="text-sm font-semibold text-[#2f5240] hover:underline">
+                <Link href="/forgot-password" className="text-sm font-semibold text-ob-brand-406 hover:underline">
                   Forgot password?
                 </Link>
               </div>
@@ -105,7 +105,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={busy}
-              className="w-full rounded-md bg-[#335e48] py-2.5 text-sm font-medium text-white hover:bg-[#2a4f3c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#335e48] focus-visible:ring-offset-2 disabled:opacity-60"
+              className="w-full rounded-md bg-ob-brand py-2.5 text-sm font-medium text-white hover:bg-ob-brand-394 focus:outline-none focus-visible:ring-2 focus-visible:ring-ob-brand focus-visible:ring-offset-2 disabled:opacity-60"
             >
               {busy ? "Logging in…" : "Log in"}
             </button>
@@ -113,7 +113,7 @@ export default function LoginPage() {
 
           <p className="mt-5 text-sm text-gray-500">
             New here?{" "}
-            <Link href="/signup" className="font-semibold text-[#335e48] hover:underline">
+            <Link href="/signup" className="font-semibold text-ob-brand hover:underline">
               Create an account
             </Link>
           </p>

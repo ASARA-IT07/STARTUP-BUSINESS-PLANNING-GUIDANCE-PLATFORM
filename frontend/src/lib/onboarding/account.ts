@@ -3,10 +3,11 @@
 // When the backend is ready, replace createAccount / signIn / signOut / deleteAccount /
 // changeEmail with API calls; the pages only use these functions.
 import { accountKey, clearSession, getSession, setSession } from "./session";
+import { applySavedTheme } from "./theme";
 import { saveUser, type User } from "./user";
 
 const ACCOUNTS_KEY = "asara-accounts";
-const DATA_KEYS = ["asara-user", "asara-onboarding"]; // per-account data to move or delete
+const DATA_KEYS = ["asara-user", "asara-onboarding", "asara-theme"]; // per-account data to move or delete
 
 type StoredAccount = { salt: string; passwordHash: string };
 
@@ -60,6 +61,7 @@ export async function createAccount(emailInput: string, password: string, user: 
   saveAccounts(accounts);
   setSession(email);
   saveUser({ ...user, email });
+  applySavedTheme(); // a new account starts on the ASARA green
   return true;
 }
 
@@ -75,17 +77,20 @@ export async function signIn(emailInput: string, password: string): Promise<bool
     saveAccounts(accounts);
     setSession(email);
     saveUser(DEMO_ACCOUNT.user);
+    applySavedTheme();
     return true;
   }
 
   const account = accounts[email];
   if (!account || account.passwordHash !== (await hashPassword(account.salt, password))) return false;
   setSession(email);
+  applySavedTheme(); // this account's colours
   return true;
 }
 
 export function signOut() {
   clearSession();
+  applySavedTheme(); // back to the ASARA green
 }
 
 /** Removes the signed-in account and everything saved for it, then signs out. */
@@ -100,6 +105,7 @@ export function deleteAccount() {
     if (key) window.localStorage.removeItem(key);
   }
   clearSession();
+  applySavedTheme();
 }
 
 /** Moves the signed-in account and its data to a new email. Returns false if that email is taken. */

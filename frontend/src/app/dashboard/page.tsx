@@ -42,7 +42,7 @@ function Dashboard() {
     <div className="flex min-h-screen font-sans">
       <Sidebar businessName={name || "Your business"} />
 
-      <div className="flex-1 bg-[#e5ebe0]">
+      <div className="flex-1 bg-ob-accent-932">
         {/* Pinned: the shared top bar stays visible while the page scrolls. */}
         <div className="sticky top-0 z-20">
           <TopNavbar
@@ -54,7 +54,7 @@ function Dashboard() {
         </div>
 
         <main className="px-8 py-8">
-          <h1 className="text-[26px] font-semibold text-[#2f5240]">Your next steps, in one place</h1>
+          <h1 className="text-[26px] font-semibold text-ob-brand-406">Your next steps, in one place</h1>
           <p className="mt-1 text-sm text-[#5f6b63]">Build {businessName(user)} one decision at a time.</p>
 
           {/* What we know about the business */}
@@ -62,7 +62,7 @@ function Dashboard() {
             aria-label="Business profile"
             className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-1 rounded-xl bg-white px-5 py-4 shadow-sm"
           >
-            {name && <p className="font-semibold text-[#2f5240]">{name}</p>}
+            {name && <p className="font-semibold text-ob-brand-406">{name}</p>}
             <p className="text-sm text-[#5f6b63]">{profileLine.join(" · ")}</p>
           </section>
 
@@ -80,17 +80,17 @@ function Dashboard() {
           <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_380px]">
             {/* Starter tasks */}
             <section aria-labelledby="tasks-heading" className="rounded-xl bg-white px-5 py-5 shadow-sm">
-              <h2 id="tasks-heading" className="text-lg font-semibold text-[#2f5240]">
+              <h2 id="tasks-heading" className="text-lg font-semibold text-ob-brand-406">
                 Start with these tasks
               </h2>
               <p className="mt-0.5 text-xs text-[#5f6b63]">A clearer plan starts with the missing details.</p>
 
-              <ol className="mt-4 divide-y divide-[#edf1ea]">
+              <ol className="mt-4 divide-y divide-ob-accent-953">
                 {tasks.map((task, i) => (
                   // Highlight follows the mouse (or keyboard focus), not always the first task.
                   <li
                     key={task.title}
-                    className="group flex items-center gap-5 rounded-lg px-3 py-4 transition-colors hover:bg-[#f2f5ef] focus-within:bg-[#f2f5ef]"
+                    className="group flex items-center gap-5 rounded-lg px-3 py-4 transition-colors hover:bg-ob-accent-966 focus-within:bg-ob-accent-966"
                   >
                     <span className="w-6 text-sm text-[#5f6b63]">{String(i + 1).padStart(2, "0")}</span>
                     <div className="flex-1">
@@ -99,7 +99,7 @@ function Dashboard() {
                     </div>
                     <Link
                       href={task.href}
-                      className="rounded-md px-4 py-2 text-[13px] font-semibold text-[#2f5240] transition-colors group-hover:bg-[#335e48] group-hover:text-white group-focus-within:bg-[#335e48] group-focus-within:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-[#335e48] focus-visible:ring-offset-2"
+                      className="rounded-md px-4 py-2 text-[13px] font-semibold text-ob-brand-406 transition-colors group-hover:bg-ob-brand group-hover:text-white group-focus-within:bg-ob-brand group-focus-within:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-ob-brand focus-visible:ring-offset-2"
                     >
                       {task.action}
                       <span className="sr-only">: {task.title}</span>
@@ -111,7 +111,7 @@ function Dashboard() {
 
             {/* Launch plan by module */}
             <section aria-labelledby="plan-heading">
-              <h2 id="plan-heading" className="text-lg font-semibold text-[#2f5240]">
+              <h2 id="plan-heading" className="text-lg font-semibold text-ob-brand-406">
                 Your launch plan
               </h2>
               <p className="mt-0.5 text-xs text-[#5f6b63]">Pick up where you left off.</p>
@@ -123,11 +123,11 @@ function Dashboard() {
                       className="block rounded-xl bg-white px-4 py-4 shadow-sm transition hover:shadow-md"
                     >
                       <div className="flex items-baseline justify-between">
-                        <p className="font-semibold text-[#2f5240]">{area.module}</p>
+                        <p className="font-semibold text-ob-brand-406">{area.module}</p>
                         <p className="text-xs text-[#5f6b63]">Not started</p>
                       </div>
                       <p className="mt-0.5 text-xs text-[#5f6b63]">{area.description}</p>
-                      <div className="mt-3 h-1.5 rounded-full bg-[#e3e8df]" />
+                      <div className="mt-3 h-1.5 rounded-full bg-ob-accent-925" />
                     </Link>
                   </li>
                 ))}
@@ -136,14 +136,14 @@ function Dashboard() {
           </div>
 
           {/* Answers can change */}
-          <section className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#f2f5ef] px-5 py-4 shadow-sm">
+          <section className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-ob-accent-966 px-5 py-4 shadow-sm">
             <div>
-              <p className="text-sm font-semibold text-[#2f5240]">Built around your answers</p>
+              <p className="text-sm font-semibold text-ob-brand-406">Built around your answers</p>
               <p className="mt-0.5 text-xs text-[#5f6b63]">
                 Your plan can change as your business does. Update your answers whenever you need to.
               </p>
             </div>
-            <Link href="/review" className="text-[13px] font-semibold text-[#2f5240] hover:underline">
+            <Link href="/review" className="text-[13px] font-semibold text-ob-brand-406 hover:underline">
               Review answers
             </Link>
           </section>
