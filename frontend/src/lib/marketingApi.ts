@@ -4,6 +4,10 @@ import type { BudgetBand, ServiceProvider } from "@/types/marketing";
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_MARKETING_API_URL ?? "http://localhost:4000";
 
+const localDemo = process.env.NODE_ENV === "development" &&
+  process.env.NEXT_PUBLIC_MARKETING_LOCAL_DEMO === "1";
+const marketingApi = localDemo ? "/api/marketing-local" : API_BASE_URL + "/api";
+
 export const BudgetBandSchema = z.enum(["Low", "Medium", "High"]);
 
 export const PlanPayloadSchema = z.object({
@@ -65,7 +69,7 @@ export interface SavedPlan extends BackendPlanResponse {
 
 export async function fetchLatestMarketingPlan(founderId: string): Promise<SavedPlan | null> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/plans?founderId=${encodeURIComponent(founderId)}`);
+    const response = await fetch(`${marketingApi}/plans${localDemo ? "" : "?founderId=" + encodeURIComponent(founderId)}`);
     if (!response.ok) return null;
     const plans = (await response.json()) as SavedPlan[];
     return plans[0] ?? null;
@@ -98,7 +102,7 @@ export async function saveMarketingWorkspace(
   }
 ): Promise<SavedPlan | null> {
   try {
-    const response = await fetch(`${API_BASE_URL}/api/plans/${planId}/workspace`, {
+    const response = await fetch(`${marketingApi}/plans/${planId}/workspace`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(workspace),
@@ -117,7 +121,7 @@ export async function createMarketingPlan(
   if (!parsed.success) return null;
 
   try {
-    const res = await fetch(`${API_BASE_URL}/api/plans`, {
+    const res = await fetch(`${marketingApi}/plans`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(parsed.data),
@@ -134,7 +138,7 @@ export async function updateMarketingPlan(
   payload: Partial<z.infer<typeof PlanPayloadSchema>>
 ): Promise<BackendPlanResponse | null> {
   try {
-    const res = await fetch(`${API_BASE_URL}/api/plans/${planId}`, {
+    const res = await fetch(`${marketingApi}/plans/${planId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -161,7 +165,7 @@ export async function fetchServiceProviders(params: {
       query.set("businessType", params.businessType);
     }
 
-    const res = await fetch(`${API_BASE_URL}/api/providers?${query.toString()}`);
+    const res = await fetch(`${marketingApi}/providers?${query.toString()}`);
     if (!res.ok) return null;
     return (await res.json()) as { providers: ServiceProvider[]; cached: boolean };
   } catch {
