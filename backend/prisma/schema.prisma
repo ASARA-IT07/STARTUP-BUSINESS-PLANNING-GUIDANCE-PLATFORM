@@ -1,6 +1,7 @@
-// Tables of the platform: accounts first, then the Legal module. The Legal tables
-// store only user and business ids (text, no foreign keys). Rules Prisma cannot
-// express are written by hand at the end of the first migration.
+// Tables of the platform: accounts first, then Products & Services and
+// Financial Modelling, then the Legal module. The Legal tables store only user
+// and business ids (text, no foreign keys). Rules Prisma cannot express are
+// written by hand at the end of the first migration.
 
 generator client {
   provider            = "prisma-client"
@@ -139,6 +140,16 @@ enum Visibility {
   public
 }
 
+enum ItemType {
+  PRODUCT
+  SERVICE
+}
+
+enum AssumptionSource {
+  MANUAL
+  AI_SUGGESTED
+}
+
 // Accounts: users, their business, questionnaire progress and preferences.
 model User {
   id           String   @id @default(uuid()) @db.Uuid
@@ -170,7 +181,10 @@ model Business {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  owner User @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  owner      User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  categories Category[]
+  items      Item[]
+  expenses   Expense[]
 
   @@map("businesses")
 }
@@ -201,6 +215,91 @@ model UserPreferences {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_preferences")
+}
+
+// Products & Services: the catalogue of one business.
+model Category {
+  id         String   @id @default(uuid()) @db.Uuid
+  businessId String   @map("business_id") @db.Uuid
+  type       ItemType
+  name       String
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  items    Item[]
+
+  @@unique([businessId, type, name])
+  @@map("categories")
+}
+
+/// One product or service. Profit per unit and stock status are calculated, not stored.
+model Item {
+  id            String   @id @default(uuid()) @db.Uuid
+  businessId    String   @map("business_id") @db.Uuid
+  categoryId    String   @map("category_id") @db.Uuid
+  type          ItemType
+  /// The ID the owner sees, e.g. "PD_001".
+  code          String
+  name          String
+  description   String?
+  imageUrl      String?  @map("image_url")
+  /// Prices are in LKR.
+  sellingPrice  Decimal  @map("selling_price") @db.Decimal(12, 2)
+  costPrice     Decimal  @map("cost_price") @db.Decimal(12, 2)
+  /// Shown as "Material Quantity" for services.
+  stockQuantity Int      @default(0) @map("stock_quantity")
+  lowStockLevel Int      @default(0) @map("low_stock_level")
+  /// Unit of measurement, e.g. "Pieces".
+  unit          String
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  business        Business         @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  /// A category that still has items cannot be deleted.
+  category        Category         @relation(fields: [categoryId], references: [id], onDelete: NoAction)
+  salesAssumption SalesAssumption?
+
+  @@unique([businessId, code])
+  @@index([categoryId])
+  @@map("items")
+}
+
+// Financial Modelling: the numbers behind the sales projections.
+model SalesAssumption {
+  id                   String           @id @default(uuid()) @db.Uuid
+  /// Unique: one set of assumptions per item.
+  itemId               String           @unique @map("item_id") @db.Uuid
+  /// Units sold in the first month.
+  expectedMonthlySales Int              @map("expected_monthly_sales")
+  /// 5.00 means 5% more each month.
+  monthlyGrowthPercent Decimal          @default(0) @map("monthly_growth_percent") @db.Decimal(5, 2)
+  /// 12, 24 or 36.
+  projectionMonths     Int              @default(12) @map("projection_months")
+  source               AssumptionSource @default(MANUAL)
+  /// The AI's short explanation. Empty when the owner typed the numbers.
+  aiReason             String?          @map("ai_reason")
+  createdAt            DateTime         @default(now()) @map("created_at")
+  updatedAt            DateTime         @updatedAt @map("updated_at")
+
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@map("sales_assumptions")
+}
+
+/// A regular monthly cost, such as rent.
+model Expense {
+  id            String   @id @default(uuid()) @db.Uuid
+  businessId    String   @map("business_id") @db.Uuid
+  name          String
+  monthlyAmount Decimal  @map("monthly_amount") @db.Decimal(12, 2)
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId])
+  @@map("expenses")
 }
 
 model LegalSource {
