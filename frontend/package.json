@@ -16,6 +16,9 @@
     "test:legal:e2e:real": "playwright test --config playwright.legal-real.config.ts"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@hookform/resolvers": "^7.0.29",
     "@tanstack/react-query": "^5.108.10",
     "lucide-react": "^1.88.0",

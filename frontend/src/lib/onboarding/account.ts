@@ -7,7 +7,7 @@ import { applySavedTheme } from "./theme";
 import { saveUser, type User } from "./user";
 
 const ACCOUNTS_KEY = "asara-accounts";
-const DATA_KEYS = ["asara-user", "asara-onboarding", "asara-theme"]; // per-account data to move or delete
+const DATA_KEYS = ["asara-user", "asara-onboarding", "asara-theme", "asara-dashboard"]; // per-account data to move or delete
 
 type StoredAccount = { salt: string; passwordHash: string };
 
