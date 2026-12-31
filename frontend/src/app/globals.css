@@ -39,9 +39,7 @@ body {
   scrollbar-width: none;
 }
 
-/* Business colour theme (lib/onboarding/theme.ts). Each shade defaults to the original
-   ASARA green; a signed-in user's chosen colours replace them on <html>.
-   Used by the onboarding pages and the shared sidebar as text-ob-brand-406, bg-ob-accent-972, ... ("ob" = onboarding, so they never clash with Legal's brand/accent colours) */
+/* Onboarding colour theme (lib/onboarding/theme.ts): defaults are the original ASARA greens. */
 :root {
   --ob-brand-383: #1f4d3f;
   --ob-brand-394: #2a4f3c;

@@ -1,20 +1,17 @@
-// The onboarding questionnaire: every question, its choices, and the branching rules.
-// Text matches the Figma question frames.
-
 export type Choice = {
   value: string;
   title: string;
   sub: string;
-  reviewLabel?: string; // clearer wording on Review when the title alone is vague ("Both")
+  reviewLabel?: string;
 };
 
 export type Question = {
   id: string;
-  number: number; // shown as "Question N out of 10"
+  number: number;
   title: string;
   help: string;
   choices: Choice[];
-  multi?: { max: number }; // only Q10 lets you pick more than one
+  multi?: { max: number };
 };
 
 export const TOTAL_QUESTIONS = 10;
@@ -198,7 +195,6 @@ const BRANCH_FOR: Record<string, string> = {
   digital: "digitalRevenue",
 };
 
-/** The Question 3 screens this user sees, based on what they sell. */
 function branchSteps(answers: Answers): string[] {
   const sell = answers.sell;
   if (sell === "mix") {
@@ -208,7 +204,6 @@ function branchSteps(answers: Answers): string[] {
   return typeof sell === "string" && BRANCH_FOR[sell] ? [BRANCH_FOR[sell]] : [];
 }
 
-/** The ordered list of question ids this user will see. */
 export function getSteps(answers: Answers): string[] {
   return [
     "journey",
@@ -224,14 +219,12 @@ export function getSteps(answers: Answers): string[] {
   ];
 }
 
-/** True when a question has a usable answer. */
 export function isAnswered(question: Question, answers: Answers): boolean {
   const value = answers[question.id];
   if (question.multi) return Array.isArray(value) && value.length > 0;
   return typeof value === "string" && question.choices.some((c) => c.value === value);
 }
 
-/** The choice titles for an answer, e.g. "Pricing, Costs". */
 export function answerLabel(question: Question, answers: Answers): string {
   const value = answers[question.id];
   const values = Array.isArray(value) ? value : value ? [value] : [];

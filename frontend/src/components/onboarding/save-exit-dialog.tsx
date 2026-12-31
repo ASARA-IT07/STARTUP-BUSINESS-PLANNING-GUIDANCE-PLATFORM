@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 type SaveExitDialogProps = {
-  resumeAt: string; // e.g. "Question 6" or "your review"
+  resumeAt: string;
   onSave: () => void;
   onCancel: () => void;
 };

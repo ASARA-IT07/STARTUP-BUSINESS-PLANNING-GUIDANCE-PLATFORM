@@ -1,5 +1,3 @@
-// Copy of the shared TopNavbar.tsx for the onboarding module's pages (Dashboard, Settings),
-// same pattern as the sidebar copies. Only difference: no search bar. Look and layout are unchanged.
 import { User } from "lucide-react";
 
 type TopNavbarProps = {

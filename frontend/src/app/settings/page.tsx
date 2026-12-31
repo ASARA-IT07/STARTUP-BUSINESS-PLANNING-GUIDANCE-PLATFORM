@@ -22,7 +22,6 @@ type Tab = "profile" | "notifications" | "appearance";
 const TABS: Tab[] = ["profile", "notifications", "appearance"];
 
 export default function SettingsPage() {
-  // Saved details live in the browser, so wait until we're in the browser to read them.
   const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
   return inBrowser ? (
     <RequireSignIn>
@@ -36,9 +35,7 @@ export default function SettingsPage() {
 function Settings() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  // Signed in but no saved profile (shouldn't happen)? Show empty boxes to fill in.
   const [user, setUser] = useState<User>(() => loadUser() ?? { fullName: "" });
-  // /settings?tab=notifications opens straight on Notifications (the bell links there).
   const requested = searchParams.get("tab");
   const tab: Tab = TABS.find((t) => t === requested) ?? "profile";
   const setTab = (t: Tab) => router.replace(t === "profile" ? "/settings" : `/settings?tab=${t}`);
@@ -48,7 +45,6 @@ function Settings() {
       <Sidebar activeItem="Settings" businessName={user.businessName?.trim() || "Your business"} />
 
       <div className="flex-1 bg-ob-accent-932">
-        {/* Pinned: the shared top bar stays visible while the page scrolls. */}
         <div className="sticky top-0 z-20">
           <TopNavbar
             title="Settings"
@@ -106,7 +102,7 @@ function ProfileTab({ user, onSaved }: { user: User; onSaved: (user: User) => vo
   const router = useRouter();
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [saved, setSaved] = useState(false);
-  const [formKey, setFormKey] = useState(0); // bumping it resets the form to the saved details
+  const [formKey, setFormKey] = useState(0);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   function handleSave(e: FormEvent<HTMLFormElement>) {
@@ -123,7 +119,6 @@ function ProfileTab({ user, onSaved }: { user: User; onSaved: (user: User) => vo
       return;
     }
 
-    // A new email moves the whole account (sign-in, answers, profile) to it.
     if (!changeEmail(text("email"))) {
       setErrors({ email: "Another account already uses this email." });
       setSaved(false);
@@ -160,7 +155,7 @@ function ProfileTab({ user, onSaved }: { user: User; onSaved: (user: User) => vo
   }
 
   function deleteAccount() {
-    removeAccount(); // removes the account, its answers and profile, and signs out
+    removeAccount();
     router.push("/start");
   }
 
@@ -236,7 +231,7 @@ function DeleteDialog({ onConfirm, onCancel }: { onConfirm: () => void; onCancel
   const cancelRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    cancelRef.current?.focus(); // the safe choice gets focus first
+    cancelRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onCancel();
     };

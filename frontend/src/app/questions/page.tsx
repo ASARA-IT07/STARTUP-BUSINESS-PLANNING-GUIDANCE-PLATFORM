@@ -18,7 +18,6 @@ import { loadProgress, saveProgress } from "@/lib/onboarding/progress";
 const noSubscribe = () => () => {};
 
 export default function QuestionsPage() {
-  // Saved answers live in the browser, so wait until we're in the browser to read them.
   const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
   return inBrowser ? (
     <RequireSignIn>
@@ -32,9 +31,7 @@ export default function QuestionsPage() {
 function Questionnaire() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  // Pick up where the user left off.
   const [answers, setAnswers] = useState<Answers>(() => loadProgress()?.answers ?? {});
-  // Opened from Review's "Edit" link, e.g. /questions?edit=customers
   const [editId] = useState(() => {
     const id = searchParams.get("edit");
     return id && QUESTIONS[id] ? id : null;
@@ -48,12 +45,10 @@ function Questionnaire() {
   const titleRef = useRef<HTMLHeadingElement>(null);
   const firstRender = useRef(true);
 
-  // Save after every change.
   useEffect(() => {
     saveProgress({ answers, currentId });
   }, [answers, currentId]);
 
-  // Move keyboard and screen-reader focus to the new question.
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
@@ -87,8 +82,6 @@ function Questionnaire() {
   function goNext() {
     if (!answered) return;
     if (editId) {
-      // Editing from Review: only stop at questions that now need an answer
-      // (e.g. a new Question 3 after changing what you sell), then go back to Review.
       const missingId = steps.find((id) => !isAnswered(QUESTIONS[id], answers));
       if (missingId) setCurrentId(missingId);
       else router.push("/review");
@@ -106,7 +99,7 @@ function Questionnaire() {
 
   function saveAndExit() {
     saveProgress({ answers, currentId: question.id });
-    router.push("/logout"); // save and exit = sign out; answers stay saved with the account
+    router.push("/logout");
   }
 
   return (

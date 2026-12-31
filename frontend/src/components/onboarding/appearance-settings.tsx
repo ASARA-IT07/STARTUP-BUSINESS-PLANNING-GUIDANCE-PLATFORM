@@ -1,8 +1,5 @@
 "use client";
 
-// Settings → Appearance: pick the business colours used across the signed-in pages.
-// Changes show on the whole page straight away (a live preview); "Save" keeps them,
-// leaving without saving puts the saved colours back.
 import { useEffect, useMemo, useState } from "react";
 import {
   DEFAULT_ACCENT,
@@ -18,7 +15,7 @@ import {
 type AccentMode = "auto" | "custom";
 
 export function AppearanceSettings() {
-  const [initial] = useState(loadTheme); // the saved colours, read once
+  const [initial] = useState(loadTheme);
   const [brand, setBrand] = useState(initial?.brand ?? DEFAULT_BRAND);
   const [mode, setMode] = useState<AccentMode>(initial?.accent ? "custom" : "auto");
   const [accent, setAccent] = useState(initial?.accent ?? DEFAULT_ACCENT);
@@ -30,12 +27,10 @@ export function AppearanceSettings() {
     [brand, mode, accent],
   );
 
-  // Live preview on the whole page.
   useEffect(() => {
     applyTheme(isDefault ? null : theme);
   }, [theme, isDefault]);
 
-  // Leaving the tab without saving: back to what was saved.
   useEffect(() => () => applySavedTheme(), []);
 
   function edit(fn: () => void) {
@@ -135,7 +130,6 @@ export function AppearanceSettings() {
   );
 }
 
-/** A colour wheel (the browser's colour picker) plus a box to type a hex code. */
 function ColourField({
   id,
   label,
@@ -151,7 +145,6 @@ function ColourField({
 }) {
   const [text, setText] = useState(value);
   const [lastValue, setLastValue] = useState(value);
-  // The picker (or Reset) changed the colour: show it in the text box too.
   if (value !== lastValue) {
     setLastValue(value);
     setText(value);
@@ -219,7 +212,6 @@ function ModeOption({
   );
 }
 
-/** A small sample of the pages in the chosen colours (the whole page also changes live). */
 function Preview() {
   return (
     <div aria-hidden="true" className="rounded-xl border border-ob-accent-857 bg-ob-accent-932 p-5">

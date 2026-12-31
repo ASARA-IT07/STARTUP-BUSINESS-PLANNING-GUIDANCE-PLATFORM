@@ -1,17 +1,12 @@
-// Accounts, sign in and sign out, saved in this browser until the backend exists.
-// Passwords are never stored as typed: only a scrambled (salted SHA-256) version is kept.
-// When the backend is ready, replace createAccount / signIn / signOut / deleteAccount /
-// changeEmail with API calls; the pages only use these functions.
 import { accountKey, clearSession, getSession, setSession } from "./session";
 import { applySavedTheme } from "./theme";
 import { saveUser, type User } from "./user";
 
 const ACCOUNTS_KEY = "asara-accounts";
-const DATA_KEYS = ["asara-user", "asara-onboarding", "asara-theme", "asara-dashboard"]; // per-account data to move or delete
+const DATA_KEYS = ["asara-user", "asara-onboarding", "asara-theme", "asara-dashboard"];
 
 type StoredAccount = { salt: string; passwordHash: string };
 
-// Always available for demos.
 export const DEMO_ACCOUNT = {
   email: "kasun@gmail.com",
   password: "asara1234",
@@ -32,7 +27,6 @@ function saveAccounts(accounts: Record<string, StoredAccount>) {
   try {
     window.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
   } catch {
-    // Storage unavailable: accounts last until the page closes.
   }
 }
 
@@ -46,13 +40,11 @@ async function newStoredAccount(password: string): Promise<StoredAccount> {
   return { salt, passwordHash: await hashPassword(salt, password) };
 }
 
-/** True when an account (or the demo account) already uses this email. */
 export function emailTaken(emailInput: string): boolean {
   const email = normalise(emailInput);
   return email === DEMO_ACCOUNT.email || Boolean(loadAccounts()[email]);
 }
 
-/** Creates an account and signs in. Returns false if the email is already used. */
 export async function createAccount(emailInput: string, password: string, user: User): Promise<boolean> {
   const email = normalise(emailInput);
   if (emailTaken(email)) return false;
@@ -61,11 +53,10 @@ export async function createAccount(emailInput: string, password: string, user: 
   saveAccounts(accounts);
   setSession(email);
   saveUser({ ...user, email });
-  applySavedTheme(); // a new account starts on the ASARA green
+  applySavedTheme();
   return true;
 }
 
-/** Signs in and returns true, or returns false when the email and password don't match. */
 export async function signIn(emailInput: string, password: string): Promise<boolean> {
   const email = normalise(emailInput);
   const accounts = loadAccounts();
@@ -84,16 +75,15 @@ export async function signIn(emailInput: string, password: string): Promise<bool
   const account = accounts[email];
   if (!account || account.passwordHash !== (await hashPassword(account.salt, password))) return false;
   setSession(email);
-  applySavedTheme(); // this account's colours
+  applySavedTheme();
   return true;
 }
 
 export function signOut() {
   clearSession();
-  applySavedTheme(); // back to the ASARA green
+  applySavedTheme();
 }
 
-/** Removes the signed-in account and everything saved for it, then signs out. */
 export function deleteAccount() {
   const email = getSession();
   if (!email) return;
@@ -108,7 +98,6 @@ export function deleteAccount() {
   applySavedTheme();
 }
 
-/** Moves the signed-in account and its data to a new email. Returns false if that email is taken. */
 export function changeEmail(newEmailInput: string): boolean {
   const oldEmail = getSession();
   const newEmail = normalise(newEmailInput);

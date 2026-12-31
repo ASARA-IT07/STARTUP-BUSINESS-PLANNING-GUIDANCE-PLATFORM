@@ -12,7 +12,6 @@ import { loadProgress, saveProgress } from "@/lib/onboarding/progress";
 const noSubscribe = () => () => {};
 
 export default function ReviewPage() {
-  // Saved answers live in the browser, so wait until we're in the browser to read them.
   const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
   return inBrowser ? (
     <RequireSignIn>
@@ -44,7 +43,7 @@ function Review() {
   }
 
   function saveAndExit() {
-    router.push("/logout"); // save and exit = sign out; answers stay saved with the account
+    router.push("/logout");
   }
 
   return (

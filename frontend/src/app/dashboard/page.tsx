@@ -46,7 +46,6 @@ import { businessName, loadUser } from "@/lib/onboarding/user";
 const noSubscribe = () => () => {};
 
 export default function DashboardPage() {
-  // Saved answers live in the browser, so wait until we're in the browser to read them.
   const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
   return inBrowser ? (
     <RequireSignIn>
@@ -62,7 +61,6 @@ function Dashboard() {
   const [layout, setLayout] = useState<DashboardLayout>(loadLayout);
   const [editing, setEditing] = useState(false);
 
-  // The dashboard is built from finished answers, so send everyone else back.
   useEffect(() => {
     if (!finished) router.replace(pageAfterLogin(progress));
   }, [finished, progress, router]);
@@ -73,7 +71,6 @@ function Dashboard() {
   const name = user?.businessName?.trim() || "";
   const data = buildDashboard(progress.answers);
 
-  // Every change is saved straight away.
   function update(next: DashboardLayout) {
     setLayout(next);
     saveLayout(next);
@@ -84,7 +81,6 @@ function Dashboard() {
       <Sidebar businessName={name || "Your business"} />
 
       <div className="flex-1 bg-ob-accent-932">
-        {/* Pinned: the shared top bar stays visible while the page scrolls. */}
         <div className="sticky top-0 z-20">
           <TopNavbar
             title="Dashboard"
@@ -125,8 +121,6 @@ function Dashboard() {
     </div>
   );
 }
-
-// ---- customising ----
 
 function CustomiseBar({
   editing,
@@ -203,7 +197,6 @@ function EditHelp({ layout, onShow }: { layout: DashboardLayout; onShow: (id: Bl
 
 const label = (id: unknown) => blockInfo(id as BlockId).label;
 
-// What screen readers hear while a block is moved with the keyboard.
 const announcements: Announcements = {
   onDragStart: ({ active }) => `Picked up ${label(active.id)}.`,
   onDragOver: ({ active, over }) =>
@@ -260,7 +253,6 @@ function Blocks({
       accessibility={{ announcements }}
     >
       <SortableContext items={visible} strategy={rectSortingStrategy}>
-        {/* Three columns on wide screens; each block is 1, 2 or 3 columns wide. One per row below that. */}
         <div className={`mt-5 grid gap-6 xl:grid-cols-3 ${editing ? "gap-y-8" : ""}`}>
           {visible.map((id) => (
             <SortableBlock
@@ -304,11 +296,10 @@ function SortableBlock({
 }) {
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging, node } =
     useSortable({ id, disabled: !editing });
-  const [preview, setPreview] = useState<BlockSize | null>(null); // width while the edge is being dragged
+  const [preview, setPreview] = useState<BlockSize | null>(null);
   const { label: name } = blockInfo(id);
   const shown = preview ?? size;
 
-  // Drag the right edge: the width snaps to 1, 2 or 3 grid columns.
   function startResize(e: ReactPointerEvent<HTMLDivElement>) {
     const block = node.current;
     const grid = block?.parentElement;
@@ -361,7 +352,6 @@ function SortableBlock({
             {name}
           </button>
           <div className="flex items-center gap-1">
-            {/* Widths only apply on wide screens, so the buttons only show there. */}
             <div role="group" aria-label={`${name} width`} className="hidden rounded-md bg-white/70 p-0.5 xl:flex">
               {SIZES.map((s) => (
                 <button
@@ -389,12 +379,10 @@ function SortableBlock({
           </div>
         </div>
       )}
-      {/* While customising, the block's own links are switched off so a drag never opens one. */}
       <div inert={editing} className={editing ? "pointer-events-none select-none" : ""}>
         {children}
       </div>
       {editing && (
-        // Resize handle on the right edge (mouse and touch; keyboard users have the width buttons).
         <div
           aria-hidden="true"
           title="Drag to resize"
@@ -412,14 +400,11 @@ function SortableBlock({
   );
 }
 
-// ---- the blocks themselves (same look as before) ----
-
 function BlockContent({ id, data, name }: { id: BlockId; data: DashboardData; name: string }) {
   const { profileLine, stats, tasks, plan } = data;
 
   switch (id) {
     case "profile":
-      // What we know about the business
       return (
         <section
           aria-label="Business profile"
@@ -431,7 +416,6 @@ function BlockContent({ id, data, name }: { id: BlockId; data: DashboardData; na
       );
 
     case "stats":
-      // Headline numbers
       return (
         <dl aria-label="Headline numbers" className="grid gap-4 @md:grid-cols-2 @4xl:grid-cols-4">
           {stats.map((stat) => (
@@ -445,7 +429,6 @@ function BlockContent({ id, data, name }: { id: BlockId; data: DashboardData; na
       );
 
     case "tasks":
-      // Starter tasks
       return (
         <section aria-labelledby="tasks-heading" className="h-full rounded-xl bg-white px-5 py-5 shadow-sm">
           <h2 id="tasks-heading" className="text-lg font-semibold text-ob-brand-406">
@@ -455,7 +438,6 @@ function BlockContent({ id, data, name }: { id: BlockId; data: DashboardData; na
 
           <ol className="mt-4 divide-y divide-ob-accent-953">
             {tasks.map((task, i) => (
-              // Highlight follows the mouse (or keyboard focus), not always the first task.
               <li
                 key={task.title}
                 className="group flex items-center gap-5 rounded-lg px-3 py-4 transition-colors hover:bg-ob-accent-966 focus-within:bg-ob-accent-966"
@@ -479,7 +461,6 @@ function BlockContent({ id, data, name }: { id: BlockId; data: DashboardData; na
       );
 
     case "plan":
-      // Launch plan by module
       return (
         <section aria-labelledby="plan-heading">
           <h2 id="plan-heading" className="text-lg font-semibold text-ob-brand-406">
@@ -504,7 +485,6 @@ function BlockContent({ id, data, name }: { id: BlockId; data: DashboardData; na
       );
 
     case "answers":
-      // Answers can change
       return (
         <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-ob-accent-966 px-5 py-4 shadow-sm">
           <div>

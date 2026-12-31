@@ -1,13 +1,10 @@
-// Saves questionnaire progress in the browser until the backend exists.
-// Review, Result, Resume and the Dashboard read it back with loadProgress().
-// Each account has its own copy (stored under the signed-in email).
 import { QUESTIONS, getSteps, isAnswered, type Answers } from "./questions";
 import { accountKey } from "./session";
 
 export type Progress = {
   answers: Answers;
-  currentId: string; // the question the user is on
-  completed?: boolean; // set when they confirm on Review
+  currentId: string;
+  completed?: boolean;
 };
 
 const BASE = "asara-onboarding";
@@ -29,11 +26,9 @@ export function saveProgress(progress: Progress) {
     const key = accountKey(BASE);
     if (key) window.localStorage.setItem(key, JSON.stringify(progress));
   } catch {
-    // Private mode or storage full: the questionnaire still works, it just won't remember.
   }
 }
 
-/** How many of the 10 numbered questions have an answer (Question 3's screens count once). */
 export function countAnswered(answers: Answers): number {
   const numbers = new Set<number>();
   for (const id of getSteps(answers)) {
@@ -43,7 +38,6 @@ export function countAnswered(answers: Answers): number {
   return numbers.size;
 }
 
-/** Where to send someone after they log in. */
 export function pageAfterLogin(progress: Progress | null): string {
   if (progress?.completed) return "/dashboard";
   if (progress && countAnswered(progress.answers) > 0) return "/resume";

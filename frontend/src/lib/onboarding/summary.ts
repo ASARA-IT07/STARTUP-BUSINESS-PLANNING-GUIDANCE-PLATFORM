@@ -1,6 +1,3 @@
-// Turns questionnaire answers into a short business profile.
-// Fixed rules, no AI: the same answers always give the same result.
-// Used by the Result page now, and the Dashboard later.
 import type { Answers } from "./questions";
 
 export type SummaryCard = { label: string; value: string; detail: string };
@@ -9,12 +6,11 @@ export type Module = "Money" | "Marketing" | "Organization" | "Legal";
 
 export type BusinessSummary = {
   cards: SummaryCard[];
-  focus: Module[]; // most urgent first
+  focus: Module[];
 };
 
 const one = (answers: Answers, id: string) => (typeof answers[id] === "string" ? (answers[id] as string) : "");
 
-// Which Question 3 screen belongs to each business type.
 const BRANCH_QUESTION: Record<string, string> = {
   physical: "physicalSource",
   services: "serviceCharge",
@@ -83,7 +79,6 @@ export function summarise(answers: Answers): BusinessSummary {
   const isMix = sell === "mix";
   const type = isMix ? one(answers, "mainSource") : sell;
 
-  // The Question 3 answer for this business type.
   const branchAnswer = BRANCH_QUESTION[type] ? one(answers, BRANCH_QUESTION[type]) : "";
 
   const typeCard: SummaryCard = {
@@ -110,7 +105,6 @@ export function summarise(answers: Answers): BusinessSummary {
     },
   ];
 
-  // Modules linked to their worries come first; the rest keep the usual order.
   const worries = Array.isArray(answers.worries) ? answers.worries : [];
   const urgent = worries.map((w) => WORRY_TO_MODULE[w]).filter(Boolean);
   const focus = [...new Set<Module>([...urgent, ...ALL_MODULES])];

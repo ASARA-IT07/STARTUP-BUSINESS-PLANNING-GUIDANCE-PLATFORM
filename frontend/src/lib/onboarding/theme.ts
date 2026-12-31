@@ -1,15 +1,5 @@
-// Business colour themes for the signed-in pages (onboarding pages + the shared sidebar).
-//
-// The user picks a main colour, and optionally a secondary one. Every shade the pages use
-// is rebuilt from those two the same way the original ASARA greens relate to each other:
-// e.g. headings were the main green with 9% black, card borders the secondary green with
-// 72% white. The original greens are the defaults, so with no theme nothing changes.
-//
-// Shades are CSS variables (--ob-brand, --ob-brand-406, --ob-accent-972, ...) defined in
-// app/globals.css and used as Tailwind colours (text-ob-brand-406, bg-ob-accent-972, ...). "ob" = onboarding: Legal has its own brand/accent colours.
-// The number in a name is roughly the shade's lightness (0 = black, 1000 = white).
-//
-// Saved in this browser per account until the backend's /me/preferences is connected.
+// Business colour themes. Every shade is mixed from the chosen colours, the same way the
+// original ASARA greens relate. "ob" = onboarding, so these don't clash with Legal's colours.
 import { accountKey } from "./session";
 
 export const DEFAULT_BRAND = "#335e48";
@@ -17,8 +7,7 @@ export const DEFAULT_ACCENT = "#739472";
 
 type Shade = { name: string; original: string; base: "brand" | "accent"; mixWith: "white" | "black"; pct: number };
 
-// pct = how much of the base colour; the rest is white or black. Worked out from the
-// original greens (see the commit that added this file).
+// pct = how much of the base colour; the rest is white or black.
 const SHADES: Shade[] = [
   { name: "ob-brand-383", original: "#1f4d3f", base: "brand", mixWith: "black", pct: 87 },
   { name: "ob-brand-394", original: "#2a4f3c", base: "brand", mixWith: "black", pct: 89 },
@@ -59,25 +48,19 @@ const SHADES: Shade[] = [
   { name: "ob-accent-972", original: "#f2f8ee", base: "accent", mixWith: "white", pct: 8 },
 ];
 
-/** The original green for each shade, by its theme name. Used to swap classes and in globals.css. */
 export const ORIGINAL_SHADES: Record<string, string> = Object.fromEntries(SHADES.map((s) => [s.name, s.original]));
 
-// In automatic mode the secondary colour is the main colour with 67% white,
-// which is how the two original greens relate.
 const AUTO_ACCENT_PCT = 67;
 
 export type Theme = {
-  brand: string; // "#rrggbb"
-  accent: string | null; // null = automatic (lighter shade of brand)
+  brand: string;
+  accent: string | null;
 };
 
 export type ResolvedTheme = Theme & {
-  vars: Record<string, string>; // CSS variable name (without --) -> "#rrggbb"
-  /** True when the main colour was too light for text and had to be darkened. */
+  vars: Record<string, string>;
   adjustedForReadability: boolean;
 };
-
-// ---- colour maths (oklab mixing like CSS color-mix, WCAG contrast) ----
 
 type Lab = [number, number, number];
 const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
@@ -115,7 +98,6 @@ function fromLab([L, a, b]: Lab): string {
   ]);
 }
 
-/** Like CSS color-mix(in oklab, base pct%, white|black). */
 function mix(base: string, mixWith: "white" | "black", pct: number): string {
   const a = toLab(base);
   const b = toLab(mixWith === "white" ? "#ffffff" : "#000000");
@@ -123,12 +105,10 @@ function mix(base: string, mixWith: "white" | "black", pct: number): string {
   return fromLab([a[0] * t + b[0] * (1 - t), a[1] * t + b[1] * (1 - t), a[2] * t + b[2] * (1 - t)]);
 }
 
-/** 0 = black, 100 = the colour itself, 200 = white. */
 function atPosition(base: string, position: number): string {
   return position <= 100 ? mix(base, "black", position) : mix(base, "white", 200 - position);
 }
 
-/** WCAG contrast ratio against white (1 to 21). */
 function contrastWithWhite(hex: string): number {
   const [r, g, b] = hexToRgb(hex).map(toLinear);
   const luminance = 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -139,36 +119,25 @@ export function isHexColour(value: unknown): value is string {
   return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value);
 }
 
-/**
- * Every shade for a main colour (and optional secondary colour).
- * Readability: each dark shade keeps a contrast with white of at least 4.5:1 (or the original
- * green's, if lower), darkened if needed; each light shade stays at least as light as the
- * original, lightened if needed. So text stays readable whatever colour is picked.
- */
 export function resolveTheme(theme: Theme): ResolvedTheme {
   const brand = theme.brand.toLowerCase();
   const accent = (theme.accent ?? mix(brand, "white", AUTO_ACCENT_PCT)).toLowerCase();
   const vars: Record<string, string> = {};
   let adjustedForReadability = false;
 
-  // The ASARA greens themselves: use the exact original shades.
   if (brand === DEFAULT_BRAND && (theme.accent === null || accent === DEFAULT_ACCENT)) {
     return { brand, accent: theme.accent ? accent : null, vars: { ...ORIGINAL_SHADES }, adjustedForReadability };
   }
 
   for (const shade of SHADES) {
     const base = shade.base === "brand" ? brand : accent;
-    // One number for "how dark or light": 0 = black, 100 = the base colour, 200 = white.
     let position = shade.mixWith === "black" ? shade.pct : 200 - shade.pct;
-    // Dark shades (text, buttons with white text): the original's contrast with white, capped at
-    // 4.5:1 (the usual accessibility minimum for text), so bright brand colours aren't over-darkened.
     const original = contrastWithWhite(shade.original);
     const isDarkShade = toLab(shade.original)[0] < 0.75;
     const target = isDarkShade ? Math.min(original, 4.5) : original;
     const readable = (colour: string) =>
       isDarkShade ? contrastWithWhite(colour) >= target - 0.05 : contrastWithWhite(colour) <= target + 0.02;
 
-    // Too light (dark shades) or too dark (light shades)? Move one step at a time.
     while (!readable(atPosition(base, position)) && position > 0 && position < 200) {
       position += isDarkShade ? -1 : 1;
       if (isDarkShade && shade.base === "brand") adjustedForReadability = true;
@@ -179,11 +148,8 @@ export function resolveTheme(theme: Theme): ResolvedTheme {
   return { brand, accent: theme.accent ? accent : null, vars, adjustedForReadability };
 }
 
-// ---- saving and applying ----
-
 const BASE = "asara-theme";
 
-/** The signed-in account's saved theme, or null for the default ASARA green. */
 export function loadTheme(): ResolvedTheme | null {
   try {
     const key = accountKey(BASE);
@@ -197,7 +163,6 @@ export function loadTheme(): ResolvedTheme | null {
   }
 }
 
-/** Saves the theme for the signed-in account (with the worked-out shades, for the no-flash script). */
 export function saveTheme(theme: ResolvedTheme | null) {
   try {
     const key = accountKey(BASE);
@@ -205,11 +170,9 @@ export function saveTheme(theme: ResolvedTheme | null) {
     if (theme) window.localStorage.setItem(key, JSON.stringify(theme));
     else window.localStorage.removeItem(key);
   } catch {
-    // Storage unavailable: the theme lasts until the page closes.
   }
 }
 
-/** Puts the theme's shades on the page; null puts the original greens back. */
 export function applyTheme(theme: ResolvedTheme | null) {
   const style = document.documentElement.style;
   for (const shade of SHADES) {
@@ -218,13 +181,9 @@ export function applyTheme(theme: ResolvedTheme | null) {
   }
 }
 
-/** Puts the signed-in account's saved colours on the page (the ASARA green if none, or signed out). */
 export function applySavedTheme() {
   applyTheme(loadTheme());
 }
 
-/**
- * Runs in <head> before the page draws (app/layout.tsx), so a themed page never
- * flashes green first. Plain JavaScript, no imports: it only copies the saved shades.
- */
+// Runs in <head> before the page draws, so a saved theme doesn't flash green first.
 export const THEME_BOOT_SCRIPT = `(function(){try{var e=localStorage.getItem("asara-session");if(!e)return;var t=JSON.parse(localStorage.getItem("asara-theme:"+e)||"null");if(!t||!t.vars)return;var s=document.documentElement.style;for(var k in t.vars){if(/^ob-(brand|accent)(-\\d+)?$/.test(k)&&/^#[0-9a-f]{6}$/i.test(t.vars[k]))s.setProperty("--"+k,t.vars[k]);}}catch(_){}})();`;

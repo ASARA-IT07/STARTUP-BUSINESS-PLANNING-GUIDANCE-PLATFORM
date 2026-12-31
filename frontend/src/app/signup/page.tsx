@@ -54,11 +54,9 @@ export default function SignupPage() {
       setErrors({ email: "There's already an account with this email. Log in instead." });
       return;
     }
-    // Signed in as the new account, which starts with no answers: go to Question 1.
     router.push("/questions");
   }
 
-  // Hide a field's error as soon as the user starts fixing it.
   function clearError(field: keyof SignupErrors) {
     if (errors[field]) setErrors((prev) => ({ ...prev, [field]: undefined }));
   }

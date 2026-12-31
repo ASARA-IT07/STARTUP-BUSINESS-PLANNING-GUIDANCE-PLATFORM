@@ -12,7 +12,6 @@ import { businessName, loadUser } from "@/lib/onboarding/user";
 const noSubscribe = () => () => {};
 
 export default function ResultPage() {
-  // Saved answers live in the browser, so wait until we're in the browser to read them.
   const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
   return inBrowser ? (
     <RequireSignIn>
@@ -26,7 +25,6 @@ function Result() {
   const progress = loadProgress();
   const finished = Boolean(progress?.completed);
 
-  // Only people who confirmed on Review belong here.
   useEffect(() => {
     if (!finished) router.replace(progress ? "/review" : "/questions");
   }, [finished, progress, router]);

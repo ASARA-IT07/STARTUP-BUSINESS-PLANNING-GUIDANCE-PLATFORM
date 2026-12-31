@@ -1,6 +1,3 @@
-// What the Dashboard shows, worked out from the questionnaire answers with fixed rules.
-// Numbers that belong to other modules (costs, task progress) stay empty until those
-// modules exist and share their data.
 import { QUESTIONS, answerLabel, type Answers } from "./questions";
 import { summarise, type Module } from "./summary";
 
@@ -17,13 +14,12 @@ export type Stat = { label: string; value: string; detail: string };
 export type PlanArea = { module: Module; description: string; href: string };
 
 export type DashboardData = {
-  profileLine: string[]; // e.g. ["Physical products", "Make them myself", ...]
+  profileLine: string[];
   stats: Stat[];
   tasks: Task[];
   plan: PlanArea[];
 };
 
-// Routes the other team members are building.
 export const MODULE_HREF: Record<Module, string> = {
   Money: "/financial-modelling/pricing-sales-assumptions",
   Marketing: "/marketing",
@@ -100,13 +96,11 @@ export function buildDashboard(answers: Answers): DashboardData {
   const branch = branchId ? one(answers, branchId) : "";
   const team = one(answers, "team");
 
-  // "Physical products · Make them myself · Individuals · Online and in person · Home-based"
   const profileLine = [sell === "mix" ? "mainSource" : "sell", branchId, "customers", "channel", "premises"]
     .filter(Boolean)
     .map((id) => answerLabel(QUESTIONS[id], answers))
     .filter(Boolean);
 
-  // Tasks follow the Result page's focus order (their worries first).
   const { focus } = summarise(answers);
   const tasksByModule: Record<Module, Task[]> = {
     Money: [costsTask(type, branch), priceTask(type, branch)],

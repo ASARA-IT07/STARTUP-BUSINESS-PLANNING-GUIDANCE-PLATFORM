@@ -14,9 +14,6 @@ type LoginErrors = {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Accounts made with Sign up work here, plus the demo account (kasun@gmail.com / asara1234).
-// See src/lib/onboarding/account.ts.
-
 export default function LoginPage() {
   const router = useRouter();
   const [errors, setErrors] = useState<LoginErrors>({});
@@ -44,7 +41,6 @@ export default function LoginPage() {
     setBusy(false);
 
     if (signedIn) {
-      // New: Question 1. Stopped partway: Resume. Finished: Dashboard.
       router.push(pageAfterLogin(loadProgress()));
     } else {
       setWrongDetails(true);

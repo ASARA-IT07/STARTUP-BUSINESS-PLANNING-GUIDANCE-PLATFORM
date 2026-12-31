@@ -1,4 +1,3 @@
-// Pieces shared by the Sign up and Log in pages (onboarding module only).
 import { CircleAlert } from "lucide-react";
 
 export function GreenPanel() {
@@ -30,10 +29,9 @@ type FieldProps = {
   name: string;
   type: string;
   placeholder: string;
-  hint?: string; // grey note shown under the field
-  defaultValue?: string; // starting value, e.g. saved details on Settings
+  hint?: string;
+  defaultValue?: string;
   error?: string;
-  /** Red border without a message under the field (e.g. wrong login details). */
   invalid?: boolean;
   autoComplete?: string;
   onChange?: () => void;

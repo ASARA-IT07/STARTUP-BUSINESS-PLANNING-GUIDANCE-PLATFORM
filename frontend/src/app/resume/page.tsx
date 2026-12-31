@@ -12,7 +12,6 @@ import { firstName, loadUser } from "@/lib/onboarding/user";
 const noSubscribe = () => () => {};
 
 export default function ResumePage() {
-  // Saved answers live in the browser, so wait until we're in the browser to read them.
   const inBrowser = useSyncExternalStore(noSubscribe, () => true, () => false);
   return inBrowser ? (
     <RequireSignIn>
@@ -33,7 +32,6 @@ function WelcomeBack() {
   const progress = loadProgress();
   const target = pageAfterLogin(progress);
 
-  // Only people who stopped partway belong here.
   useEffect(() => {
     if (target !== "/resume") router.replace(target);
   }, [router, target]);
