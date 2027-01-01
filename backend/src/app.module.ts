@@ -11,6 +11,7 @@ import { LegalModule } from "./legal/legal.module.js";
 import { MeModule } from "./me/me.module.js";
 import { OnboardingModule } from "./onboarding/onboarding.module.js";
 import { MarketingModule } from "./marketing/marketing.module.js";
+import { ProdServsModule } from "./prod-servs/prod-servs.module.js";
 
 // Every route needs a valid sign-in token unless it is marked @Public()
 // (src/auth/public.decorator.ts).
@@ -35,6 +36,7 @@ import { MarketingModule } from "./marketing/marketing.module.js";
     HealthModule,
     LegalModule,
     MarketingModule,
+    ProdServsModule,
   ],
   providers: [
     // Checks request bodies against their Zod schema (@Body({ schema })): a bad
