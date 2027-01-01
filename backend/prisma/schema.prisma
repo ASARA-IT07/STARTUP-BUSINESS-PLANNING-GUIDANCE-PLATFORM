@@ -186,6 +186,9 @@ model Business {
   items      Item[]
   expenses   Expense[]
   marketingPlans MarketingPlan[]
+  organizationTeamMembers OrganizationTeamMember[]
+  organizationRoles OrganizationRole[]
+  organizationEquipmentItems OrganizationEquipmentItem[]
 
   @@map("businesses")
 }
@@ -403,6 +406,121 @@ model Expense {
 
   @@index([businessId])
   @@map("expenses")
+}
+
+enum OrganizationEmploymentType {
+  FullTime  @map("Full-time")
+  PartTime  @map("Part-time")
+  Contract
+}
+
+enum OrganizationPriority {
+  Urgent
+  Medium
+  Low
+}
+
+enum OrganizationEquipmentCategory {
+  Sales
+  Operations
+  Marketing
+  Finance
+}
+
+enum OrganizationEquipmentStatus {
+  Missing
+  Owned
+}
+
+model OrganizationTeamMember {
+  id             String                     @id @default(uuid()) @db.Uuid
+  businessId     String                     @map("business_id") @db.Uuid
+  name           String
+  contact        String
+  weeklyCapacity Int                        @default(40) @map("weekly_capacity")
+  workload       Int                        @default(0)
+  employmentType OrganizationEmploymentType @map("employment_type")
+  createdAt      DateTime                   @default(now()) @map("created_at")
+  updatedAt      DateTime                   @updatedAt @map("updated_at")
+
+  business       Business                       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  assignedRoles  OrganizationRole[]             @relation("OrganizationRoleAssignee")
+  skills         OrganizationTeamMemberSkill[]
+
+  @@unique([businessId, id])
+  @@index([businessId, name])
+  @@map("organization_team_members")
+}
+
+model OrganizationRole {
+  id                   String              @id @default(uuid()) @db.Uuid
+  businessId           String              @map("business_id") @db.Uuid
+  title                String
+  priority             OrganizationPriority
+  assignedMemberId     String?             @map("assigned_member_id") @db.Uuid
+  createdAt            DateTime            @default(now()) @map("created_at")
+  updatedAt            DateTime            @updatedAt @map("updated_at")
+
+  business             Business                      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  assignedMember       OrganizationTeamMember?       @relation("OrganizationRoleAssignee", fields: [businessId, assignedMemberId], references: [businessId, id], onDelete: NoAction, onUpdate: Cascade)
+  requiredSkills       OrganizationRoleRequiredSkill[]
+
+  @@unique([businessId, id])
+  @@index([businessId, title])
+  @@map("organization_roles")
+}
+
+model OrganizationSkill {
+  id               String                          @id @default(uuid()) @db.Uuid
+  name             String
+  normalizedName   String                          @unique @map("normalized_name")
+  teamMembers      OrganizationTeamMemberSkill[]
+  requiredForRoles OrganizationRoleRequiredSkill[]
+
+  @@map("organization_skills")
+}
+
+model OrganizationTeamMemberSkill {
+  businessId   String                  @map("business_id") @db.Uuid
+  teamMemberId String                  @map("team_member_id") @db.Uuid
+  skillId      String                  @map("skill_id") @db.Uuid
+  teamMember   OrganizationTeamMember @relation(fields: [businessId, teamMemberId], references: [businessId, id], onDelete: Cascade, onUpdate: Cascade)
+  skill        OrganizationSkill      @relation(fields: [skillId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([businessId, teamMemberId, skillId])
+  @@index([skillId])
+  @@map("organization_team_member_skills")
+}
+
+model OrganizationRoleRequiredSkill {
+  businessId String            @map("business_id") @db.Uuid
+  roleId     String            @map("role_id") @db.Uuid
+  skillId    String            @map("skill_id") @db.Uuid
+  role       OrganizationRole  @relation(fields: [businessId, roleId], references: [businessId, id], onDelete: Cascade, onUpdate: Cascade)
+  skill      OrganizationSkill @relation(fields: [skillId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@id([businessId, roleId, skillId])
+  @@index([skillId])
+  @@map("organization_role_required_skills")
+}
+
+model OrganizationEquipmentItem {
+  id             String                        @id @default(uuid()) @db.Uuid
+  businessId     String                        @map("business_id") @db.Uuid
+  name           String
+  category       OrganizationEquipmentCategory
+  priority       OrganizationPriority
+  status         OrganizationEquipmentStatus
+  quantity       Int                           @default(1)
+  unitCost       Decimal                       @default(0) @map("unit_cost") @db.Decimal(12, 2)
+  notes          String?
+  createdAt      DateTime                      @default(now()) @map("created_at")
+  updatedAt      DateTime                      @updatedAt @map("updated_at")
+
+  business       Business                      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@index([businessId, name])
+  @@map("organization_equipment_items")
 }
 
 model LegalSource {

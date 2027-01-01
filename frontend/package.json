@@ -10,6 +10,7 @@
     "format": "prettier --write src/legal src/app/legal e2e-legal e2e-legal-real",
     "format:check": "prettier --check src/legal src/app/legal e2e-legal e2e-legal-real",
     "typecheck": "tsc --noEmit",
+    "test:organization": "vitest run --config vitest.organization.config.mts",
     "test:e2e": "playwright test",
     "test:legal": "vitest run",
     "test:legal:e2e": "playwright test --config playwright.legal.config.ts",

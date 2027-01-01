@@ -14,14 +14,12 @@ type LoginErrors = {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// Accounts made with Sign up work here, plus the demo account (kasun@gmail.com / asara1234).
-// See src/lib/onboarding/account.ts.
-
 export default function LoginPage() {
   const router = useRouter();
   const [errors, setErrors] = useState<LoginErrors>({});
   const [wrongDetails, setWrongDetails] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [requestError, setRequestError] = useState("");
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -40,13 +38,24 @@ export default function LoginPage() {
     }
 
     setBusy(true);
-    const signedIn = await signIn(email, password);
-    setBusy(false);
+    setRequestError("");
+    let signedIn = false;
+    let requestFailed = false;
+    try {
+      signedIn = await signIn(email, password);
+    } catch (error) {
+      requestFailed = true;
+      setRequestError(
+        error instanceof Error ? error.message : "Could not sign in. Try again.",
+      );
+    } finally {
+      setBusy(false);
+    }
 
     if (signedIn) {
       // New: Question 1. Stopped partway: Resume. Finished: Dashboard.
       router.push(pageAfterLogin(loadProgress()));
-    } else {
+    } else if (!requestFailed) {
       setWrongDetails(true);
     }
   }
@@ -67,6 +76,11 @@ export default function LoginPage() {
             <div role="alert" className="mb-5 rounded-md border border-[#f1c4bf] bg-[#fbebe9] px-4 py-3 text-sm">
               <p className="font-semibold text-[#b3261e]">The email and password don&apos;t match.</p>
               <p className="text-[#b3261e]">Check them and try again.</p>
+            </div>
+          )}
+          {requestError && (
+            <div role="alert" className="mb-5 rounded-md border border-[#f1c4bf] bg-[#fbebe9] px-4 py-3 text-sm text-[#b3261e]">
+              {requestError}
             </div>
           )}
 
