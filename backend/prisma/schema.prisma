@@ -365,6 +365,7 @@ model Item {
   /// A category that still has items cannot be deleted.
   category        Category         @relation(fields: [categoryId], references: [id], onDelete: NoAction)
   salesAssumption SalesAssumption?
+  monthlySales    MonthlySale[]
 
   @@unique([businessId, code])
   @@index([categoryId])
@@ -391,6 +392,27 @@ model SalesAssumption {
   item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
 
   @@map("sales_assumptions")
+}
+
+/// What one item really sold in one month.
+model MonthlySale {
+  id           String   @id @default(uuid()) @db.Uuid
+  itemId       String   @map("item_id") @db.Uuid
+  /// The first day of the month.
+  month        DateTime @db.Date
+  unitsSold    Int      @map("units_sold")
+  /// The prices when the month was first saved, so a later price change does not rewrite history.
+  sellingPrice Decimal  @map("selling_price") @db.Decimal(12, 2)
+  costPrice    Decimal  @map("cost_price") @db.Decimal(12, 2)
+  /// Other costs of this item in this month, such as advertising.
+  extraCosts   Decimal  @default(0) @map("extra_costs") @db.Decimal(12, 2)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  item Item @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([itemId, month])
+  @@map("monthly_sales")
 }
 
 /// A regular monthly cost, such as rent.

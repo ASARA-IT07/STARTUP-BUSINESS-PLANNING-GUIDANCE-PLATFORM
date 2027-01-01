@@ -1,6 +1,6 @@
 "use client";
 
-// The Add New page for products or services. Both pages use this, with a different type.
+// The Add New and Edit pages for products and services. With an itemId, it edits that item.
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -12,10 +12,12 @@ import {
   createItem,
   errorMessage,
   formatLkr,
+  getItem,
   listCategories,
   listItems,
   needsLogin,
   nextCode,
+  updateItem,
   type Category,
   type ItemType,
 } from "@/lib/prodServsApi";
@@ -50,9 +52,10 @@ const lockedStyle =
 const selectStyle =
   "w-full appearance-none rounded-lg border border-gray-300 bg-white px-3 py-2 text-[11px] outline-none focus:border-[#1f5136]";
 
-export default function AddItemForm({ type }: { type: ItemType }) {
+export default function ItemForm({ type, itemId }: { type: ItemType; itemId?: string }) {
   const router = useRouter();
   const text = TEXT[type];
+  const title = `${itemId ? "Edit" : "Add New"} ${text.one}`;
 
   const [form, setForm] = useState(EMPTY_FORM);
   const [code, setCode] = useState("");
@@ -60,15 +63,35 @@ export default function AddItemForm({ type }: { type: ItemType }) {
   const [newCategory, setNewCategory] = useState<string | null>(null); // null = box hidden
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [ready, setReady] = useState(false); // the form can be saved once everything has loaded
 
   useEffect(() => {
     let leftPage = false;
-    Promise.all([listCategories(type), listItems(type)])
-      .then(([loadedCategories, items]) => {
+    async function load() {
+      const loadedCategories = await listCategories(type);
+      if (itemId) {
+        const item = await getItem(itemId);
         if (leftPage) return;
-        setCategories(loadedCategories);
+        setCode(item.code);
+        setForm({
+          name: item.name,
+          categoryId: item.category.id,
+          description: item.description ?? "",
+          sellingPrice: String(item.sellingPrice),
+          costPrice: String(item.costPrice),
+          stockQuantity: String(item.stockQuantity),
+          lowStockLevel: String(item.lowStockLevel),
+          unit: item.unit,
+        });
+      } else {
+        const items = await listItems(type);
+        if (leftPage) return;
         setCode(nextCode(type, items));
-      })
+      }
+      setCategories(loadedCategories);
+      setReady(true);
+    }
+    load()
       .catch((problem) => {
         if (leftPage) return;
         if (needsLogin(problem)) router.replace("/login");
@@ -77,7 +100,7 @@ export default function AddItemForm({ type }: { type: ItemType }) {
     return () => {
       leftPage = true;
     };
-  }, [type, router]);
+  }, [type, itemId, router]);
 
   const change = (field: keyof typeof EMPTY_FORM, value: string) =>
     setForm((current) => ({ ...current, [field]: value }));
@@ -120,11 +143,7 @@ export default function AddItemForm({ type }: { type: ItemType }) {
     setError("");
     setSaving(true);
     try {
-      // Checked again here, in case another item was added while this form was open
-      const freeCode = nextCode(type, await listItems(type));
-      await createItem({
-        type,
-        code: freeCode,
+      const details = {
         name: form.name,
         categoryId: form.categoryId,
         description: form.description,
@@ -133,7 +152,14 @@ export default function AddItemForm({ type }: { type: ItemType }) {
         stockQuantity: Number(form.stockQuantity),
         lowStockLevel: Number(form.lowStockLevel),
         unit: form.unit,
-      });
+      };
+      if (itemId) {
+        await updateItem(itemId, details);
+      } else {
+        // Checked again here, in case another item was added while this form was open
+        const freeCode = nextCode(type, await listItems(type));
+        await createItem({ ...details, type, code: freeCode });
+      }
       router.push(text.listLink);
     } catch (problem) {
       showError(problem);
@@ -144,6 +170,7 @@ export default function AddItemForm({ type }: { type: ItemType }) {
   // Shown while typing. The backend works the profit out again when it saves.
   const sellingPrice = Number(form.sellingPrice);
   const costPrice = Number(form.costPrice);
+  const stockLabel = itemId ? "Stock" : "Initial Stock";
   const profit = Math.round((sellingPrice - costPrice) * 100) / 100;
   const categoryName = categories.find((category) => category.id === form.categoryId)?.name;
 
@@ -158,7 +185,7 @@ export default function AddItemForm({ type }: { type: ItemType }) {
           <form onSubmit={handleSubmit} className="mx-auto max-w-full">
             {/* Header */}
             <header className="mt-3 flex items-start justify-between">
-              <h1 className="text-[26px] font-bold text-[#1f4d36]">Add New {text.one}</h1>
+              <h1 className="text-[26px] font-bold text-[#1f4d36]">{title}</h1>
 
               <Link href={text.listLink} className="flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-5 py-2.5 text-[11px] font-medium text-gray-800">
                 <ArrowLeft size={12} />
@@ -332,7 +359,7 @@ export default function AddItemForm({ type }: { type: ItemType }) {
 
                   <div className="mt-3 grid grid-cols-3 gap-3">
                     <div>
-                      <label htmlFor="stock" className={labelStyle}>Initial Stock Quantity</label>
+                      <label htmlFor="stock" className={labelStyle}>{stockLabel} Quantity</label>
                       <input
                         id="stock"
                         type="number"
@@ -386,7 +413,7 @@ export default function AddItemForm({ type }: { type: ItemType }) {
                 <h2 className="text-[12px] font-bold text-[#1f4d36]">{text.one} Summary</h2>
 
                 <span className="mt-3 inline-block rounded-md bg-[#dfe9dc] px-2.5 py-1 text-[9px] font-medium text-[#1f4d36]">
-                  New {text.one}
+                  {itemId ? text.one : `New ${text.one}`}
                 </span>
 
                 <h3 className="mt-3 break-words text-[20px] font-bold text-[#1f4d36]">
@@ -419,7 +446,7 @@ export default function AddItemForm({ type }: { type: ItemType }) {
                 </div>
 
                 <div className="mt-4 flex items-center justify-between text-[10px]">
-                  <span className="text-gray-600">Initial Stock</span>
+                  <span className="text-gray-600">{stockLabel}</span>
                   <span className="font-bold text-gray-900">
                     {Number(form.stockQuantity)} {form.unit.toLowerCase()}
                   </span>
@@ -444,10 +471,10 @@ export default function AddItemForm({ type }: { type: ItemType }) {
               </Link>
               <button
                 type="submit"
-                disabled={saving}
+                disabled={saving || !ready}
                 className="rounded-lg bg-[#1f5136] px-8 py-2.5 text-[11px] font-semibold text-white disabled:opacity-60"
               >
-                {saving ? "Saving..." : `Save ${text.one}`}
+                {saving ? "Saving..." : itemId ? "Save Changes" : `Save ${text.one}`}
               </button>
             </div>
           </form>
