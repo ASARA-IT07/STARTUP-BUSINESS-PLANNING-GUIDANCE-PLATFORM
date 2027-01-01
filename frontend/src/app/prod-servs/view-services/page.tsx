@@ -1,5 +1,5 @@
-import ItemsList from "@/components/prod-servs/ItemsList";
+import Catalog from "@/components/prod-servs/Catalog";
 
 export default function ViewServicesPage() {
-  return <ItemsList type="SERVICE" />;
+  return <Catalog show="SERVICE" />;
 }

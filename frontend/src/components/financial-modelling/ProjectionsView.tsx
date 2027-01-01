@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import ProjectionGraph from "@/components/financial-modelling/ProjectionGraph";
+import DownloadMenu from "@/components/downloads/DownloadMenu";
+import SaveButton from "@/components/financial-modelling/SaveButton";
 import Dialog from "@/components/prod-servs/Dialog";
 import Sidebar from "@/components/sidebar/Sidebar";
 import TopNavbar from "@/components/TopNavbar";
@@ -19,11 +21,14 @@ import {
   type ItemMonth,
   type ItemProjection,
 } from "@/lib/financialModellingApi";
+import type { DownloadTable } from "@/lib/downloads";
 import { errorMessage, listItems, needsLogin, type Item } from "@/lib/prodServsApi";
 
 const labelStyle = "text-[9px] text-gray-600";
 const inputStyle =
   "mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-[11px] outline-none focus:border-[#1f5136]";
+
+const EMPTY_FORM = { month: "", unitsSold: "", extraCosts: "" };
 
 const MONTHS_BACK = 60; // the backend accepts sales from the last 5 years
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
@@ -68,10 +73,11 @@ export default function ProjectionsView({ startItemId }: { startItemId?: string 
   const [items, setItems] = useState<Item[] | null>(null); // null = still loading
   const [itemId, setItemId] = useState("");
   const [projection, setProjection] = useState<ItemProjection | null>(null);
-  const [form, setForm] = useState({ month: "", unitsSold: "", extraCosts: "" });
+  const [form, setForm] = useState(EMPTY_FORM);
   const [loadError, setLoadError] = useState("");
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
+  const [saved, setSaved] = useState(false); // the Save button says "Saved"
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false); // the delete window is open
 
@@ -120,17 +126,20 @@ export default function ProjectionsView({ startItemId }: { startItemId?: string 
     setLoadError("");
     setError("");
     setMessage("");
+    setSaved(false);
   }
 
   function chooseMonth(month: string) {
     setForm(startingForm(month, projection?.months ?? []));
     setError("");
     setMessage("");
+    setSaved(false);
   }
 
   function change(field: "unitsSold" | "extraCosts", value: string) {
     setForm((current) => ({ ...current, [field]: value }));
     setMessage("");
+    setSaved(false);
   }
 
   const item = items?.find((one) => one.id === itemId);
@@ -155,32 +164,71 @@ export default function ProjectionsView({ startItemId }: { startItemId?: string 
       ? withTypedMonth(projection.months, item, { month: form.month, unitsSold, extraCosts })
       : (projection?.months ?? []);
 
-  // Runs one change, then loads the saved numbers again
-  async function run(action: () => Promise<void>, done: string) {
-    if (busy) return;
+  function showError(problem: unknown) {
+    if (needsLogin(problem)) router.replace("/login");
+    else setError(errorMessage(problem));
+  }
+
+  // The saved months of this item, for the download
+  async function getTable(): Promise<DownloadTable> {
+    const { months: savedMonths } = await getProjection(itemId);
+    return {
+      fileName: `sales-projections-${item!.code}`,
+      title: `Sales Projections: ${item!.name} (${item!.code})`,
+      headings: [
+        "Month",
+        "Recorded or Forecast",
+        "Units",
+        "Selling Price (LKR)",
+        "Cost Price (LKR)",
+        "Extra Costs (LKR)",
+        "Revenue (LKR)",
+        "Expenses (LKR)",
+        "Profit (LKR)",
+      ],
+      rows: savedMonths.map((data) => [
+        monthName(data.month),
+        data.kind === "actual" ? "Recorded" : "Forecast",
+        data.unitsSold,
+        data.sellingPrice,
+        data.costPrice,
+        data.extraCosts,
+        data.revenue,
+        data.expenses,
+        data.profit,
+      ]),
+    };
+  }
+
+  // Runs one change, loads the saved numbers again, and clears the form for the next month
+  async function run(action: () => Promise<void>, done: string): Promise<boolean> {
+    if (busy) return false;
     setBusy(true);
     setError("");
     setMessage("");
+    setSaved(false);
     try {
       await action();
       const loaded = await getProjection(itemId);
       setProjection(loaded);
-      setForm(startingForm(form.month, loaded.months));
+      setForm(EMPTY_FORM);
       setMessage(done);
+      return true;
     } catch (problem) {
-      if (needsLogin(problem)) router.replace("/login");
-      else setError(errorMessage(problem));
+      showError(problem);
+      return false;
     } finally {
       setBusy(false);
     }
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    run(
+    const worked = await run(
       () => saveMonth(itemId, form.month, { unitsSold, extraCosts }),
       `${monthName(form.month)} saved`,
     );
+    if (worked) setSaved(true);
   }
 
   return (
@@ -209,21 +257,24 @@ export default function ProjectionsView({ startItemId }: { startItemId?: string 
           </header>
 
           {items && items.length > 0 && (
-            <div className="mt-5 w-[320px]">
-              <label htmlFor="item" className={labelStyle}>Product or Service</label>
-              <select
-                id="item"
-                value={itemId}
-                disabled={busy}
-                onChange={(e) => chooseItem(e.target.value)}
-                className={inputStyle}
-              >
-                {items.map((one) => (
-                  <option key={one.id} value={one.id}>
-                    {one.name} ({one.code})
-                  </option>
-                ))}
-              </select>
+            <div className="mt-5 flex items-end justify-between">
+              <div className="w-[320px]">
+                <label htmlFor="item" className={labelStyle}>Product or Service</label>
+                <select
+                  id="item"
+                  value={itemId}
+                  disabled={busy}
+                  onChange={(e) => chooseItem(e.target.value)}
+                  className={inputStyle}
+                >
+                  {items.map((one) => (
+                    <option key={one.id} value={one.id}>
+                      {one.name} ({one.code})
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {item && <DownloadMenu getTable={getTable} onError={showError} />}
             </div>
           )}
 
@@ -348,13 +399,7 @@ export default function ProjectionsView({ startItemId }: { startItemId?: string 
                         Delete
                       </button>
                     )}
-                    <button
-                      type="submit"
-                      disabled={busy}
-                      className="rounded-lg bg-[#1f5136] px-5 py-2.5 font-semibold text-white disabled:opacity-60"
-                    >
-                      {busy ? "Saving..." : "Save"}
-                    </button>
+                    <SaveButton saving={busy} saved={saved} />
                   </div>
                 </form>
               </section>
