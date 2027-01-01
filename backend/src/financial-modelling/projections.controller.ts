@@ -1,9 +1,10 @@
-import { Controller, Get } from "@nestjs/common";
+import { Controller, Get, Param, ParseUUIDPipe } from "@nestjs/common";
 import { CurrentUser } from "@nestjs/authentication";
 import { Prisma } from "../generated/prisma/client.js";
 import { businessIdOf } from "../prod-servs/prod-servs.helpers.js";
 import type { User } from "../users/users.repository.js";
 import { ExpensesService } from "./expenses.service.js";
+import { MonthlySalesService } from "./monthly-sales.service.js";
 import { projectMonths, type ProjectedMonth } from "./projections.js";
 import { SalesAssumptionsService } from "./sales-assumptions.service.js";
 
@@ -14,9 +15,19 @@ export class ProjectionsController {
   constructor(
     private readonly assumptions: SalesAssumptionsService,
     private readonly expenses: ExpensesService,
+    private readonly monthlySales: MonthlySalesService,
   ) {}
 
-  /** An empty list until at least one item has sales assumptions. */
+  /** One item: its recorded months, and the forecast for the others. */
+  @Get(":itemId")
+  projectItem(
+    @CurrentUser() user: User,
+    @Param("itemId", ParseUUIDPipe) itemId: string,
+  ) {
+    return this.monthlySales.project(businessIdOf(user), itemId);
+  }
+
+  /** The whole business, with its regular expenses. An empty list until at least one item has sales assumptions. */
   @Get()
   async project(@CurrentUser() user: User): Promise<ProjectedMonth[]> {
     const businessId = businessIdOf(user);

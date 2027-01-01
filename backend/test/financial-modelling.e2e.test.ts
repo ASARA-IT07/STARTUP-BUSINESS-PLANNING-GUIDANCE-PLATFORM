@@ -3,6 +3,7 @@ import type { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { PrismaService } from "../src/database/prisma.service.js";
+import { addMonths, monthOf } from "../src/financial-modelling/months.js";
 import { startApi } from "./api.js";
 
 // Sales assumptions, expenses and projections through the real app and test
@@ -150,6 +151,96 @@ describe("Financial Modelling (e2e)", () => {
     await call("delete", `/sales-assumptions/${itemId}`).expect(404);
     expect((await call("get", "/sales-projections")).body).toEqual([]);
     await call("get", `/items/${itemId}`).expect(200);
+  });
+
+  describe("monthly sales", () => {
+    const now = monthOf(new Date());
+    const lastMonth = addMonths(now, -1);
+    const sold = { unitsSold: 40, extraCosts: 500 };
+
+    it("replaces the forecast of a month with what was sold", async () => {
+      const { call, itemId } = await owner();
+      const projection = `/sales-projections/${itemId}`;
+      expect((await call("get", projection).expect(200)).body).toEqual({
+        hasForecast: false,
+        months: [],
+      });
+      await call("put", `/sales-assumptions/${itemId}`, numbers).expect(200);
+      await call("put", `/monthly-sales/${itemId}/${now}`, sold).expect(204);
+      await call("put", `/monthly-sales/${itemId}/${lastMonth}`, sold).expect(
+        204,
+      );
+
+      const { body } = await call("get", projection).expect(200);
+      expect(body.hasForecast).toBe(true);
+      expect(body.months).toHaveLength(13);
+      expect(body.months[0]).toMatchObject({
+        month: lastMonth,
+        kind: "actual",
+      });
+      expect(body.months[1]).toEqual({
+        month: now,
+        kind: "actual",
+        unitsSold: 40,
+        sellingPrice: 150,
+        costPrice: 100,
+        extraCosts: 500,
+        revenue: 6000,
+        expenses: 4500,
+        profit: 1500,
+      });
+      expect(body.months[2]).toMatchObject({
+        month: addMonths(now, 1),
+        kind: "forecast",
+        unitsSold: 105,
+      });
+    });
+
+    it("corrects a month, but keeps the price of the time", async () => {
+      const { call, itemId } = await owner();
+      const path = `/monthly-sales/${itemId}/${lastMonth}`;
+      await call("put", path, sold).expect(204);
+      await call("patch", `/items/${itemId}`, { sellingPrice: 999 });
+      await call("put", path, { unitsSold: 10, extraCosts: 0 }).expect(204);
+
+      const { body } = await call("get", `/sales-projections/${itemId}`);
+      expect(body.months).toHaveLength(1);
+      expect(body.months[0]).toMatchObject({ unitsSold: 10, revenue: 1200 });
+
+      await call("delete", path).expect(204);
+      await call("delete", path).expect(404);
+    });
+
+    it.each([
+      ["a month that has not started", addMonths(now, 1), {}],
+      ["a month over 5 years ago", addMonths(now, -61), {}],
+      ["a month that does not exist", "2026-13", {}],
+      ["negative units", lastMonth, { unitsSold: -1 }],
+      ["half a unit", lastMonth, { unitsSold: 1.5 }],
+      ["negative costs", lastMonth, { extraCosts: -1 }],
+    ])("refuses %s", async (_, month, changes) => {
+      const { call, itemId } = await owner();
+      const body = { ...sold, ...changes };
+      await call("put", `/monthly-sales/${itemId}/${month}`, body).expect(400);
+      const saved = await call("get", `/sales-projections/${itemId}`);
+      expect(saved.body.months).toEqual([]);
+    });
+
+    it("never shows or changes another business's months", async () => {
+      const nimal = await owner();
+      const amara = await owner();
+      const path = `/monthly-sales/${nimal.itemId}/${lastMonth}`;
+      const projection = `/sales-projections/${nimal.itemId}`;
+      await nimal.call("put", path, sold).expect(204);
+
+      await amara.call("get", projection).expect(404);
+      await amara.call("put", path, { ...sold, unitsSold: 1 }).expect(404);
+      await amara.call("delete", path).expect(404);
+      const { body } = await nimal.call("get", projection).expect(200);
+      expect(body.months[0].unitsSold).toBe(40);
+      await request(app.getHttpServer()).get(`/api${projection}`).expect(401);
+      await request(app.getHttpServer()).put(`/api${path}`).expect(401);
+    });
   });
 
   it("never shows or changes another business's numbers", async () => {
