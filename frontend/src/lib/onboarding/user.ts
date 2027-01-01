@@ -6,7 +6,29 @@ export type User = {
   email?: string;
   phone?: string;
   region?: string;
+  role?: "OWNER" | "CURATOR" | "ADMIN";
 };
+
+/** A user as the backend sends it (GET /api/me, sign-in). */
+export type ServerUser = {
+  email: string;
+  fullName: string;
+  phone: string | null;
+  region: string | null;
+  role: "OWNER" | "CURATOR" | "ADMIN";
+  business: { id: string; name: string } | null;
+};
+
+export function fromServer(user: ServerUser): User {
+  return {
+    fullName: user.fullName,
+    businessName: user.business?.name || undefined,
+    email: user.email,
+    phone: user.phone ?? undefined,
+    region: user.region ?? undefined,
+    role: user.role,
+  };
+}
 
 const BASE = "asara-user";
 

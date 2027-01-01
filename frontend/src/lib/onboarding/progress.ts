@@ -1,4 +1,5 @@
 import { QUESTIONS, getSteps, isAnswered, type Answers } from "./questions";
+import { api, sendInOrder } from "./api";
 import { accountKey } from "./session";
 
 export type Progress = {
@@ -22,9 +23,22 @@ export function loadProgress(): Progress | null {
 }
 
 export function saveProgress(progress: Progress) {
+  cacheProgress(progress);
+  sendInOrder("progress", () =>
+    api("/onboarding/progress", {
+      method: "PUT",
+      body: { answers: progress.answers, currentId: progress.currentId, completed: Boolean(progress.completed) },
+    }),
+  );
+}
+
+/** Keeps a copy in this browser so pages can read it straight away. */
+export function cacheProgress(progress: Progress | null) {
   try {
     const key = accountKey(BASE);
-    if (key) window.localStorage.setItem(key, JSON.stringify(progress));
+    if (!key) return;
+    if (progress) window.localStorage.setItem(key, JSON.stringify(progress));
+    else window.localStorage.removeItem(key);
   } catch {
   }
 }

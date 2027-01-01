@@ -34,6 +34,7 @@ export default function SignupPage() {
   const router = useRouter();
   const [errors, setErrors] = useState<SignupErrors>({});
   const [busy, setBusy] = useState(false);
+  const [serverError, setServerError] = useState("");
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -43,18 +44,18 @@ export default function SignupPage() {
     if (Object.keys(found).length > 0) return;
 
     setBusy(true);
+    setServerError("");
     const email = String(form.get("email")).trim();
-    const created = await createAccount(email, String(form.get("password")), {
+    const result = await createAccount(email, String(form.get("password")), {
       fullName: String(form.get("fullName")).trim(),
       businessName: String(form.get("businessName") ?? "").trim() || undefined,
     });
     setBusy(false);
 
-    if (!created) {
+    if (result.ok) router.push("/questions");
+    else if (result.reason === "taken")
       setErrors({ email: "There's already an account with this email. Log in instead." });
-      return;
-    }
-    router.push("/questions");
+    else setServerError(result.message);
   }
 
   function clearError(field: keyof SignupErrors) {
@@ -66,6 +67,12 @@ export default function SignupPage() {
       <section className="flex items-center justify-center bg-white px-6 py-12">
         <div className="w-full max-w-md">
           <h1 className="mb-6 text-3xl font-semibold text-gray-900">Create your account</h1>
+
+          {serverError && (
+            <div role="alert" className="mb-5 rounded-md border border-[#f1c4bf] bg-[#fbebe9] px-4 py-3 text-sm">
+              <p className="font-semibold text-[#b3261e]">{serverError}</p>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
             <Field

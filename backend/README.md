@@ -69,6 +69,8 @@ Code: `src/auth`, `src/users`, `src/me`, `src/onboarding`. Every route needs `Au
 | `POST /api/auth/logout`                | 204. The frontend deletes its token; the server cannot cancel one yet                                                                                      |
 | `GET /api/me`                          | The signed-in user, with `role` and `business: { id, name }`                                                                                               |
 | `PATCH /api/me`                        | Any of `{ fullName, email, businessName, phone, region }`; an empty phone or region clears it                                                              |
+| `GET /api/me/preferences`              | `{ theme, dashboardLayout }`: the chosen colours `{ brand, accent }` and the dashboard's `{ order, hidden, sizes }`. `null` = the default                  |
+| `PATCH /api/me/preferences`            | Either or both of `{ theme, dashboardLayout }`; `null` puts the default back                                                                               |
 | `GET /api/me/export`                   | Everything the accounts tables hold about the user, never the password. Legal records are not included yet                                                 |
 | `DELETE /api/me`                       | Deletes the account, business, progress and preferences. **Legal records and files of that business are not deleted yet**                                  |
 | `GET` / `PUT /api/onboarding/progress` | `{ answers, currentId, completed }`; 404 if nothing is saved yet                                                                                           |

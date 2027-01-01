@@ -43,7 +43,7 @@ describe('Auth (e2e)', () => {
     });
     expect(saved?.passwordHash).not.toContain(password);
     expect(saved?.business?.name).toBe('Test Co.');
-    expect(saved?.preferences?.theme).toBe('default');
+    expect(saved?.preferences?.theme).toBeNull();
   });
 
   it('refuses a second account with the same email: 409', () =>

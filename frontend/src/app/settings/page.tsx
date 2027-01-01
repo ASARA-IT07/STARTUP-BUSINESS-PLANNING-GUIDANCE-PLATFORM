@@ -9,9 +9,9 @@ import TopNavbar from "@/components/TopNavbar-onboarding";
 import { AppearanceSettings } from "@/components/onboarding/appearance-settings";
 import { Field } from "@/components/onboarding/auth";
 import { buildDashboard } from "@/lib/onboarding/dashboard";
-import { changeEmail, deleteAccount as removeAccount } from "@/lib/onboarding/account";
+import { deleteAccount as removeAccount, exportData as fetchMyData, updateProfile } from "@/lib/onboarding/account";
 import { loadProgress } from "@/lib/onboarding/progress";
-import { loadUser, saveUser, type User } from "@/lib/onboarding/user";
+import { loadUser, type User } from "@/lib/onboarding/user";
 
 const noSubscribe = () => () => {};
 // The Questions tab only shows when frontend/.env.local turns it on (that file is never uploaded).
@@ -104,8 +104,10 @@ function ProfileTab({ user, onSaved }: { user: User; onSaved: (user: User) => vo
   const [saved, setSaved] = useState(false);
   const [formKey, setFormKey] = useState(0);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [serverError, setServerError] = useState("");
 
-  function handleSave(e: FormEvent<HTMLFormElement>) {
+  async function handleSave(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const text = (name: string) => String(form.get(name) ?? "").trim();
@@ -114,37 +116,45 @@ function ProfileTab({ user, onSaved }: { user: User; onSaved: (user: User) => vo
     if (!text("fullName")) found.fullName = "Enter your full name";
     if (!EMAIL_PATTERN.test(text("email"))) found.email = "Enter a valid email, like name@example.com";
     setErrors(found);
-    if (Object.keys(found).length > 0) {
-      setSaved(false);
-      return;
-    }
+    setSaved(false);
+    setServerError("");
+    if (Object.keys(found).length > 0) return;
 
-    if (!changeEmail(text("email"))) {
-      setErrors({ email: "Another account already uses this email." });
-      setSaved(false);
-      return;
-    }
-
-    const next: User = {
+    setBusy(true);
+    const result = await updateProfile({
       fullName: text("fullName"),
       businessName: text("businessName") || undefined,
       email: text("email").toLowerCase(),
       phone: text("phone") || undefined,
       region: text("region") || undefined,
-    };
-    saveUser(next);
-    onSaved(next);
-    setSaved(true);
+    });
+    setBusy(false);
+
+    if (result.ok) {
+      onSaved(loadUser() ?? user);
+      setSaved(true);
+    } else if (result.reason === "taken") {
+      setErrors({ email: "Another account already uses this email." });
+    } else {
+      setServerError(result.message);
+    }
   }
 
   function handleCancel() {
     setErrors({});
     setSaved(false);
+    setServerError("");
     setFormKey((k) => k + 1);
   }
 
-  function exportData() {
-    const data = { user: loadUser(), answers: loadProgress() };
+  async function exportData() {
+    let data: unknown;
+    try {
+      data = await fetchMyData();
+    } catch (error) {
+      setServerError(error instanceof Error ? error.message : "Couldn't download your data. Try again.");
+      return;
+    }
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -154,9 +164,13 @@ function ProfileTab({ user, onSaved }: { user: User; onSaved: (user: User) => vo
     URL.revokeObjectURL(url);
   }
 
-  function deleteAccount() {
-    removeAccount();
-    router.push("/start");
+  async function deleteAccount() {
+    const result = await removeAccount();
+    if (result.ok) router.push("/start");
+    else {
+      setConfirmDelete(false);
+      setServerError(result.message);
+    }
   }
 
   return (
@@ -185,9 +199,10 @@ function ProfileTab({ user, onSaved }: { user: User; onSaved: (user: User) => vo
         <div className="mt-6 flex items-center gap-3">
           <button
             type="submit"
-            className="rounded-md bg-ob-brand px-4 py-2 text-[13px] font-semibold text-white hover:bg-ob-brand-394 focus:outline-none focus-visible:ring-2 focus-visible:ring-ob-brand focus-visible:ring-offset-2"
+            disabled={busy}
+            className="rounded-md bg-ob-brand px-4 py-2 text-[13px] font-semibold text-white hover:bg-ob-brand-394 focus:outline-none focus-visible:ring-2 focus-visible:ring-ob-brand focus-visible:ring-offset-2 disabled:opacity-60"
           >
-            Save changes
+            {busy ? "Saving…" : "Save changes"}
           </button>
           <button
             type="button"
@@ -196,8 +211,8 @@ function ProfileTab({ user, onSaved }: { user: User; onSaved: (user: User) => vo
           >
             Cancel
           </button>
-          <p aria-live="polite" className="text-sm font-semibold text-ob-brand-476">
-            {saved ? "Changes saved." : ""}
+          <p aria-live="polite" className={`text-sm font-semibold ${serverError ? "text-[#b3261e]" : "text-ob-brand-476"}`}>
+            {serverError || (saved ? "Changes saved." : "")}
           </p>
         </div>
       </form>

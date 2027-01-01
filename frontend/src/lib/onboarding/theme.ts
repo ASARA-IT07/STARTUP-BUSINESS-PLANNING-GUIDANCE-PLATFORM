@@ -1,5 +1,6 @@
 // Business colour themes. Every shade is mixed from the chosen colours, the same way the
 // original ASARA greens relate. "ob" = onboarding, so these don't clash with Legal's colours.
+import { api, sendInOrder } from "./api";
 import { accountKey } from "./session";
 
 export const DEFAULT_BRAND = "#335e48";
@@ -164,6 +165,13 @@ export function loadTheme(): ResolvedTheme | null {
 }
 
 export function saveTheme(theme: ResolvedTheme | null) {
+  cacheTheme(theme);
+  const colours = theme && { brand: theme.brand, accent: theme.accent };
+  sendInOrder("theme", () => api("/me/preferences", { method: "PATCH", body: { theme: colours } }));
+}
+
+/** Keeps the worked-out shades in this browser, for the no-flash script. */
+export function cacheTheme(theme: ResolvedTheme | null) {
   try {
     const key = accountKey(BASE);
     if (!key) return;
@@ -186,4 +194,4 @@ export function applySavedTheme() {
 }
 
 // Runs in <head> before the page draws, so a saved theme doesn't flash green first.
-export const THEME_BOOT_SCRIPT = `(function(){try{var e=localStorage.getItem("asara-session");if(!e)return;var t=JSON.parse(localStorage.getItem("asara-theme:"+e)||"null");if(!t||!t.vars)return;var s=document.documentElement.style;for(var k in t.vars){if(/^ob-(brand|accent)(-\\d+)?$/.test(k)&&/^#[0-9a-f]{6}$/i.test(t.vars[k]))s.setProperty("--"+k,t.vars[k]);}}catch(_){}})();`;
+export const THEME_BOOT_SCRIPT = `(function(){try{var e=localStorage.getItem("asara-session");if(!e||!localStorage.getItem("asara-token"))return;var t=JSON.parse(localStorage.getItem("asara-theme:"+e)||"null");if(!t||!t.vars)return;var s=document.documentElement.style;for(var k in t.vars){if(/^ob-(brand|accent)(-\\d+)?$/.test(k)&&/^#[0-9a-f]{6}$/i.test(t.vars[k]))s.setProperty("--"+k,t.vars[k]);}}catch(_){}})();`;

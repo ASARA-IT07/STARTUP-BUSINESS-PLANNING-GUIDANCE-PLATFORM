@@ -88,7 +88,7 @@ describe('Account /me (e2e)', () => {
       fullName: 'saman',
       business: { name: '' },
       progress: { answers: { journey: 'idea' }, currentQuestionId: 'sell' },
-      preferences: { theme: 'default' },
+      preferences: { theme: null },
     });
     expect(JSON.stringify(res.body)).not.toContain('secret-hash');
   });

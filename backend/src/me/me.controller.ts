@@ -1,12 +1,22 @@
 import { Body, Controller, Delete, Get, HttpCode, Patch } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { UsersRepository, type User } from '../users/users.repository.js';
-import { profileSchema, type ProfileBody } from './me.schemas.js';
+import {
+  preferencesSchema,
+  profileSchema,
+  type Preferences,
+  type PreferencesBody,
+  type ProfileBody,
+} from './me.schemas.js';
+import { PreferencesRepository } from './preferences.repository.js';
 
 // The signed-in user's own account (401 without a valid token).
 @Controller('me')
 export class MeController {
-  constructor(private readonly users: UsersRepository) {}
+  constructor(
+    private readonly users: UsersRepository,
+    private readonly preferences: PreferencesRepository,
+  ) {}
 
   /** Who is signed in, with their business. The frontend calls this on page load. */
   @Get()
@@ -21,6 +31,20 @@ export class MeController {
     @Body({ schema: profileSchema }) body: ProfileBody,
   ): Promise<User> {
     return this.users.updateProfile(userId, body);
+  }
+
+  /** Colours (Settings → Appearance) and dashboard layout. */
+  @Get('preferences')
+  getPreferences(@CurrentUser('id') userId: string): Promise<Preferences> {
+    return this.preferences.find(userId);
+  }
+
+  @Patch('preferences')
+  updatePreferences(
+    @CurrentUser('id') userId: string,
+    @Body({ schema: preferencesSchema }) body: PreferencesBody,
+  ): Promise<Preferences> {
+    return this.preferences.update(userId, body);
   }
 
   /** Settings → "Download my data": everything stored about the user (never the password). */

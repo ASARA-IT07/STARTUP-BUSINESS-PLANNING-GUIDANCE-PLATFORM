@@ -206,9 +206,9 @@ model OnboardingProgress {
 
 model UserPreferences {
   userId          String   @id @map("user_id") @db.Uuid
-  /// Colour theme name, e.g. "default", "dark", "ocean".
-  theme           String   @default("default")
-  /// Order (and visibility) of the dashboard blocks, e.g. ["tasks", "stats", "plan"]. Null = default order.
+  /// The chosen colours, { brand: "#rrggbb", accent: "#rrggbb" | null }. Null = the ASARA green.
+  theme           Json?
+  /// The dashboard blocks' order, hidden blocks and widths. Null = the default layout.
   dashboardLayout Json?    @map("dashboard_layout")
   updatedAt       DateTime @updatedAt @map("updated_at")
 

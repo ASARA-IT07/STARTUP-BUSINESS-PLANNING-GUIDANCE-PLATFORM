@@ -19,6 +19,7 @@ export default function LoginPage() {
   const [errors, setErrors] = useState<LoginErrors>({});
   const [wrongDetails, setWrongDetails] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [serverError, setServerError] = useState("");
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -37,13 +38,15 @@ export default function LoginPage() {
     }
 
     setBusy(true);
-    const signedIn = await signIn(email, password);
+    setServerError("");
+    const result = await signIn(email, password);
     setBusy(false);
 
-    if (signedIn) {
-      router.push(pageAfterLogin(loadProgress()));
-    } else {
-      setWrongDetails(true);
+    if (result.ok) router.push(pageAfterLogin(loadProgress()));
+    else if (result.reason === "wrong") setWrongDetails(true);
+    else {
+      setWrongDetails(false);
+      setServerError(result.message);
     }
   }
 
@@ -63,6 +66,12 @@ export default function LoginPage() {
             <div role="alert" className="mb-5 rounded-md border border-[#f1c4bf] bg-[#fbebe9] px-4 py-3 text-sm">
               <p className="font-semibold text-[#b3261e]">The email and password don&apos;t match.</p>
               <p className="text-[#b3261e]">Check them and try again.</p>
+            </div>
+          )}
+
+          {serverError && (
+            <div role="alert" className="mb-5 rounded-md border border-[#f1c4bf] bg-[#fbebe9] px-4 py-3 text-sm">
+              <p className="font-semibold text-[#b3261e]">{serverError}</p>
             </div>
           )}
 

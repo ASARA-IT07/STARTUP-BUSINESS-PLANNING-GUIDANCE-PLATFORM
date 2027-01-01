@@ -1,3 +1,4 @@
+import { api, sendInOrder } from "./api";
 import { accountKey } from "./session";
 
 export const BLOCKS = [
@@ -62,9 +63,17 @@ export function loadLayout(): DashboardLayout {
 }
 
 export function saveLayout(layout: DashboardLayout) {
+  cacheLayout(layout);
+  const body = { dashboardLayout: isDefaultLayout(layout) ? null : layout };
+  sendInOrder("layout", () => api("/me/preferences", { method: "PATCH", body }));
+}
+
+export function cacheLayout(layout: DashboardLayout | null) {
   try {
     const key = accountKey(BASE);
-    if (key) window.localStorage.setItem(key, JSON.stringify(layout));
+    if (!key) return;
+    if (layout) window.localStorage.setItem(key, JSON.stringify(clean(layout)));
+    else window.localStorage.removeItem(key);
   } catch {
   }
 }
