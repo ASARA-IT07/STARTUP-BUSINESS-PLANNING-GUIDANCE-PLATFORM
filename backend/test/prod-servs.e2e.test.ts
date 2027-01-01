@@ -130,6 +130,24 @@ describe("Products & Services (e2e)", () => {
     expect(saved.body.status).toBe(status);
   });
 
+  it.each([
+    [0, 0, "Active"],
+    [0, 10, "Out of Stock"],
+    [5, 10, "Low Stock"],
+  ])(
+    "a service with %i left and an alert level of %i is %s",
+    async (stockQuantity, lowStockLevel, status) => {
+      const { call, category } = await owner();
+      const service = notebook(await category("SERVICE", "Repairs"), {
+        type: "SERVICE",
+        stockQuantity,
+        lowStockLevel,
+      });
+      const saved = await call("post", "/items", service).expect(201);
+      expect(saved.body.status).toBe(status);
+    },
+  );
+
   it("lists products and services separately", async () => {
     const { call, category } = await owner();
     await call("post", "/items", notebook(await category())).expect(201);
