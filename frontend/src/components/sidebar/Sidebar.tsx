@@ -262,11 +262,11 @@ function ActiveNavItem({
   const content = (
     <div
       onClick={onSelect}
-      className="relative flex items-center gap-3 overflow-hidden rounded-xl bg-[#739472] px-4 py-3 text-white shadow-lg"
+      className="relative flex items-center gap-3 overflow-hidden rounded-lg bg-[#739472] px-2.5 py-2 text-[14px] font-medium text-white shadow-lg"
     >
-      <div className="absolute bottom-2 left-0 top-2 w-1 bg-[#2F6B4F]" />
-      <div className="ml-2">{icon}</div>
-      <span className="text-[14px] font-semibold">{label}</span>
+      <div className="absolute bottom-1.5 left-0 top-1.5 w-1 bg-[#2F6B4F]" />
+      {icon}
+      <span className="whitespace-nowrap">{label}</span>
     </div>
   );
 
