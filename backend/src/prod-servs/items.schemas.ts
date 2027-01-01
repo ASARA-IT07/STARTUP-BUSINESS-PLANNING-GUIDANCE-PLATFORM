@@ -3,9 +3,9 @@ import { ItemType } from "../generated/prisma/enums.js";
 
 // The Add New Product and Add New Service forms. The largest numbers are the
 // largest the database columns can hold.
-const price = z
+export const money = z
   .number()
-  .min(0, "A price cannot be negative")
+  .min(0, "An amount cannot be negative")
   .max(9_999_999_999.99)
   .multipleOf(0.01, "Use at most 2 decimal places");
 const quantity = z
@@ -24,8 +24,8 @@ const fields = z.object({
     .max(2000)
     .transform((value) => (value === "" ? null : value))
     .optional(),
-  sellingPrice: price,
-  costPrice: price,
+  sellingPrice: money,
+  costPrice: money,
   // No defaults here: an edit that leaves these out must not reset them to 0.
   // A new item without them gets the database's default, 0.
   stockQuantity: quantity.optional(),
