@@ -35,6 +35,16 @@ export type Item = Omit<NewItem, "categoryId" | "description"> & {
 export const listItems = (type: ItemType) =>
   backendRequest<Item[]>(`/items?type=${type}`);
 
+export const getItem = (id: string) => backendRequest<Item>(`/items/${id}`);
+
+/** Send only the fields that changed. The type and the ID stay the same. */
+export const updateItem = (id: string, changes: Partial<Omit<NewItem, "type" | "code">>) =>
+  backendRequest<Item>(`/items/${id}`, { method: "PATCH", body: JSON.stringify(changes) });
+
+/** Also deletes the item's sales assumptions and monthly sales. */
+export const deleteItem = (id: string) =>
+  backendRequest<void>(`/items/${id}`, { method: "DELETE" });
+
 export const createItem = (item: NewItem) =>
   backendRequest<Item>("/items", { method: "POST", body: JSON.stringify(item) });
 

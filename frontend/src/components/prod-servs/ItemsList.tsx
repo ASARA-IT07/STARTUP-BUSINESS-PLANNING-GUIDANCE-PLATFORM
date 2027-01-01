@@ -17,7 +17,9 @@ import {
 } from "lucide-react";
 import Sidebar from "@/components/sidebar/Sidebar";
 import TopNavbar from "@/components/TopNavbar";
+import Dialog from "@/components/prod-servs/Dialog";
 import {
+  deleteItem,
   errorMessage,
   formatLkr,
   listItems,
@@ -31,6 +33,7 @@ const TEXT = {
     one: "Product",
     many: "Products",
     addLink: "/prod-servs/add-new-product",
+    editLink: "/prod-servs/edit-product",
     quantity: "Stock Quantity",
     available: "Currently available for sale",
   },
@@ -38,6 +41,7 @@ const TEXT = {
     one: "Service",
     many: "Services",
     addLink: "/prod-servs/add-new-service",
+    editLink: "/prod-servs/edit-service",
     quantity: "Material Quantity",
     available: "Currently available",
   },
@@ -69,6 +73,12 @@ export default function ItemsList({ type }: { type: ItemType }) {
   const [items, setItems] = useState<Item[] | null>(null); // null = still loading
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0); // goes up when they press Try again
+  const [search, setSearch] = useState("");
+  const [categoryId, setCategoryId] = useState(""); // empty = all categories
+  const [viewing, setViewing] = useState<Item | null>(null);
+  const [deleting, setDeleting] = useState<Item | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState("");
 
   useEffect(() => {
     let leftPage = false;
@@ -90,6 +100,41 @@ export default function ItemsList({ type }: { type: ItemType }) {
     setError("");
     setAttempt(attempt + 1);
   }
+
+  function askToDelete(item: Item) {
+    setDeleteError("");
+    setDeleting(item);
+  }
+
+  async function confirmDelete() {
+    if (!deleting || busy) return;
+    setBusy(true);
+    setDeleteError("");
+    try {
+      await deleteItem(deleting.id);
+      setItems((current) => current?.filter((item) => item.id !== deleting.id) ?? null);
+      setDeleting(null);
+    } catch (problem) {
+      if (needsLogin(problem)) router.replace("/login");
+      else setDeleteError(errorMessage(problem));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // The filter lists only the categories that have items
+  const categories = [
+    ...new Map(items?.map((item) => [item.category.id, item.category.name])),
+  ].sort((a, b) => a[1].localeCompare(b[1]));
+  // Deleting the last item of the chosen category goes back to all categories
+  const chosenCategory = categories.some(([id]) => id === categoryId) ? categoryId : "";
+
+  const words = search.trim().toLowerCase();
+  const shown = (items ?? []).filter(
+    (item) =>
+      (!chosenCategory || item.category.id === chosenCategory) &&
+      (item.name.toLowerCase().includes(words) || item.code.toLowerCase().includes(words)),
+  );
 
   const total = items?.length ?? 0;
   const active = items?.filter((item) => item.status === "Active").length ?? 0;
@@ -195,15 +240,28 @@ export default function ItemsList({ type }: { type: ItemType }) {
                   <div className="flex w-[195px] items-center gap-2 rounded-lg border border-gray-300 px-3 py-2">
                     <Search size={13} className="text-gray-500" />
                     <input
+                      aria-label={`Search ${text.many.toLowerCase()}`}
                       placeholder={`Search by ${text.one.toLowerCase()} name or ID`}
+                      value={search}
+                      onChange={(e) => setSearch(e.target.value)}
                       className="w-full text-[10px] outline-none"
                     />
                   </div>
 
                   {/* Category dropdown */}
-                  <div className="flex w-[121px] items-center justify-between rounded-lg border border-gray-300 px-3 py-2 text-[10px] text-gray-700">
-                    All categories
-                    <ChevronDown size={13} />
+                  <div className="relative w-[121px]">
+                    <select
+                      aria-label="Category"
+                      value={chosenCategory}
+                      onChange={(e) => setCategoryId(e.target.value)}
+                      className="w-full appearance-none truncate rounded-lg border border-gray-300 bg-white py-2 pl-3 pr-7 text-[10px] text-gray-700 outline-none focus:border-[#1f5136]"
+                    >
+                      <option value="">All categories</option>
+                      {categories.map(([id, name]) => (
+                        <option key={id} value={id}>{name}</option>
+                      ))}
+                    </select>
+                    <ChevronDown size={13} className="pointer-events-none absolute right-3 top-2.5" />
                   </div>
                 </div>
               </div>
@@ -223,7 +281,7 @@ export default function ItemsList({ type }: { type: ItemType }) {
                 </thead>
 
                 <tbody>
-                  {items?.map((item) => (
+                  {shown.map((item) => (
                     <tr key={item.id} className="border-b border-gray-200">
                       <td className="py-4 pl-5 text-gray-700">{item.code}</td>
                       <td className="px-4 py-4 font-bold text-gray-900">{item.name}</td>
@@ -241,9 +299,15 @@ export default function ItemsList({ type }: { type: ItemType }) {
                       </td>
                       <td className="px-4 py-4">
                         <div className="flex items-center gap-3 text-gray-600">
-                          <Eye size={13} />
-                          <Pencil size={13} />
-                          <Trash2 size={13} className="text-red-600" />
+                          <button aria-label={`View ${item.name}`} onClick={() => setViewing(item)}>
+                            <Eye size={13} />
+                          </button>
+                          <Link aria-label={`Edit ${item.name}`} href={`${text.editLink}/${item.id}`}>
+                            <Pencil size={13} />
+                          </Link>
+                          <button aria-label={`Delete ${item.name}`} onClick={() => askToDelete(item)}>
+                            <Trash2 size={13} className="text-red-600" />
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -270,14 +334,77 @@ export default function ItemsList({ type }: { type: ItemType }) {
                 <p className="px-5 py-10 text-center text-[11px] text-gray-600">
                   You have no {text.many.toLowerCase()} yet. Click Add New to add your first one.
                 </p>
+              ) : shown.length === 0 ? (
+                <p className="px-5 py-10 text-center text-[11px] text-gray-600">
+                  No {text.many.toLowerCase()} match your search.
+                </p>
               ) : (
                 <div className="px-5 py-4 text-[9px] text-gray-600">
-                  Showing {total} {(total === 1 ? text.one : text.many).toLowerCase()}
+                  Showing {shown.length} of {total} {(total === 1 ? text.one : text.many).toLowerCase()}
                 </div>
               )}
             </section>
           </div>
         </main>
+
+        {viewing && (
+          <Dialog title={viewing.name} onClose={() => setViewing(null)}>
+            <dl className="mt-3 space-y-2 text-[11px]">
+              {[
+                [`${text.one} ID`, viewing.code],
+                ["Category", viewing.category.name],
+                ["Description", viewing.description ?? "None"],
+                ["Selling Price", formatLkr(viewing.sellingPrice)],
+                ["Cost Price", formatLkr(viewing.costPrice)],
+                ["Profit per Unit", formatLkr(viewing.profitPerUnit)],
+                [text.quantity, `${viewing.stockQuantity} ${viewing.unit.toLowerCase()}`],
+                ["Low Stock Alert Level", viewing.lowStockLevel],
+                ["Status", viewing.status],
+              ].map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-6">
+                  <dt className="shrink-0 text-gray-600">{label}</dt>
+                  <dd className="min-w-0 break-words text-right font-semibold text-gray-900">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <div className="mt-5 flex justify-end">
+              <button
+                autoFocus
+                onClick={() => setViewing(null)}
+                className="rounded-lg border border-gray-300 bg-white px-6 py-2 text-[11px] font-semibold text-gray-800"
+              >
+                Close
+              </button>
+            </div>
+          </Dialog>
+        )}
+
+        {deleting && (
+          <Dialog title={`Delete ${deleting.name}?`} onClose={() => setDeleting(null)}>
+            <p className="mt-2 text-[11px] text-gray-600">
+              This also deletes its pricing assumptions and monthly sales. You can&apos;t undo this.
+            </p>
+            {deleteError && (
+              <p role="alert" className="mt-3 text-[11px] text-red-600">{deleteError}</p>
+            )}
+            <div className="mt-5 flex justify-end gap-3">
+              <button
+                autoFocus
+                onClick={() => setDeleting(null)}
+                className="rounded-lg border border-gray-300 bg-white px-6 py-2 text-[11px] font-semibold text-gray-800"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmDelete}
+                disabled={busy}
+                className="rounded-lg bg-red-600 px-6 py-2 text-[11px] font-semibold text-white disabled:opacity-60"
+              >
+                {busy ? "Deleting..." : "Delete"}
+              </button>
+            </div>
+          </Dialog>
+        )}
       </div>
     </div>
   );

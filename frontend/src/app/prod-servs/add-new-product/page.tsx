@@ -1,5 +1,5 @@
-import AddItemForm from "@/components/prod-servs/AddItemForm";
+import ItemForm from "@/components/prod-servs/ItemForm";
 
 export default function AddProductPage() {
-  return <AddItemForm type="PRODUCT" />;
+  return <ItemForm type="PRODUCT" />;
 }
