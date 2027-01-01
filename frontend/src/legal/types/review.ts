@@ -18,6 +18,8 @@ export interface ReviewDecision extends Entity {
 
 export interface AuditEntry extends Entity {
   actorId: string;
+  // The name of a curator or administrator. Owners are not named here.
+  actorName?: string | null;
   role: Role;
   action: string;
   entityType:

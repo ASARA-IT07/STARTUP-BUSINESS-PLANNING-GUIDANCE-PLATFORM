@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { DemoRibbon } from "@/legal/components/legal/DemoRibbon";
 import { DataTable, type Column } from "@/legal/components/ui/DataTable";
-import { FilterChips, SearchInput } from "@/legal/components/ui/fields";
+import { FilterChips } from "@/legal/components/ui/fields";
 import { PageHeader } from "@/legal/components/ui/layout";
 import { QueryState } from "@/legal/components/ui/QueryState";
 import { EmptyState } from "@/legal/components/ui/states";
@@ -15,20 +15,14 @@ import { latestVersion } from "@/legal/features/evidence/rules";
 import type { Evidence } from "@/legal/types/evidence";
 
 function Rows({ rows }: { rows: Evidence[] }) {
-  const [query, setQuery] = useState("");
   const [category, setCategory] = useState(ALL);
   const checklist = useChecklist();
   const requirement = (row: Evidence) =>
     checklist.data?.find((e) => e.item.id === row.checklistItemId)?.requirement
       .title ?? "–";
 
-  const needle = query.trim().toLocaleLowerCase();
   const shown = rows.filter(
-    (row) =>
-      (category === ALL || row.category === category) &&
-      `${row.title} ${row.referenceNo} ${requirement(row)}`
-        .toLocaleLowerCase()
-        .includes(needle),
+    (row) => category === ALL || row.category === category,
   );
   const columns: Column<Evidence>[] = [
     {
@@ -62,13 +56,6 @@ function Rows({ rows }: { rows: Evidence[] }) {
 
   return (
     <>
-      <div className="max-w-sm">
-        <SearchInput
-          label="Search evidence"
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-        />
-      </div>
       <FilterChips
         label="Category"
         options={[ALL, ...new Set(rows.map((row) => row.category))]}
@@ -78,7 +65,7 @@ function Rows({ rows }: { rows: Evidence[] }) {
       {shown.length === 0 ? (
         <EmptyState
           title="Nothing matches"
-          message="Try a different search or filter."
+          message="Try a different category."
         />
       ) : (
         <DataTable

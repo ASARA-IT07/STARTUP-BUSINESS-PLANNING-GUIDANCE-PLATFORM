@@ -83,13 +83,9 @@ export function CuratorHome() {
           );
           return (
             <div className="grid gap-4 lg:grid-cols-2">
+              <VersionList title="Drafts" sources={rows} statuses={["Draft"]} />
               <VersionList
-                title="My drafts"
-                sources={rows}
-                statuses={["Draft"]}
-              />
-              <VersionList
-                title="Returned to me"
+                title="Returned for changes"
                 sources={rows}
                 statuses={["Returned"]}
               />

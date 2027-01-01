@@ -61,8 +61,8 @@ function Answer({
   return (
     <div className="space-y-2">
       {message.status === "not_available" ? (
-        <div className="rounded-xl border-2 border-dashed border-amber-600 bg-amber-50 p-3 text-sm">
-          <p className="font-bold text-amber-700">Not available</p>
+        <div className="rounded-xl border-2 border-dashed border-due-ink bg-due-soft p-3 text-sm">
+          <p className="font-bold text-due-ink">Not available</p>
           <p>{message.content.replace("Not available. ", "")}</p>
         </div>
       ) : (

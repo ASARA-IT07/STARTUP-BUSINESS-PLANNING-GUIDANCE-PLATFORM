@@ -7,6 +7,7 @@ import { Disclaimer } from "@/legal/components/legal/Disclaimer";
 import { Card, StatCard } from "@/legal/components/ui/Card";
 import { ProgressBar } from "@/legal/components/ui/Progress";
 import { QueryState } from "@/legal/components/ui/QueryState";
+import { firstName, loadUser } from "@/lib/onboarding/user";
 import { useBusiness } from "@/legal/context/BusinessContext";
 import { useActions } from "@/legal/features/action-plan/queries";
 import { useChecklist } from "@/legal/features/checklist/queries";
@@ -17,6 +18,7 @@ import {
   needingAttention,
 } from "@/legal/features/deadlines/state";
 import { useSources } from "@/legal/features/knowledge/queries";
+import { FirstSteps } from "@/legal/features/overview/FirstSteps";
 import { daysBetween, todayIso } from "@/legal/lib/dates";
 import { greetingFor } from "@/legal/lib/greeting";
 
@@ -27,6 +29,7 @@ const Nothing = ({ text }: { text: string }) => (
 
 export function Overview() {
   const { business } = useBusiness();
+  const name = firstName(loadUser());
   const checklist = useChecklist();
   const deadlines = useDeadlines();
   const actions = useActions();
@@ -50,7 +53,7 @@ export function Overview() {
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-[13px] text-muted">
+          <p className="text-sm text-muted">
             {new Date().toLocaleDateString("en-GB", {
               weekday: "long",
               day: "numeric",
@@ -58,8 +61,9 @@ export function Overview() {
               year: "numeric",
             })}
           </p>
-          <h2 className="text-[34px] leading-tight font-bold text-title">
-            {greetingFor(new Date().getHours())}, User
+          <h2 className="text-3xl font-bold text-brand">
+            {greetingFor(new Date().getHours())}
+            {name && `, ${name}`}
           </h2>
           <p className="text-sm text-muted">
             Legal overview for {business.name}
@@ -68,6 +72,7 @@ export function Overview() {
         <DemoRibbon />
       </div>
       <Disclaimer />
+      <FirstSteps />
       <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Requirements done"

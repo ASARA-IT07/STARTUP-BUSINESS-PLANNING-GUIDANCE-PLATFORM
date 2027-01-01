@@ -113,8 +113,7 @@ test("owner pages show the error state with a retry", async ({ page }) => {
     if (!shown) missing.push(path);
   }
   // These only hold an empty form until something is sent.
-  // Settings loads nothing from the server.
-  const forms = ["/legal/curator/sources/new", "/legal/settings"];
+  const forms = ["/legal/curator/sources/new"];
   expect(missing.filter((path) => !forms.includes(path))).toEqual([]);
 });
 
@@ -146,9 +145,7 @@ test("staff without a business can open their pages", async ({ page }) => {
   await expect(page).toHaveURL(/\/legal\/curator$/);
 });
 
-test("the development test switches are not in this build", async ({
-  page,
-}) => {
+test("no test switches or Legal settings are shown", async ({ page }) => {
   await signIn(page);
   await open(page, "/legal/review/sources/ver-waste-1");
   // An approval writes an audit entry, which names who did it.
@@ -159,56 +156,54 @@ test("the development test switches are not in this build", async ({
   for (const path of ["/legal", "/legal/review/audit"]) {
     await open(page, path);
     await expect(page.locator("body")).not.toContainText(
-      /test settings|Signed in as|Person [AB]|Demo answers|Reset demo data/,
+      /test settings|Signed in as|Legal settings|Demo answers|Reset demo data/,
     );
   }
 });
 
-for (const width of [375, 1440]) {
-  test(`dark mode is readable at ${width}px`, async ({ page }) => {
-    test.setTimeout(180_000);
-    await page.setViewportSize({ width, height: 800 });
-    await page.emulateMedia({ colorScheme: "dark" });
-    await signIn(page);
-    const found: string[] = [];
-    for (const path of [
-      "/legal",
-      "/legal/checklist",
-      "/legal/assistant/conv-demo-biz-a",
-      "/legal/settings",
-    ]) {
-      await open(page, path);
-      await expect(page.locator("#legal-root")).toHaveAttribute(
-        "data-theme",
-        "dark",
-      );
-      const { violations } = await new AxeBuilder({ page })
-        .exclude(SHARED_SIDEBAR)
-        .withRules(["color-contrast"])
-        .analyze();
-      for (const node of violations.flatMap((v) => v.nodes))
-        found.push(`${path} ${node.target.join(" ")} ${node.any[0]?.message}`);
-    }
-    expect(found).toEqual([]);
-  });
-}
-
-test("the chosen look is kept and applied before the page starts", async ({
+test("every Legal page uses the one text scale, in light colours", async ({
   page,
 }) => {
+  test.setTimeout(180_000);
+  await page.emulateMedia({ colorScheme: "dark" });
   await signIn(page);
-  await open(page, "/legal/settings");
-  const root = page.locator("#legal-root");
-  await page.getByRole("radio", { name: "Dark" }).check();
-  await page.getByRole("radio", { name: "Large" }).check();
-  await page.getByRole("switch", { name: "Reduce motion" }).click();
-  await expect(root).toHaveAttribute("data-theme", "dark");
-  // With the app's scripts blocked, only the inline script can set these.
-  await page.route("**/_next/static/**/*.js", (route) => route.abort());
-  await page.reload();
-  await expect(root).toHaveAttribute("data-theme", "dark");
-  await expect(root).toHaveAttribute("data-text", "large");
-  await expect(root).toHaveAttribute("data-motion", "reduced");
+  const allowed = [13, 15, 16, 18, 20, 28];
+  const found = new Set<string>();
+  for (const path of ALL_PAGES) {
+    await open(page, path);
+    const sizes = await page.locator("[data-legal-page]").evaluate((root) => {
+      const words = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const all: [number, string][] = [];
+      for (let node = words.nextNode(); node; node = words.nextNode()) {
+        const parent = node.parentElement!;
+        // Charts, hidden text and lists of choices are not body text.
+        if (!node.textContent?.trim() || !parent.checkVisibility()) continue;
+        all.push([
+          parseFloat(getComputedStyle(parent).fontSize),
+          node.textContent.trim().slice(0, 30),
+        ]);
+      }
+      return all;
+    });
+    for (const [size, text] of sizes)
+      if (!allowed.includes(size)) found.add(`${path} ${size}px: ${text}`);
+  }
+  expect([...found]).toEqual([]);
+  await expect(page.locator("[data-legal]")).toHaveCSS(
+    "background-color",
+    "rgb(243, 245, 242)",
+  );
+});
+
+test("the overview guides an owner through Legal", async ({ page }) => {
+  await signIn(page, "a", "OWNER");
+  await open(page, "/legal");
+  const card = page.locator("section", {
+    has: page.getByRole("heading", { name: "Your first steps in Legal" }),
+  });
+  // The sample business has saved something for some steps already.
+  if (await card.count())
+    await expect(card.getByRole("listitem")).toHaveCount(6);
 });
 
 test("the shared sidebar opens the other modules and comes back", async ({
@@ -218,7 +213,7 @@ test("the shared sidebar opens the other modules and comes back", async ({
   await open(page, "/legal/checklist");
   const sidebar = page.getByRole("complementary");
   for (const [name, address] of [
-    ["Money", /\/financial-modelling(\/|$)/],
+    ["Settings", /\/settings$/],
     ["Tasks", /\/tasks$/],
     ["Legal", /\/legal$/],
   ] as const) {
@@ -232,28 +227,17 @@ test("the shared sidebar opens the other modules and comes back", async ({
 
 test("the Legal look stays on the Legal pages", async ({ page }) => {
   await signIn(page);
-  await open(page, "/legal/settings");
-  await page.getByRole("radio", { name: "Dark" }).check();
-  await page.getByRole("radio", { name: "Large" }).check();
-  const rootSize = () =>
-    page.evaluate(() => getComputedStyle(document.documentElement).fontSize);
-  expect(await rootSize()).toBe("18px");
+  await open(page, "/legal");
   const sidebar = page.getByRole("complementary");
+  const profile = page.getByRole("link", { name: "Open user profile" });
+  await expect(profile).toHaveCSS("background-color", "rgb(138, 168, 147)");
   await sidebar.getByRole("link", { name: "Tasks", exact: true }).click();
   await expect(page).toHaveURL(/\/tasks$/);
   await expect(page.locator("[data-legal]")).toHaveCount(0);
-  expect(await rootSize()).toBe("16px");
   // The placeholder pages' stylesheet is loaded now, and must not recolour Legal.
   await sidebar.getByRole("link", { name: "Legal", exact: true }).click();
   await page.waitForURL(/\/legal$/);
-  await page.goto("/legal/settings");
-  await page.getByRole("radio", { name: "Light" }).check();
-  await sidebar.getByRole("link", { name: "Tasks", exact: true }).click();
-  await expect(page).toHaveURL(/\/tasks$/);
-  await sidebar.getByRole("link", { name: "Legal", exact: true }).click();
-  await expect(
-    page.getByRole("link", { name: "Legal settings", exact: true }),
-  ).toHaveCSS("background-color", "rgb(115, 148, 114)");
+  await expect(profile).toHaveCSS("background-color", "rgb(138, 168, 147)");
 });
 
 test("a visitor is sent to the team's login, and can come in with it", async ({

@@ -50,7 +50,7 @@ Legal sends the browser's `Authorization: Bearer <token>` value to `authenticate
 2. In `backend/src/legal/auth/auth.module.ts`, change `{ provide: AuthProvider, useClass: DevAuthProvider }` to your class.
 3. In `backend/src/config/env.ts`, `AUTH_MODE` only accepts `"dev"`, and the server refuses to start with it when `NODE_ENV=production`. Add your mode (for example `"platform"`), allow it in production, and put your own settings (such as the JWT public key) in the same file and in `.env.example`.
 4. Delete `dev-auth.provider.ts` and the `dev-*` tokens once your provider works. Run `npm test` in `backend`: the tests in `test/roles.e2e.test.ts` use a fake `AuthProvider`, so they show exactly what your provider must satisfy.
-5. In `frontend`, `src/legal/services/http/client.ts` function `devToken()` picks a test token from the "Test settings" panel. Replace it with the platform's real token (from its login session) and remove the "Test settings" and "Demo sign-in" switchers from the layout. Set `NEXT_PUBLIC_DEMO_SIGN_IN` to off (it is off by default).
+5. Done (1 January 2027): `src/legal/services/http/client.ts` sends the token of the account that logged in. The test settings panel and the demo sign-in bar are removed. `devToken()` is used only by the browser tests' own build.
 
 ## 3. What `BusinessContext` must provide
 
@@ -116,7 +116,7 @@ Steps: create your class `extends BusinessContext`, then replace `MockBusinessCo
 
 | What | Legal | Other folders | Clash? |
 |---|---|---|---|
-| Backend port | 4000 (default) | `marketing-frontend` calls its own API at `http://localhost:4000` (`src/lib/marketingApi.ts`) | **Yes, if both run on one machine.** Start Legal with another `PORT` (for example 4100) and set `NEXT_PUBLIC_LEGAL_API_URL` in `frontend`. |
+| Backend port | 4000 (default) | The same shared backend serves accounts, Marketing and Legal (`frontend/src/lib/backend-api.ts`) | No clash found. |
 | Web port | `next dev` uses 3000 | `frontend`, `MendisMMSS-frontend` use Next's default 3000; `marketing-frontend` is fixed to 3000 | **Yes, if run together.** Run each with its own `-p`. In the main platform Legal is one section, so this only matters while developing separately. Add the chosen address to `FRONTEND_ORIGINS`. |
 | API paths | `/api/legal/*`, `/api/docs`, `/health` | marketing uses `/api/plans`, `/api/providers` | No overlap while Legal keeps its `/api/legal` prefix. |
 | Database tables | Prisma tables listed above, in database `legal` | no Prisma, SQL or table definitions were found in the three folders | No clash found. |

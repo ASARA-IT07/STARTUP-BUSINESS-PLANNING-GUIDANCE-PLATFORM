@@ -1,3 +1,4 @@
+import { plainReason } from "@/legal/features/checklist/summary";
 import Link from "next/link";
 import { StatusBadge } from "@/legal/components/legal/badges";
 import { Badge } from "@/legal/components/ui/Badge";
@@ -27,7 +28,7 @@ export function RequirementCard({ entry }: { entry: ChecklistEntry }) {
         </div>
       </div>
       <p className="mt-1 text-sm text-muted">
-        {unknown ? item.reasonText : requirement.explanation}
+        {unknown ? plainReason(item.reasonText) : requirement.explanation}
       </p>
     </li>
   );

@@ -4,9 +4,9 @@ import { open, signIn } from "../e2e-legal/helpers";
 // Follows every Legal link each role can reach, so all pages are checked against
 // the real server: no refused or failed call, no error on the page.
 for (const [role, start] of [
-  ["OWNER", ["/legal", "/legal/templates", "/legal/settings"]],
-  ["CURATOR", ["/legal/curator", "/legal/settings"]],
-  ["ADMIN", ["/legal/review", "/legal/settings"]],
+  ["OWNER", ["/legal", "/legal/templates"]],
+  ["CURATOR", ["/legal/curator"]],
+  ["ADMIN", ["/legal/review"]],
 ] as const) {
   test(`every page the ${role} can reach loads from the server`, async ({
     page,

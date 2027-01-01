@@ -129,6 +129,41 @@ describe("a real account on Legal's routes", () => {
   });
 });
 
+describe("the business details Legal reads", () => {
+  it("come from the account and the questionnaire, and change with them", async () => {
+    const owner = await signUp("details");
+    const read = async () =>
+      (
+        (await platform.call("get", "/businesses", owner.token).expect(200))
+          .body as object[]
+      )[0];
+    expect(await read()).toMatchObject({
+      name: "details Co.",
+      type: null,
+      stage: null,
+      location: null,
+    });
+    await db.user.update({
+      where: { id: owner.user.id },
+      data: {
+        region: "Kandy",
+        progress: {
+          create: {
+            answers: { journey: "planning", sell: "food", team: "solo" },
+            currentQuestionId: "team",
+          },
+        },
+      },
+    });
+    expect(await read()).toMatchObject({
+      type: "Food retail",
+      stage: "Starting",
+      location: "Kandy",
+      classification: { handlesFood: true, employeeCount: 0 },
+    });
+  });
+});
+
 describe("roles", () => {
   it("cannot be chosen at sign-up or changed in the profile", async () => {
     const sly = await signUp("sly", { role: "ADMIN" });
@@ -152,6 +187,40 @@ describe("roles", () => {
     await platform
       .call("get", `/businesses/${kamal.businessId}/evidence`, kamal.token)
       .expect(403);
+  });
+});
+
+describe("the audit log", () => {
+  it("names staff with real accounts, but not owners", async () => {
+    const staff = await signUp("staff");
+    await db.user.update({
+      where: { id: staff.user.id },
+      data: { role: "ADMIN" },
+    });
+    const entry = { action: "Looked", entityId: "x", label: "x", isDemo: true };
+    await db.auditEntry.createMany({
+      data: [
+        {
+          ...entry,
+          actorId: staff.user.id,
+          role: "ADMIN",
+          entityType: "source_version",
+        },
+        {
+          ...entry,
+          actorId: nimal.user.id,
+          role: "OWNER",
+          entityType: "evidence",
+        },
+      ],
+    });
+    const log = (
+      await platform.call("get", "/review/audit", staff.token).expect(200)
+    ).body as { actorId: string; actorName: string | null }[];
+    const nameOf = ({ user }: Account) =>
+      log.find((row) => row.actorId === user.id)?.actorName;
+    expect(nameOf(staff)).toBe("staff");
+    expect(nameOf(nimal)).toBeNull();
   });
 });
 

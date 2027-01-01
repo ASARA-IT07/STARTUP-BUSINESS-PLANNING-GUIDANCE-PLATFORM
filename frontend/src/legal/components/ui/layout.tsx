@@ -10,9 +10,7 @@ export function PageHeader({
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h2 className="text-[28px] leading-tight font-bold text-brand">
-          {title}
-        </h2>
+        <h2 className="text-3xl font-bold text-brand">{title}</h2>
         {description && <p className="text-sm text-muted">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}

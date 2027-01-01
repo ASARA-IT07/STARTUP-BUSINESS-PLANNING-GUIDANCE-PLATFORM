@@ -11,6 +11,33 @@ servers:
 security:
   - session: []
 paths:
+  /me:
+    get:
+      operationId: account.getRoles
+      tags:
+        - account
+      description: The roles of the signed-in account. Any Legal role may ask.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - userId
+                  - roles
+                properties:
+                  userId:
+                    type: string
+                  roles:
+                    type: array
+                    items:
+                      type: string
+                      enum:
+                        - OWNER
+                        - CURATOR
+                        - ADMIN
   /businesses:
     get:
       operationId: business.listBusinesses
@@ -3799,6 +3826,10 @@ components:
           properties:
             actorId:
               type: string
+            actorName:
+              type: string
+              nullable: true
+              description: The name of a curator or administrator; null for anyone else.
             role:
               type: string
               enum:

@@ -19,24 +19,42 @@ export function progress(entries: ChecklistEntry[]) {
   };
 }
 
+const FACT_NAMES: Record<string, string> = {
+  businessType: "what your business mainly sells",
+  location: "where your business is",
+  stage: "the stage your business is at",
+  sells: "whether you sell products or services",
+  revenueModel: "how you earn money",
+  employeeCount: "how many people you employ",
+  handlesFood: "whether you handle food",
+  handlesAlcohol: "whether you handle alcohol",
+  importsExports: "whether you import or export goods",
+  handlesCustomerData: "whether you keep customers' personal details",
+};
+
+// The stored reason names the missing facts by their code names; people read words.
+export function plainReason(reason: string) {
+  const missing = /^Tell us about: (.+)\.$/.exec(reason)?.[1];
+  if (!missing) return reason;
+  const names = missing.split(", ").map((fact) => FACT_NAMES[fact] ?? fact);
+  return `We cannot tell yet if this applies to you. Not known: ${names.join("; ")}.`;
+}
+
 export const categories = (entries: ChecklistEntry[]) =>
   [...new Set(entries.map((e) => e.requirement.category))].sort();
 
 export function filterEntries(
   entries: ChecklistEntry[],
-  filters: { query: string; category: string; status: string },
+  filters: { category: string; status: string },
 ) {
-  const query = filters.query.trim().toLocaleLowerCase();
   return entries.filter(({ item, requirement }) => {
     // An unknown item has no real status yet, so a status filter never matches it.
     const statusMatches =
       filters.status === ALL ||
       (item.applicability !== "unknown" && item.status === filters.status);
-    const text = `${requirement.title} ${requirement.category} ${requirement.explanation}`;
     return (
       statusMatches &&
-      (filters.category === ALL || requirement.category === filters.category) &&
-      text.toLocaleLowerCase().includes(query)
+      (filters.category === ALL || requirement.category === filters.category)
     );
   });
 }

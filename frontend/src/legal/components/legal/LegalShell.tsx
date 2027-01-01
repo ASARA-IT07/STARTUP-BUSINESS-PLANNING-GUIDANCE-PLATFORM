@@ -3,22 +3,16 @@
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import SharedSidebar from "@/components/sidebar/Sidebar";
-import { AreaNav } from "@/legal/components/legal/AreaNav";
 import { AssistantLauncher } from "@/legal/components/legal/AssistantLauncher";
-import { DemoSignIn } from "@/legal/components/legal/DemoSignIn";
-import { DevSwitcher } from "@/legal/components/legal/DevSwitcher";
 import { RoleGate } from "@/legal/components/legal/RoleGate";
-import { TabNav } from "@/legal/components/legal/TabNav";
+import { SubNav } from "@/legal/components/legal/SubNav";
 import { TopNavbar } from "@/legal/components/legal/TopNavbar";
 import { ToastProvider } from "@/legal/components/ui/Toast";
-import { DEMO_SIGN_IN } from "@/legal/config/features";
 import { rolesFor } from "@/legal/config/navigation";
 import { AccountGate } from "@/legal/context/AccountGate";
 import { AuthProvider } from "@/legal/context/AuthContext";
-import { useFollowPreferences } from "@/legal/context/preferences";
 import { BusinessProvider, useBusiness } from "@/legal/context/BusinessContext";
 import { QueryProvider } from "@/legal/context/QueryProvider";
-import { LEGAL_ROOT_ID, PREFERENCES_SCRIPT } from "@/legal/lib/preferences";
 
 function Frame({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -48,14 +42,11 @@ function Frame({ children }: { children: React.ReactNode }) {
           onMobileClose={() => setMenuOpen(false)}
         />
       </div>
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div data-legal-page="" className="flex min-w-0 flex-1 flex-col">
         <div className="print:hidden">
           <TopNavbar onMenuClick={() => setMenuOpen(true)} />
         </div>
-        {DEMO_SIGN_IN && <DemoSignIn />}
-        {process.env.NODE_ENV !== "production" && <DevSwitcher />}
-        <AreaNav />
-        <TabNav />
+        <SubNav />
         <main
           id="legal-main"
           tabIndex={-1}
@@ -70,22 +61,9 @@ function Frame({ children }: { children: React.ReactNode }) {
 }
 
 export function LegalShell({ children }: { children: React.ReactNode }) {
-  useFollowPreferences();
   return (
     // The Legal look applies inside this element only (see legal/theme.css).
-    <div
-      id={LEGAL_ROOT_ID}
-      data-legal=""
-      className="min-h-dvh w-full"
-      suppressHydrationWarning
-    >
-      {/* Sets the theme before the first paint. As plain text in the browser, because
-          React warns about scripts it would not run. */}
-      <script
-        type={typeof window === "undefined" ? "text/javascript" : "text/plain"}
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: PREFERENCES_SCRIPT }}
-      />
+    <div data-legal="" className="min-h-dvh w-full">
       <AccountGate>
         {(email) => (
           // A new key for each account drops everything the last one had loaded.

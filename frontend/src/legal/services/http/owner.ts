@@ -2,6 +2,7 @@ import type { ActionService } from "@/legal/services/action.service";
 import type { BusinessService } from "@/legal/services/business.service";
 import type { DeadlineService } from "@/legal/services/deadline.service";
 import type { EvidenceService } from "@/legal/services/evidence.service";
+import { shareAnswers } from "@/legal/services/http/account";
 import { download, id, request, upload } from "@/legal/services/http/client";
 import type { RequirementService } from "@/legal/services/requirement.service";
 
@@ -10,7 +11,10 @@ const role = "OWNER";
 const base = (businessId: string) => `/businesses/${id(businessId)}`;
 
 export const business: BusinessService = {
-  listBusinesses: () => request("/businesses", { role }),
+  async listBusinesses() {
+    await shareAnswers();
+    return request("/businesses", { role });
+  },
   getBusiness: (businessId) => request(base(businessId), { role }),
 };
 

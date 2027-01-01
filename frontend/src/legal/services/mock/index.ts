@@ -1,5 +1,9 @@
 import { isApplicable } from "@/legal/features/checklist/summary";
-import { currentUser, isAssistantDown } from "@/legal/config/features";
+import {
+  currentUser,
+  isAssistantDown,
+  testValue,
+} from "@/legal/config/features";
 import {
   businessFacts,
   publishRequirements,
@@ -35,6 +39,7 @@ import { savedEvidence } from "@/legal/services/mock/evidence-store";
 import { createMockKnowledge } from "@/legal/services/mock/knowledge";
 import { respond } from "@/legal/services/mock/scenario";
 import type { Services } from "@/legal/services/types";
+import { isRole } from "@/legal/types/auth";
 import type { AnswerFeedback } from "@/legal/types/assistant";
 import type { ChecklistEntry } from "@/legal/types/requirement";
 import type { AuditEntry } from "@/legal/types/review";
@@ -235,6 +240,10 @@ export function createMockServices(
       messages: () => db().messages,
       today: () => todayIso(now()),
     }),
+    account: {
+      getRoles: async () =>
+        (testValue("legal.dev.roles") ?? "OWNER").split(",").filter(isRole),
+    },
     business: {
       // Not affected by the test scenarios: every page needs a business to load.
       listBusinesses: async () => structuredClone(DEMO_BUSINESSES),

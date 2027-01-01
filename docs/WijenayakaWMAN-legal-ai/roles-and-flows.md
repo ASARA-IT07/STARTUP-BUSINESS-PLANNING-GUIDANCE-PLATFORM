@@ -18,7 +18,7 @@ Updated 21 Dec 2026 to the SRS 2.3 role model. It replaces the older version tha
 
 **Purpose:** works on their own businesses: checklist, evidence, action plan, deadlines, templates, assistant.
 
-**Pages:** `/legal`, `/legal/checklist` (+ requirement), `/legal/evidence` (+ new, detail), `/legal/action-plan` (+ export), `/legal/deadlines`, `/legal/knowledge` (+ source and provision pages), `/legal/templates`, `/legal/assistant` (+ conversation), `/legal/settings`. Decided by `OWNER_TABS` and `rolesFor()` in `FE/config/navigation.ts`; `RoleGate` shows `NoPermission` to anyone else.
+**Pages:** `/legal`, `/legal/checklist` (+ requirement), `/legal/evidence` (+ new, detail), `/legal/action-plan` (+ export), `/legal/deadlines`, `/legal/knowledge` (+ source and provision pages), `/legal/templates`, `/legal/assistant` (+ conversation). Decided by `OWNER_TABS` and `rolesFor()` in `FE/config/navigation.ts`; `RoleGate` shows `NoPermission` to anyone else.
 
 **Actions** (all under `businesses/:businessId/...`, so the business guard applies):
 
@@ -39,7 +39,7 @@ Updated 21 Dec 2026 to the SRS 2.3 role model. It replaces the older version tha
 
 **Purpose:** prepares legal sources, requirements and templates, and submits them for approval.
 
-**Pages:** `/legal/curator`, `/sources`, `/sources/new`, `/sources/[id]`, `/sources/[id]/versions/[id]`, `/requirements/[id]`, `/templates`, `/reports`, `/legal/settings`.
+**Pages:** `/legal/curator`, `/sources`, `/sources/new`, `/sources/[id]`, `/sources/[id]/versions/[id]`, `/requirements/[id]`, `/templates`, `/reports`.
 
 **Actions** (`/curator/...`, `@Roles("CURATOR")`): create and edit sources, upload the official PDF, save sections, add requirements, **submit** and **withdraw** a version, start an amendment, manage templates, answer issue reports.
 
@@ -49,7 +49,7 @@ Updated 21 Dec 2026 to the SRS 2.3 role model. It replaces the older version tha
 
 **Purpose:** the second person. Reviews and publishes legal content, and reads the audit log. Replaces the former `REVIEWER`.
 
-**Pages:** `/legal/review` (home, shown as "Administration" in the sidebar), `/sources`, `/sources/[versionId]`, `/audit`, `/legal/settings`. The URLs kept the `/legal/review` prefix so old links still work.
+**Pages:** `/legal/review` (home, shown as "Administration" in the sidebar), `/sources`, `/sources/[versionId]`, `/audit`. The URLs kept the `/legal/review` prefix so old links still work.
 
 **Actions** (`/review/...`, `@Roles("ADMIN")` on `ReviewController`, `ReviewTemplatesController`, `AuditController`):
 
@@ -70,7 +70,7 @@ Updated 21 Dec 2026 to the SRS 2.3 role model. It replaces the older version tha
 - **Not signed in, or a wrong token:** 401 on every Legal route except `/health` and signed file links.
 - **Signed in with roles the module does not know** (for example `GUEST` or an old `REVIEWER`): `AuthGuard` drops unknown roles; if none are left it returns 403.
 - **Several roles:** allowed (a person may be `CURATOR` and `ADMIN`). Each route checks that the person holds at least one allowed role. The two-person rule still forbids approving their own submission.
-- **Frontend:** `devToken()` in `FE/services/http/client.ts` sends the token `no-role` when no role is ticked, so the server answers 401 and the app shows a refusal screen.
+- **Frontend:** a visitor without an account is sent to `/login`. Only the browser tests use `devToken()` in `FE/services/http/client.ts`; it sends the token `no-role` when no role is chosen, so the server answers 401.
 
 ## 5. Role by feature
 
@@ -101,7 +101,11 @@ sequenceDiagram
   Note over S: audit entries record role ADMIN
 ```
 
-## 7. Test settings and demo sign-in tokens
+## 7. Demo accounts and test tokens
+
+Everyone signs in on the one login page (`/login`). The account's role decides what opens: an owner sees their own business, a content curator the curation area, an administrator the review area. To make a registered account a content curator or administrator, run in `backend`: `npx tsx src/legal/auth/set-role.ts someone@example.com CURATOR` (or `ADMIN`, `OWNER`). Nobody can choose a role at sign-up.
+
+The tokens below are for the automated tests only.
 
 | Token | userId | Roles | Businesses |
 |---|---|---|---|
@@ -111,7 +115,7 @@ sequenceDiagram
 | `dev-admin` | `demo-admin` | ADMIN | none |
 | `dev-curator-admin` | `demo-both` | CURATOR + ADMIN | none |
 
-Defined in `BE/auth/dev-auth.provider.ts`. The server refuses to start with the dev sign-in in production. The Docker demo's "Demo sign-in" switcher (`FE/components/legal/DemoSignIn.tsx`) offers: Business owner, Second business owner, Content curator, System Administrator, Curator and administrator. The development "Test settings" panel now only changes roles, person, business, "Demo answers" and "Assistant unavailable". The old "Evidence review" switch no longer exists.
+Defined in `BE/auth/dev-auth.provider.ts`. The server refuses to start with the dev sign-in in production.
 
 To replace the login with the team's real one, see `integration-guide.md`.
 

@@ -55,9 +55,8 @@ export function isActiveTab(pathname: string, href: string) {
   return isHome ? pathname === href : isWithin(pathname, href);
 }
 
-// Roles allowed on a page. null means anyone (settings, the way in).
+// Roles allowed on a page. null means anyone (the way in).
 export function rolesFor(pathname: string): readonly Role[] | null {
-  if (isWithin(pathname, "/legal/settings")) return null;
   // Only sends each role to its own area.
   if (pathname === "/legal/overview") return null;
   const tabs = tabsFor(pathname);

@@ -37,7 +37,7 @@ export function useSearch(query: string) {
 export function useTemplates() {
   const { type } = useBusiness().business;
   return useQuery({
-    queryKey: queryKeys.platform("templates", type),
-    queryFn: () => services.knowledge.listTemplates(type),
+    queryKey: queryKeys.platform("templates", type ?? ""),
+    queryFn: async () => (type ? services.knowledge.listTemplates(type) : []),
   });
 }
