@@ -185,8 +185,111 @@ model Business {
   categories Category[]
   items      Item[]
   expenses   Expense[]
+  marketingPlans MarketingPlan[]
 
   @@map("businesses")
+}
+
+// Marketing planning module. Keep Marketing models together and associate
+// every founder-owned plan with the team's Business record.
+enum MarketingBudgetBand {
+  Low
+  Medium
+  High
+}
+
+enum MarketingPlanStatus {
+  Draft
+  Completed
+  Editing
+}
+
+enum MarketingChannelCategory {
+  organic
+  paid
+  retention
+  brand
+}
+
+model MarketingPlan {
+  id                String                @id @default(uuid()) @db.Uuid
+  businessId        String                @map("business_id") @db.Uuid
+  business          Business              @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  vision            String
+  mission           String
+  ageRange          String                @map("age_range")
+  location          String
+  incomeLevel       String                @map("income_level")
+  selectedProblems  String[]              @map("selected_problems")
+  selectedPlatforms String[]              @map("selected_platforms")
+  monthlyBudget     Int                   @map("monthly_budget")
+  budgetBand        MarketingBudgetBand   @map("budget_band")
+  status            MarketingPlanStatus   @default(Draft)
+  channels          MarketingPlanChannel[]
+  tasks             MarketingActionTask[]
+  createdAt         DateTime              @default(now()) @map("created_at")
+  updatedAt         DateTime              @updatedAt @map("updated_at")
+
+  @@index([businessId, updatedAt])
+  @@map("marketing_plans")
+}
+
+model MarketingPlanChannel {
+  id              String                     @id @default(uuid()) @db.Uuid
+  planId          String                     @map("plan_id") @db.Uuid
+  plan            MarketingPlan              @relation(fields: [planId], references: [id], onDelete: Cascade)
+  channelKey      String                     @map("channel_key")
+  name            String
+  category        MarketingChannelCategory   @default(organic)
+  description     String                     @default("")
+  allocatedAmount Int                        @default(0) @map("allocated_amount")
+  sharePercent    Int                        @default(0) @map("share_percent")
+  setupCompleted  Boolean                    @default(false) @map("setup_completed")
+  setupProgress   Json                       @default("{}") @map("setup_progress")
+  isRecommended   Boolean                    @default(true) @map("is_recommended")
+  createdAt       DateTime                   @default(now()) @map("created_at")
+  updatedAt       DateTime                   @updatedAt @map("updated_at")
+
+  @@unique([planId, channelKey])
+  @@index([planId])
+  @@map("marketing_plan_channels")
+}
+
+model MarketingActionTask {
+  id          String        @id @default(uuid()) @db.Uuid
+  planId      String        @map("plan_id") @db.Uuid
+  plan        MarketingPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  channelKey  String        @map("channel_key")
+  weekIndex   Int           @map("week_index")
+  dayIndex    Int           @map("day_index")
+  title       String
+  description String        @default("")
+  budget      Int           @default(0)
+  completed   Boolean       @default(false)
+  createdAt   DateTime      @default(now()) @map("created_at")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  @@index([planId])
+  @@map("marketing_action_tasks")
+}
+
+model MarketingServiceProvider {
+  id            String   @id
+  name          String
+  tagline       String
+  initials      String
+  logoBg        String   @map("logo_bg")
+  categories    String[]
+  businessTypes String[] @map("business_types")
+  about         String
+  services      Json
+  contacts      Json
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@index([categories], type: Gin)
+  @@index([businessTypes], type: Gin)
+  @@map("marketing_service_providers")
 }
 
 model OnboardingProgress {
