@@ -4,6 +4,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import DownloadMenu from "@/components/downloads/DownloadMenu";
+import SaveButton from "@/components/financial-modelling/SaveButton";
 import Sidebar from "@/components/sidebar/Sidebar";
 import TopNavbar from "@/components/TopNavbar";
 import {
@@ -13,6 +15,7 @@ import {
   type SalesAssumption,
   type SalesNumbers,
 } from "@/lib/financialModellingApi";
+import type { DownloadTable } from "@/lib/downloads";
 import { errorMessage, listItems, needsLogin, type Item } from "@/lib/prodServsApi";
 
 const labelStyle = "text-[9px] text-gray-600";
@@ -21,6 +24,8 @@ const inputStyle =
 
 const money = (amount: number) =>
   amount.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const round = (amount: number) => Math.round(amount * 100) / 100;
 
 const perMonth = (numbers: SalesNumbers) => numbers.expectedMonthlySales * numbers.sellingPrice;
 
@@ -77,6 +82,42 @@ export default function PricingForm({ startItemId }: { startItemId?: string }) {
 
   const item = items?.find((one) => one.id === itemId);
 
+  function showError(problem: unknown) {
+    if (needsLogin(problem)) router.replace("/login");
+    else setError(errorMessage(problem));
+  }
+
+  // The saved numbers of every item, for the download
+  async function getTable(): Promise<DownloadTable> {
+    const rows = await listAssumptions();
+    return {
+      fileName: "pricing-and-sales",
+      title: "Pricing & Sales Projections",
+      headings: [
+        "ID",
+        "Name",
+        "Type",
+        "Selling Price (LKR)",
+        "Expected Monthly Sales",
+        "Monthly Growth (%)",
+        "Projection Period (months)",
+        "First Month Revenue (LKR)",
+        "Annual Revenue (LKR)",
+      ],
+      rows: rows.map((row) => [
+        row.item.code,
+        row.item.name,
+        row.item.type === "PRODUCT" ? "Product" : "Service",
+        row.sellingPrice,
+        row.expectedMonthlySales,
+        row.monthlyGrowthPercent,
+        row.projectionMonths,
+        round(perMonth(row)),
+        round(yearRevenue(row)),
+      ]),
+    };
+  }
+
   // Also used by Cancel, which puts the saved numbers back
   function showItem(id: string) {
     const chosen = items?.find((one) => one.id === id);
@@ -118,8 +159,7 @@ export default function PricingForm({ startItemId }: { startItemId?: string }) {
       );
       setSaved(true);
     } catch (problem) {
-      if (needsLogin(problem)) router.replace("/login");
-      else setError(errorMessage(problem));
+      showError(problem);
     } finally {
       setSaving(false);
     }
@@ -142,8 +182,13 @@ export default function PricingForm({ startItemId }: { startItemId?: string }) {
         <TopNavbar title="Financial Modelling" />
 
         <main className="min-h-screen bg-[#f0f4ec] px-5 py-6 text-gray-800">
-          <h1 className="text-[26px] font-bold text-[#1f4d36]">Pricing & Sales Projections</h1>
-          <p className="mt-1 text-[12px] text-gray-600">Understand your earning potential.</p>
+          <header className="flex items-start justify-between">
+            <div>
+              <h1 className="text-[26px] font-bold text-[#1f4d36]">Pricing & Sales Projections</h1>
+              <p className="mt-1 text-[12px] text-gray-600">Understand your earning potential.</p>
+            </div>
+            <DownloadMenu getTable={getTable} onError={showError} />
+          </header>
 
           {items === null ? (
             <p
@@ -258,7 +303,6 @@ export default function PricingForm({ startItemId }: { startItemId?: string }) {
 
                   <div className="flex items-center justify-end gap-3 text-[11px]">
                     {error && <p role="alert" className="mr-auto text-red-600">{error}</p>}
-                    {saved && <p role="status" className="mr-auto text-green-700">Saved</p>}
                     <button
                       type="button"
                       disabled={saving}
@@ -267,13 +311,7 @@ export default function PricingForm({ startItemId }: { startItemId?: string }) {
                     >
                       Cancel
                     </button>
-                    <button
-                      type="submit"
-                      disabled={saving}
-                      className="rounded-lg bg-[#1f5136] px-5 py-2.5 font-semibold text-white disabled:opacity-60"
-                    >
-                      {saving ? "Saving..." : "Save"}
-                    </button>
+                    <SaveButton saving={saving} saved={saved} />
                   </div>
                 </form>
               </section>
