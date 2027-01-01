@@ -14,6 +14,7 @@
     "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
     "test": "vitest run",
+    "test:organization": "vitest run --config vitest.organization.config.mts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy && prisma generate",
     "db:seed": "prisma db seed",
@@ -24,6 +25,7 @@
   "dependencies": {
     "@ai-sdk/google": "^4.0.146",
     "@ai-sdk/openai": "^4.0.141",
+    "@google/genai": "^3.12.0",
     "@langchain/textsplitters": "^1.0.2",
     "@nestjs/authentication": "^1.1.0",
     "@nestjs/common": "^12.7.3",

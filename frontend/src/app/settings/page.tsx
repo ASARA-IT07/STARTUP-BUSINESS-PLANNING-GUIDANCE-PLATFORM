@@ -8,9 +8,9 @@ import Sidebar from "@/components/sidebar/Sidebar";
 import TopNavbar from "@/components/TopNavbar-onboarding";
 import { Field } from "@/components/onboarding/auth";
 import { buildDashboard } from "@/lib/onboarding/dashboard";
-import { changeEmail, deleteAccount as removeAccount } from "@/lib/onboarding/account";
+import { deleteAccount as removeAccount, updateProfile } from "@/lib/onboarding/account";
 import { loadProgress } from "@/lib/onboarding/progress";
-import { loadUser, saveUser, type User } from "@/lib/onboarding/user";
+import { loadUser, type User } from "@/lib/onboarding/user";
 
 const noSubscribe = () => () => {};
 // The Questions tab only shows when frontend/.env.local turns it on (that file is never uploaded).
@@ -107,8 +107,10 @@ function ProfileTab({ user, onSaved }: { user: User; onSaved: (user: User) => vo
   const [saved, setSaved] = useState(false);
   const [formKey, setFormKey] = useState(0); // bumping it resets the form to the saved details
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [requestError, setRequestError] = useState("");
 
-  function handleSave(e: FormEvent<HTMLFormElement>) {
+  async function handleSave(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const text = (name: string) => String(form.get(name) ?? "").trim();
@@ -122,13 +124,6 @@ function ProfileTab({ user, onSaved }: { user: User; onSaved: (user: User) => vo
       return;
     }
 
-    // A new email moves the whole account (sign-in, answers, profile) to it.
-    if (!changeEmail(text("email"))) {
-      setErrors({ email: "Another account already uses this email." });
-      setSaved(false);
-      return;
-    }
-
     const next: User = {
       fullName: text("fullName"),
       businessName: text("businessName") || undefined,
@@ -136,9 +131,25 @@ function ProfileTab({ user, onSaved }: { user: User; onSaved: (user: User) => vo
       phone: text("phone") || undefined,
       region: text("region") || undefined,
     };
-    saveUser(next);
-    onSaved(next);
-    setSaved(true);
+    setSaving(true);
+    setRequestError("");
+    try {
+      const updated = await updateProfile(next);
+      if (!updated) {
+        setErrors({ email: "Another account already uses this email." });
+        setSaved(false);
+        return;
+      }
+      onSaved(updated);
+      setSaved(true);
+    } catch (error) {
+      setRequestError(
+        error instanceof Error ? error.message : "Could not save your profile.",
+      );
+      setSaved(false);
+    } finally {
+      setSaving(false);
+    }
   }
 
   function handleCancel() {
@@ -158,9 +169,19 @@ function ProfileTab({ user, onSaved }: { user: User; onSaved: (user: User) => vo
     URL.revokeObjectURL(url);
   }
 
-  function deleteAccount() {
-    removeAccount(); // removes the account, its answers and profile, and signs out
-    router.push("/start");
+  async function deleteAccount() {
+    setSaving(true);
+    setRequestError("");
+    try {
+      await removeAccount();
+      router.push("/start");
+    } catch (error) {
+      setRequestError(
+        error instanceof Error ? error.message : "Could not delete your account.",
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -173,6 +194,11 @@ function ProfileTab({ user, onSaved }: { user: User; onSaved: (user: User) => vo
         className="mt-3 rounded-xl bg-white px-10 py-7 shadow-sm"
         onChange={() => setSaved(false)}
       >
+        {requestError && (
+          <p className="mb-4 text-sm text-[#b3261e]" role="alert">
+            {requestError}
+          </p>
+        )}
         <div className="grid gap-x-6 gap-y-5 md:grid-cols-2">
           <Field label="Full name" name="fullName" type="text" placeholder="Kasun Perera" autoComplete="name"
             defaultValue={user.fullName} error={errors.fullName} />
@@ -189,12 +215,14 @@ function ProfileTab({ user, onSaved }: { user: User; onSaved: (user: User) => vo
         <div className="mt-6 flex items-center gap-3">
           <button
             type="submit"
-            className="rounded-md bg-[#335e48] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#2a4f3c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#335e48] focus-visible:ring-offset-2"
+            disabled={saving}
+            className="rounded-md bg-[#335e48] px-4 py-2 text-[13px] font-semibold text-white hover:bg-[#2a4f3c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#335e48] focus-visible:ring-offset-2 disabled:opacity-60"
           >
             Save changes
           </button>
           <button
             type="button"
+            disabled={saving}
             onClick={handleCancel}
             className="rounded-md border border-[#9aaea2] bg-white px-4 py-2 text-[13px] font-semibold text-[#2f5240] hover:bg-[#f2f8ee] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#335e48]"
           >
@@ -226,7 +254,7 @@ function ProfileTab({ user, onSaved }: { user: User; onSaved: (user: User) => vo
         </div>
       </div>
 
-      {confirmDelete && <DeleteDialog onConfirm={deleteAccount} onCancel={() => setConfirmDelete(false)} />}
+      {confirmDelete && <DeleteDialog onConfirm={() => void deleteAccount()} onCancel={() => setConfirmDelete(false)} />}
     </>
   );
 }

@@ -72,7 +72,11 @@ export function getActiveWorkspaceHref(pathname: string): string | undefined {
     return "/legal/overview";
   }
 
-  return workspaceNavigationItems.find((item) => item.href === pathname)?.href;
+  return workspaceNavigationItems.find(
+    (item) =>
+      item.href === pathname ||
+      (item.href !== "/" && pathname.startsWith(`${item.href}/`)),
+  )?.href;
 }
 
 export function getWorkspaceTitle(pathname: string): string {
@@ -81,7 +85,10 @@ export function getWorkspaceTitle(pathname: string): string {
   }
 
   return (
-    workspaceNavigationItems.find((item) => item.href === pathname)?.label ??
-    "Dashboard"
+    workspaceNavigationItems.find(
+      (item) =>
+        item.href === pathname ||
+        (item.href !== "/" && pathname.startsWith(`${item.href}/`)),
+    )?.label ?? "Dashboard"
   );
 }

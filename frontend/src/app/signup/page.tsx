@@ -34,6 +34,7 @@ export default function SignupPage() {
   const router = useRouter();
   const [errors, setErrors] = useState<SignupErrors>({});
   const [busy, setBusy] = useState(false);
+  const [requestError, setRequestError] = useState("");
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -43,17 +44,31 @@ export default function SignupPage() {
     if (Object.keys(found).length > 0) return;
 
     setBusy(true);
+    setRequestError("");
     const email = String(form.get("email")).trim();
-    const created = await createAccount(email, String(form.get("password")), {
-      fullName: String(form.get("fullName")).trim(),
-      businessName: String(form.get("businessName") ?? "").trim() || undefined,
-    });
-    setBusy(false);
+    let created = false;
+    let requestFailed = false;
+    try {
+      created = await createAccount(email, String(form.get("password")), {
+        fullName: String(form.get("fullName")).trim(),
+        businessName: String(form.get("businessName") ?? "").trim() || undefined,
+      });
+    } catch (error) {
+      requestFailed = true;
+      setRequestError(
+        error instanceof Error
+          ? error.message
+          : "Could not create your account. Try again.",
+      );
+    } finally {
+      setBusy(false);
+    }
 
-    if (!created) {
+    if (!created && !requestFailed) {
       setErrors({ email: "There's already an account with this email. Log in instead." });
       return;
     }
+    if (requestFailed) return;
     // Signed in as the new account, which starts with no answers: go to Question 1.
     router.push("/questions");
   }
@@ -70,6 +85,11 @@ export default function SignupPage() {
           <h1 className="mb-6 text-3xl font-semibold text-gray-900">Create your account</h1>
 
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
+            {requestError && (
+              <div role="alert" className="rounded-md border border-[#f1c4bf] bg-[#fbebe9] px-4 py-3 text-sm text-[#b3261e]">
+                {requestError}
+              </div>
+            )}
             <Field
               label="Full name"
               name="fullName"
