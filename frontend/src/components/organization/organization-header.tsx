@@ -1,6 +1,8 @@
+
 "use client";
 
 import { TopNavbar } from "@/components/layout/top-navbar";
+import "./organization-header.css";
 
 type OrganizationHeaderProps = {
   title?: string;
@@ -22,7 +24,7 @@ export function OrganizationHeader({
   searchPlaceholder = "Search roles, people, and equipment",
 }: OrganizationHeaderProps) {
   return (
-    <div className="sticky top-0 z-20 lg:ml-[260px]">
+    <div className="organization-header sticky top-0 z-20">
       <TopNavbar
         title={title}
         searchPlaceholder={searchPlaceholder}

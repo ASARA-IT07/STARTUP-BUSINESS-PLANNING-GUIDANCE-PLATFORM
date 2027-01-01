@@ -13,7 +13,7 @@ import {
 } from "./add-team-member-dialog";
 import { useOrganizationData } from "./use-organization-data";
 import { OrganizationHeader } from "./organization-header";
-import { OrganizationSidebar } from "./organization-sidebar";
+import { OrganizationPageShell } from "./organization-page-shell";
 import { RolesTable } from "./roles-table";
 import type { Role, TeamMember } from "./organization-types";
 
@@ -112,11 +112,10 @@ export default function OrganizationOverview() {
   }
 
   return (
-    <div className="min-h-screen bg-[#e5ebdf] text-[#223f30]">
-      <OrganizationSidebar
-        isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
-      />
+    <OrganizationPageShell
+      isSidebarOpen={isSidebarOpen}
+      onSidebarClose={() => setIsSidebarOpen(false)}
+    >
       <OrganizationHeader
         isMenuOpen={isSidebarOpen}
         onMenuClick={() => setIsSidebarOpen((open) => !open)}
@@ -125,7 +124,7 @@ export default function OrganizationOverview() {
         searchPlaceholder="Search roles and team"
         search={search}
       />
-      <main className="ml-0 min-w-0 px-4 pb-8 pt-4 lg:ml-[260px] lg:px-5 lg:pt-5">
+      <main className="min-w-0 px-4 pb-8 pt-4 lg:px-5 lg:pt-5">
         <div className="mx-auto max-w-[1192px]">
           <RolesTable
             members={members}
@@ -186,7 +185,7 @@ export default function OrganizationOverview() {
           {notice}
         </div>
       )}
-    </div>
+    </OrganizationPageShell>
   );
 }
 
