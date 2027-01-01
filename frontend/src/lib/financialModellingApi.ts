@@ -55,6 +55,26 @@ export const saveMonth = (
 export const deleteMonth = (itemId: string, month: string) =>
   backendRequest<void>(`/monthly-sales/${itemId}/${month}`, { method: "DELETE" });
 
+// A regular monthly cost of the whole business, such as rent
+export type Expense = { id: string; name: string; monthlyAmount: number };
+
+export const listExpenses = () => backendRequest<Expense[]>("/expenses");
+
+export const createExpense = (expense: Omit<Expense, "id">) =>
+  backendRequest<Expense>("/expenses", { method: "POST", body: JSON.stringify(expense) });
+
+export const updateExpense = (id: string, expense: Omit<Expense, "id">) =>
+  backendRequest<Expense>(`/expenses/${id}`, { method: "PATCH", body: JSON.stringify(expense) });
+
+export const deleteExpense = (id: string) =>
+  backendRequest<void>(`/expenses/${id}`, { method: "DELETE" });
+
+// The whole business in one month: every item's sales, and every expense
+export type BusinessMonth = { month: number; revenue: number; expenses: number; profit: number };
+
+/** Empty until at least one item has saved pricing. */
+export const getBusinessProjection = () => backendRequest<BusinessMonth[]>("/sales-projections");
+
 /** This month in Sri Lanka, like "2027-01". */
 export const currentMonth = () =>
   new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Colombo" }).slice(0, 7);
