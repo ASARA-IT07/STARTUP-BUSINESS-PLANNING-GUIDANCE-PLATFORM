@@ -39,11 +39,8 @@ import { OrganizationModule } from "./organization/organization.module.js";
     LegalModule,
     MarketingModule,
     ProdServsModule,
- feature/financial-modelling-api
     FinancialModellingModule,
-
     OrganizationModule,
- main
   ],
   providers: [
     // Checks request bodies against their Zod schema (@Body({ schema })): a bad
