@@ -5,6 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import DownloadMenu from "@/components/downloads/DownloadMenu";
+import MonthlyExpenses from "@/components/financial-modelling/MonthlyExpenses";
 import SaveButton from "@/components/financial-modelling/SaveButton";
 import Sidebar from "@/components/sidebar/Sidebar";
 import TopNavbar from "@/components/TopNavbar";
@@ -361,6 +362,9 @@ export default function PricingForm({ startItemId }: { startItemId?: string }) {
               </section>
             </div>
           )}
+
+          {/* Loads again after Save, because the profit depends on the saved pricing */}
+          {items && <MonthlyExpenses savedPricing={assumptions} />}
         </main>
       </div>
     </div>
