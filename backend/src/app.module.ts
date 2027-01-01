@@ -6,11 +6,14 @@ import { AuthModule } from "./auth/auth.module.js";
 import { ConfigModule, ENV } from "./config/config.module.js";
 import type { Env } from "./config/env.js";
 import { DatabaseModule } from "./database/database.module.js";
+import { FinancialModellingModule } from "./financial-modelling/financial-modelling.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { LegalModule } from "./legal/legal.module.js";
 import { MeModule } from "./me/me.module.js";
 import { OnboardingModule } from "./onboarding/onboarding.module.js";
 import { MarketingModule } from "./marketing/marketing.module.js";
+import { ProdServsModule } from "./prod-servs/prod-servs.module.js";
+import { OrganizationModule } from "./organization/organization.module.js";
 
 // Every route needs a valid sign-in token unless it is marked @Public()
 // (src/auth/public.decorator.ts).
@@ -35,6 +38,12 @@ import { MarketingModule } from "./marketing/marketing.module.js";
     HealthModule,
     LegalModule,
     MarketingModule,
+    ProdServsModule,
+ feature/financial-modelling-api
+    FinancialModellingModule,
+
+    OrganizationModule,
+ main
   ],
   providers: [
     // Checks request bodies against their Zod schema (@Body({ schema })): a bad

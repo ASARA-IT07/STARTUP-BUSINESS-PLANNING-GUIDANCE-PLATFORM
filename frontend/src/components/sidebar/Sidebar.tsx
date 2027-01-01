@@ -73,7 +73,7 @@ export default function Sidebar({
       ? "Settings"
       : pathname === "/tasks"
       ? "Tasks"
-      : pathname === "/organization"
+      : pathname?.startsWith("/organization")
       ? "Organization"
       : undefined);
 
