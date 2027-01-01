@@ -104,15 +104,18 @@ function toItem(row: ItemRow) {
     stockQuantity: row.stockQuantity,
     lowStockLevel: row.lowStockLevel,
     unit: row.unit,
-    status: stockStatus(row.stockQuantity, row.lowStockLevel),
+    status: stockStatus(row),
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
   };
 }
 
-function stockStatus(stock: number, lowStockLevel: number) {
-  if (stock === 0) return "Out of Stock";
-  return stock <= lowStockLevel ? "Low Stock" : "Active";
+function stockStatus({ type, stockQuantity, lowStockLevel }: ItemRow) {
+  // A service with no alert level uses no materials (tutoring, for example), so
+  // it cannot run out.
+  if (type === "SERVICE" && lowStockLevel === 0) return "Active";
+  if (stockQuantity === 0) return "Out of Stock";
+  return stockQuantity <= lowStockLevel ? "Low Stock" : "Active";
 }
 
 // Turns a database error into a message the page can show.
