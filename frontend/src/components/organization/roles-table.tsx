@@ -1,14 +1,23 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { OrganizationTabs } from "./organization-tabs";
+import { organizationApi } from "./organization-api";
+import {
+  applySkillMatchSuggestions,
+  findMissingRequiredSkills,
+  validateSkillMatchResponse,
+} from "./organization-skill-matching";
 import type { Role, TeamMember } from "./organization-types";
 import {
   WORKLOAD_OVERLOAD_THRESHOLD,
   WORKLOAD_PROGRESS_MAX_WIDTH,
 } from "./organization-constants";
 
+const EMPTY_SKILLS: string[] = [];
+
 type RolesTableProps = {
+  businessId: string | null;
   members: TeamMember[];
   roles: Role[];
   search: string;
@@ -46,6 +55,7 @@ function MatchBadge({
 }
 
 export function RolesTable({
+  businessId,
   members,
   roles,
   search,
@@ -185,6 +195,7 @@ export function RolesTable({
             search={search}
           />
           <AssignmentPanel
+            businessId={businessId}
             members={members}
             onAssignRole={onAssignRole}
             roles={roles}
@@ -297,11 +308,13 @@ function WorkloadPanel({
 }
 
 function AssignmentPanel({
+  businessId,
   members,
   roles,
   saving,
   onAssignRole,
 }: {
+  businessId: string | null;
   members: TeamMember[];
   roles: Role[];
   saving: boolean;
@@ -312,17 +325,104 @@ function AssignmentPanel({
   const selectedRole = roles.find((role) => role.id === roleId) ?? roles[0];
   const selectedMember =
     members.find((member) => member.id === memberId) ?? members[0];
-  const requiredSkills =
-    selectedRole?.requiredSkills ?? [];
-  const missingSkills =
-    selectedMember === undefined
-      ? requiredSkills
-      : requiredSkills.filter(
-          (skill) =>
-            !selectedMember.skills.some(
-              (memberSkill) => memberSkill.toLowerCase() === skill.toLowerCase(),
-            ),
-        );
+  const selectedRoleId = selectedRole?.id;
+  const selectedMemberId = selectedMember?.id;
+  const requiredSkills = selectedRole?.requiredSkills ?? EMPTY_SKILLS;
+  const selectedMemberSkills = selectedMember?.skills ?? EMPTY_SKILLS;
+  const deterministicMissingSkills = useMemo(
+    () => findMissingRequiredSkills(requiredSkills, selectedMemberSkills),
+    [requiredSkills, selectedMemberSkills],
+  );
+  const memberSkillsSnapshot = JSON.stringify(
+    [...selectedMemberSkills].map((skill) => skill.trim()).sort(),
+  );
+  const requiredSkillsSnapshot = JSON.stringify(
+    [...requiredSkills].map((skill) => skill.trim()).sort(),
+  );
+  const skillMatchKey = JSON.stringify([
+    businessId,
+    selectedRoleId,
+    selectedMemberId,
+    memberSkillsSnapshot,
+    requiredSkillsSnapshot,
+  ]);
+  const shouldRequestSkillMatches =
+    Boolean(businessId && selectedRoleId && selectedMemberId) &&
+    deterministicMissingSkills.length > 0;
+  const [skillMatchResult, setSkillMatchResult] = useState<{
+    key: string;
+    suggestions: ReturnType<typeof validateSkillMatchResponse>;
+    error: string | null;
+  } | null>(null);
+  const currentSkillMatchResult =
+    skillMatchResult?.key === skillMatchKey ? skillMatchResult : null;
+  const skillMatchSuggestions =
+    currentSkillMatchResult?.suggestions ?? [];
+  const skillMatchError = currentSkillMatchResult?.error ?? null;
+  const isCheckingSkillMatches =
+    shouldRequestSkillMatches && currentSkillMatchResult === null;
+
+  useEffect(() => {
+    if (
+      !businessId ||
+      !selectedRoleId ||
+      !selectedMemberId ||
+      !shouldRequestSkillMatches
+    ) {
+      return;
+    }
+
+    const controller = new AbortController();
+    let current = true;
+    organizationApi
+      .matchRoleSkills(
+        businessId,
+        selectedRoleId,
+        selectedMemberId,
+        controller.signal,
+      )
+      .then((response) => {
+        if (!current) return;
+        setSkillMatchResult({
+          key: skillMatchKey,
+          suggestions: validateSkillMatchResponse(
+            response,
+            selectedMemberSkills,
+            deterministicMissingSkills,
+          ),
+          error: null,
+        });
+      })
+      .catch((error: unknown) => {
+        if (!current || controller.signal.aborted) return;
+        setSkillMatchResult({
+          key: skillMatchKey,
+          suggestions: [],
+          error:
+            error instanceof Error
+            ? error.message
+            : "The skill-match request failed.",
+        });
+      });
+
+    return () => {
+      current = false;
+      controller.abort();
+    };
+  }, [
+    businessId,
+    selectedRoleId,
+    selectedMemberId,
+    shouldRequestSkillMatches,
+    skillMatchKey,
+    selectedMemberSkills,
+    deterministicMissingSkills,
+  ]);
+
+  const missingSkills = applySkillMatchSuggestions(
+    deterministicMissingSkills,
+    skillMatchSuggestions,
+  );
 
   return (
     <section className="rounded-[12px] bg-white p-4 shadow-[0_1px_3px_rgba(0,0,0,0.1)]">
@@ -373,6 +473,17 @@ function AssignmentPanel({
               ? "All required skills are covered."
               : `Missing skills: ${missingSkills.join(", ")}.`}
           </div>
+          {isCheckingSkillMatches && (
+            <p aria-live="polite" className="mt-2 text-xs text-[#61776a]">
+              Checking for equivalent skill names…
+            </p>
+          )}
+          {skillMatchError && (
+            <p className="mt-2 text-xs text-[#8b1d1d]" role="status">
+              AI matching is unavailable; showing exact skill matches.{" "}
+              {skillMatchError}
+            </p>
+          )}
           <p className="mt-2 text-xs leading-5 text-[#61776a]">
             Current workload: {selectedMember?.workload ?? 0}%. Role hours have
             not been estimated.

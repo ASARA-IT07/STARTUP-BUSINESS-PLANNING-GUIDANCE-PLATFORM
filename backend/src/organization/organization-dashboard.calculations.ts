@@ -12,6 +12,7 @@ import type {
   TeamMemberRecord,
   TeamMemberView,
 } from './organization.types.js';
+import type { SkillMatchSuggestion } from './gemini-skill-matching.service.js';
 
 const rolePriorityRank: Record<RolePriority, number> = {
   Urgent: 0,
@@ -21,6 +22,16 @@ const rolePriorityRank: Record<RolePriority, number> = {
 
 function normalizeSkillName(value: string): string {
   return value.trim().toLowerCase();
+}
+
+export function findMissingRequiredSkills(
+  requiredSkills: string[],
+  memberSkills: string[],
+): string[] {
+  const available = new Set(memberSkills.map(normalizeSkillName));
+  return requiredSkills.filter(
+    (skill) => !available.has(normalizeSkillName(skill)),
+  );
 }
 
 export function buildTeamMemberViews(
@@ -43,20 +54,37 @@ export function buildTeamMemberViews(
   }));
 }
 
-export function buildRoleViews(roles: RoleRecord[]): RoleView[] {
+export function buildRoleViews(
+  roles: RoleRecord[],
+  semanticMatchesByRole: ReadonlyMap<string, SkillMatchSuggestion[]> =
+    new Map(),
+): RoleView[] {
   return roles.map((role) => {
-    const required = new Set(role.requiredSkills.map(normalizeSkillName));
-    const memberSkills = new Set(
+    const deterministicMissingSkills = findMissingRequiredSkills(
+      role.requiredSkills,
+      role.assignedMemberSkills,
+    );
+    const availableMemberSkills = new Set(
       role.assignedMemberSkills.map(normalizeSkillName),
     );
-    const missingSkills = [...required]
-      .filter((skill) => !memberSkills.has(skill))
-      .map(
-        (skill) =>
-          role.requiredSkills.find(
-            (name) => normalizeSkillName(name) === skill,
-          ) ?? skill,
-      );
+    const matchedRequiredSkills = new Set(
+      (semanticMatchesByRole.get(role.id) ?? [])
+        .filter(
+          (suggestion) =>
+            availableMemberSkills.has(
+              normalizeSkillName(suggestion.memberSkill),
+            ) &&
+            deterministicMissingSkills.some(
+              (skill) =>
+                normalizeSkillName(skill) ===
+                normalizeSkillName(suggestion.requiredSkill),
+            ),
+        )
+        .map((suggestion) => normalizeSkillName(suggestion.requiredSkill)),
+    );
+    const missingSkills = deterministicMissingSkills.filter(
+      (skill) => !matchedRequiredSkills.has(normalizeSkillName(skill)),
+    );
     const unassigned = role.assignedMemberId === null;
     const match = unassigned
       ? 'Gap'
