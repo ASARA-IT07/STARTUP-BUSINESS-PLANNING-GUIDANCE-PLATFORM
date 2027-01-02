@@ -2,6 +2,7 @@
 
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { MOCK_DATA } from "@/legal/config/features";
 import { DemoRibbon } from "@/legal/components/legal/DemoRibbon";
 import { Button } from "@/legal/components/ui/Button";
 import { Card } from "@/legal/components/ui/Card";
@@ -119,7 +120,7 @@ export function Workspace({
         actions={<DemoRibbon />}
       />
       <p className="text-sm text-muted">
-        {process.env.NEXT_PUBLIC_LEGAL_API_MODE === "http"
+        {!MOCK_DATA
           ? "Answers come from published sources. Check the source before you act."
           : "This demo assistant matches words against published demo sources. It is not an AI model yet."}
       </p>
@@ -215,7 +216,9 @@ export function Workspace({
           <Card title="Your business">
             <p className="text-sm font-semibold">{business.name}</p>
             <p className="text-xs text-muted">
-              {business.type} · {business.location} · {business.stage}
+              {[business.type, business.location, business.stage]
+                .filter(Boolean)
+                .join(" · ")}
             </p>
             {checklist.data && (
               <p className="mt-2 text-sm">

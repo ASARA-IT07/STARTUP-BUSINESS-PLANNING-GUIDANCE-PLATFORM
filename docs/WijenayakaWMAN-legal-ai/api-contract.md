@@ -40,11 +40,13 @@ Owned by the Business Profile module. Legal only reads it.
 |---|---|
 | `businessId` | text, never changes |
 | `name` | text |
-| `type` | from a fixed list; the values are placeholders (`Food retail`, `Services`, `Other`) until the sample JSON |
-| `location`, `stage` | text |
+| `type` | from a fixed list; the values are placeholders (`Food retail`, `Services`, `Other`) until the sample JSON; `null` when not answered |
+| `location`, `stage` | text, or `null` when not answered |
 | `classification` | object, below |
 
 `classification`: `sells` (`products`, `services` or `both`), `revenueModel` (text), `employeeCount` (number), `handlesFood`, `handlesAlcohol`, `importsExports`, `handlesCustomerData` (yes/no). Any of them may be empty (`null`). A rule that needs an empty one gives "Applicability unknown".
+
+For a real account (since 1 January 2027) the name and location come from the account, and the rest from the questionnaire answers: `backend/src/legal/business/business-answers.ts`. An answer that does not settle a field leaves it `null`; nothing is guessed. `registeredOn` has no question yet, so real accounts get no statutory deadlines.
 
 | Endpoint | Who |
 |---|---|

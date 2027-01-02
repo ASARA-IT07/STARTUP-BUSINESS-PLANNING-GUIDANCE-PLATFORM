@@ -18,8 +18,9 @@ export function businessFacts({
   stage,
   classification,
 }: BusinessSummary): Facts {
-  const facts: Facts = { businessType: type, location, stage };
-  for (const [fact, value] of Object.entries(classification)) {
+  const facts: Facts = {};
+  const known = { businessType: type, location, stage, ...classification };
+  for (const [fact, value] of Object.entries(known)) {
     if (value === null || value === "") continue;
     facts[fact] =
       typeof value === "boolean" ? (value ? "yes" : "no") : String(value);

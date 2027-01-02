@@ -1,3 +1,4 @@
+import type { AccountService } from "@/legal/services/account.service";
 import type { ActionService } from "@/legal/services/action.service";
 import type { AssistantService } from "@/legal/services/assistant.service";
 import type { BusinessService } from "@/legal/services/business.service";
@@ -9,6 +10,7 @@ import type { RequirementService } from "@/legal/services/requirement.service";
 import type { ReviewService } from "@/legal/services/review.service";
 
 export interface Services {
+  account: AccountService;
   review: ReviewService;
   curator: CuratorService;
   business: BusinessService;

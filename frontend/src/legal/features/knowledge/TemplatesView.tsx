@@ -26,7 +26,11 @@ export function TemplatesView() {
       </p>
       <PageHeader
         title="Document templates"
-        description={`Approved templates for ${business.type} businesses.`}
+        description={
+          business.type
+            ? `Approved templates for ${business.type} businesses.`
+            : "Approved templates for your kind of business."
+        }
         actions={<DemoRibbon />}
       />
       <Disclaimer />
@@ -35,7 +39,11 @@ export function TemplatesView() {
           rows.length === 0 ? (
             <EmptyState
               title="No templates yet"
-              message="None are approved for this type of business."
+              message={
+                business.type
+                  ? "None are approved for this type of business."
+                  : "Answer the questions about your business first, so the right templates can be found."
+              }
             />
           ) : (
             <Card>

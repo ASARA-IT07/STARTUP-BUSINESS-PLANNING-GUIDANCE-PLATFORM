@@ -51,9 +51,9 @@ To run the browser tests in an installed Edge: `$env:E2E_CHANNEL = "msedge"; npm
 ## Settings (`.env.local`)
 | Name | Values | Meaning |
 |---|---|---|
-| `NEXT_PUBLIC_LEGAL_API_MODE` | `mock` (default), `http` | Where data comes from |
+| `NEXT_PUBLIC_LEGAL_API_MODE` | read by the test builds only | `http`: the real server; anything else: built-in sample data. A normal build always uses the server, so a new account starts empty |
 
-In development, **Test settings** also changes roles, person, business and demo answers. It is not part of a production build, and a normal production build ignores the stored test values (`legal.dev.*`), so everyone is a Business owner there. To try other roles, use `npm run dev`. It is not security.
+Everyone signs in on the one login page (`/login`). The account's role decides what opens: an owner sees their own business, a content curator the curation area, an administrator the review area. To make a registered account a content curator or administrator, run in `backend`: `npx tsx src/legal/auth/set-role.ts someone@example.com CURATOR` (or `ADMIN`, `OWNER`). Nobody can choose a role at sign-up. The stored test values (`legal.dev.*`) are read only by the unit tests and by the browser tests' own build (`NEXT_PUBLIC_LEGAL_TEST_BUILD=on`).
 
 The browser tests build with `NEXT_PUBLIC_LEGAL_TEST_BUILD=on`, which obeys those values, into `.next-legal-test` (with `tsconfig.legal-test.json`). Never set it for a real deployment.
 
@@ -102,13 +102,13 @@ Code: `src/legal/assistant`. Publishing and archiving update `KnowledgeChunk` in
 Real models are in `ai-models.ts` (Vercel AI SDK), chosen by `LLM_PROVIDER`. `retrieve` merges word search and pgvector search. `IndexQueue` (BullMQ) adds embeddings after publishing. Vectors are 768 long; changing the embedding model re-indexes at the next start.
 
 ## Connecting the two (B9a)
-In `frontend/.env.local` set `NEXT_PUBLIC_LEGAL_API_MODE=http` and, if the server is elsewhere, `NEXT_PUBLIC_LEGAL_API_URL` (default `http://127.0.0.1:4000`). The real calls are in `src/services/http`. Sign-in is a stand-in: `client.ts` picks a test token from the role and person in Test settings.
+Legal always uses the backend. If the server is elsewhere, set `NEXT_PUBLIC_LEGAL_API_URL` (default: `NEXT_PUBLIC_ASARA_API_URL`, then `http://127.0.0.1:4000`). It must be the same server that handles the login. Legal's calls are in `src/legal/services/http` and send the token from the login page. The questionnaire still keeps its answers only in the browser, so `services/http/account.ts` copies them to `/api/onboarding/progress` when an owner opens Legal. Remove `shareAnswers()` once the questionnaire saves there itself.
 
 ## Browser tests against the real server (B9b)
 With Docker Desktop running, in `frontend`: `npm run test:legal:e2e:real` (installed Edge: set `$env:E2E_CHANNEL = "msedge"` first). It rebuilds the database `legal_e2e` (`backend/scripts/e2e-server.ts`), starts its own servers on ports 4103 and 3104 with the demo AI on, and runs `e2e-real/workflows.spec.ts` one test at a time. Your database is not touched. Do not run it at the same time as `npm run test:e2e`: both build into `.next-test`.
 
 ## Docker demo (B9c)
-`backend/docker-compose.demo.yml` runs PostgreSQL, Redis, the backend and the frontend on ports 3200 and 4200, this PC only, with its own database. The backend applies migrations and adds demo rows at each start. The frontend is built with `NEXT_PUBLIC_DEMO_SIGN_IN=on`, which shows `DemoSignIn` and reads only the stored role, person and business. Never set it outside the demo. Rebuild with `up --build` after a code change.
+`backend/docker-compose.demo.yml` runs PostgreSQL, Redis, the backend and the frontend on ports 3200 and 4200, this PC only, with its own database. The backend applies migrations and adds demo rows at each start. Sign in at `/login`. **Not working yet:** the login page calls port 4000, because `NEXT_PUBLIC_ASARA_API_URL` is not set in `frontend/Dockerfile.legal`. Rebuild with `up --build` after a code change.
 Optional, set in the terminal before starting (your `.env` is deliberately not used): `DEMO_LLM_PROVIDER=gemini` with `DEMO_GEMINI_API_KEY`.
 
 ## For the backend

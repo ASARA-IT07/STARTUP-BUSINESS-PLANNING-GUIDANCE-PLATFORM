@@ -2,18 +2,23 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
-import { getSession } from "@/lib/onboarding/session";
+import { getAccessToken, getSession } from "@/lib/onboarding/session";
+import { TEST_VALUES } from "@/legal/config/features";
 import { LoadingSkeleton } from "@/legal/components/ui/states";
 
 const ACCOUNT_KEY = "legal.account";
 
+// The login keeps its token per tab, so a new tab has an email but no token yet.
+const signedInAs = () =>
+  TEST_VALUES || getAccessToken() ? getSession() : null;
+
 function subscribe(listener: () => void) {
-  // Signing in or out in another tab.
+  // Signing in or out in another tab, or the server refusing the login.
   window.addEventListener("storage", listener);
   return () => window.removeEventListener("storage", listener);
 }
 
-// What the last account left in this tab (test role, demo answers) is not for the next one.
+// What the last account left in this tab (test role, button position) is not for the next one.
 function forgetOtherAccount(email: string) {
   try {
     const last = window.sessionStorage.getItem(ACCOUNT_KEY);
@@ -39,7 +44,7 @@ export function AccountGate({
   // undefined: not known yet, because the server cannot see the browser's storage.
   const email = useSyncExternalStore<string | null | undefined>(
     subscribe,
-    getSession,
+    signedInAs,
     () => undefined,
   );
 

@@ -5,7 +5,7 @@ import { DemoRibbon } from "@/legal/components/legal/DemoRibbon";
 import { Disclaimer } from "@/legal/components/legal/Disclaimer";
 import { RequirementCard } from "@/legal/components/legal/RequirementCard";
 import { Button } from "@/legal/components/ui/Button";
-import { FilterChips, SearchInput, Select } from "@/legal/components/ui/fields";
+import { FilterChips, Select } from "@/legal/components/ui/fields";
 import { PageHeader } from "@/legal/components/ui/layout";
 import { ProgressBar } from "@/legal/components/ui/Progress";
 import { QueryState } from "@/legal/components/ui/QueryState";
@@ -42,7 +42,6 @@ function List({
 }
 
 function Checklist({ entries }: { entries: ChecklistEntry[] }) {
-  const [query, setQuery] = useState("");
   const [category, setCategory] = useState(ALL);
   const [status, setStatus] = useState(ALL);
   if (entries.length === 0) {
@@ -56,7 +55,7 @@ function Checklist({ entries }: { entries: ChecklistEntry[] }) {
 
   const total = progress(entries);
   const { unknown, groups } = groupEntries(
-    filterEntries(entries, { query, category, status }),
+    filterEntries(entries, { category, status }),
   );
   const statuses = [ALL, ...new Set(entries.map((e) => e.item.status))];
 
@@ -73,12 +72,7 @@ function Checklist({ entries }: { entries: ChecklistEntry[] }) {
           value={category}
           onChange={setCategory}
         />
-        <div className="grid gap-3 sm:grid-cols-2">
-          <SearchInput
-            label="Search requirements"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
+        <div className="sm:max-w-xs">
           <Select
             label="Status"
             value={status}
@@ -91,10 +85,7 @@ function Checklist({ entries }: { entries: ChecklistEntry[] }) {
         </div>
       </div>
       {groups.length === 0 && unknown.length === 0 && (
-        <EmptyState
-          title="No matches"
-          message="Try a different search or filter."
-        />
+        <EmptyState title="No matches" message="Try a different filter." />
       )}
       {groups.map((group) => (
         <List

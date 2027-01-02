@@ -12,7 +12,7 @@ cd C:\Users\TUF\Asara\backend
 docker compose -f docker-compose.demo.yml up --build -d --wait
 ```
 
-Open `http://localhost:3200/legal`. The first start takes several minutes while it downloads and builds. Choose who you are under **Demo sign-in** at the top: there are no passwords, and it is not real security.
+Open `http://localhost:3200/login`. The first start takes several minutes while it downloads and builds. Everyone signs in on the one login page (`/login`). The account's role decides what opens: an owner sees their own business, a content curator the curation area, an administrator the review area. To make a registered account a content curator or administrator, run in `backend`: `npx tsx src/legal/auth/set-role.ts someone@example.com CURATOR` (or `ADMIN`, `OWNER`). Nobody can choose a role at sign-up.
 
 - Stop it: `docker compose -f docker-compose.demo.yml down`
 - Start again from clean demo data: add `-v` to `down` (this deletes what you entered in the demo).
@@ -49,15 +49,11 @@ A **Guidance updated** label means the cited wording or the evidence asked for h
 - Say hello or thank you and it replies straight away, without searching.
 - The **⋯** button beside a conversation pins, renames, archives or deletes it. **Delete cannot be undone** and also removes any report on its answers.
 
-### Settings
-**Settings** at the bottom of the menu is saved in your browser only:
-- **Appearance:** Light, Dark, or System (follows your device).
-- **Text size:** Normal or Large.
-- **Reduce motion:** turns off movement and fading.
-- **Notifications:** a preview. The choice is saved but changes nothing yet.
-- **Account:** shows the demo person and role. Real sign-in comes later.
+### First steps
+The Legal overview lists six steps for a new owner. Each one is ticked when you have saved something for it, and the list goes away when all are done.
 
-Dashboard, Tasks, the other team pages and Log out do nothing yet.
+### Settings
+Legal has no settings of its own. Use **Settings** in the menu for your profile.
 
 ## Content curators
 The official file must be a PDF. Each new version needs its own.

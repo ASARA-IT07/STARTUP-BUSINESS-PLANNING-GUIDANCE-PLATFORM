@@ -7,7 +7,6 @@ import { Select } from "@/legal/components/ui/fields";
 import { PageHeader } from "@/legal/components/ui/layout";
 import { QueryState } from "@/legal/components/ui/QueryState";
 import { EmptyState } from "@/legal/components/ui/states";
-import { USERS } from "@/legal/config/features";
 import { useAudit } from "@/legal/features/review/queries";
 import { ROLE_LABELS } from "@/legal/types/auth";
 import type { AuditEntry } from "@/legal/types/review";
@@ -20,7 +19,11 @@ const RECORDS: Record<AuditEntry["entityType"], string> = {
   requirement: "Requirement",
   action: "Action",
 };
-const person = (id: string) => USERS.find((u) => u.value === id)?.label ?? id;
+
+// A real account's id is long and says nothing, so its start is enough to tell two apart.
+const person = ({ actorId, actorName }: AuditEntry) =>
+  actorName ??
+  (/^[0-9a-f]{8}-/.test(actorId) ? `Account ${actorId.slice(0, 8)}` : actorId);
 
 function Log({ rows }: { rows: AuditEntry[] }) {
   const [actor, setActor] = useState(ALL);
@@ -44,7 +47,7 @@ function Log({ rows }: { rows: AuditEntry[] }) {
           value={actor}
           options={options(
             rows.map((r) => r.actorId),
-            person,
+            (id) => person(rows.find((r) => r.actorId === id)!),
           )}
           onChange={(event) => setActor(event.target.value)}
         />
@@ -81,7 +84,7 @@ function Log({ rows }: { rows: AuditEntry[] }) {
             },
             {
               header: "Who",
-              render: (r) => `${person(r.actorId)} (${ROLE_LABELS[r.role]})`,
+              render: (r) => `${person(r)} (${ROLE_LABELS[r.role]})`,
             },
             { header: "Action", render: (r) => r.action },
             {

@@ -1,6 +1,22 @@
 # Legal module progress
 
-Last updated: 26 December 2026. Branch: `feature/legal-srs-roles` (pushed; PR #22 is open against `main`).
+Last updated: 1 January 2027.
+
+## Legal follows the login (1 January 2027)
+Only Legal's own folders changed. Nothing is pushed yet.
+- **Roles and data:** Legal asks the server for the signed-in account's role (`GET /api/legal/me`) and business. Owners, content curators and administrators each open their own area. A new account starts empty. The published legal content is still fictional and labelled "Demo data" (D12).
+- **Business details** come from the questionnaire answers (`backend/src/legal/business/business-answers.ts`). An answer that is missing stays unknown.
+- **Removed:** the Legal settings page with its dark theme and text size, the "Legal test sign-in" bar and the test settings panel.
+- **Look:** one text scale (13 to 28 px), one colour set, one sub-navigation (`SubNav.tsx`), and the team's top bar look.
+- **Search** stays in the knowledge base, the curator's sources and the conversations. The checklist and evidence pages use their filters.
+- **First steps:** the overview guides an owner through six steps, ticked from what they have saved.
+- **Audit log** shows the names of curators and administrators. Owners are not named.
+- **Roles for accounts:** `npx tsx src/legal/auth/set-role.ts <email> CURATOR` in `backend`.
+
+Needs a shared file, so not done:
+- After login everyone goes to the questionnaire, also curators and administrators, who must then open `/legal` themselves (`frontend/src/app/login/page.tsx`).
+- The Docker demo's login calls the wrong port (`frontend/Dockerfile.legal` does not set `NEXT_PUBLIC_ASARA_API_URL`).
+- `frontend/.env.example`, `frontend/Dockerfile.legal` and `frontend/playwright.legal-real.config.ts` still name `NEXT_PUBLIC_LEGAL_DEMO_SIGN_IN`, which does nothing now.
 
 ## Move into the shared frontend (26 December 2026)
 - The team lead agreed that Akila moves the real Legal pages into `frontend/`. Done (PR #23, with gap fixes in PR #25). The old `legal-frontend/` folder was then removed (see `git log`).

@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell, Menu, SlidersHorizontal, User } from "lucide-react";
+import { Bell, Menu, User } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useToast } from "@/legal/components/ui/Toast";
@@ -10,7 +10,7 @@ import { reminderDue } from "@/legal/features/deadlines/rules";
 import { todayIso } from "@/legal/lib/dates";
 
 const ROUND =
-  "flex size-12 shrink-0 items-center justify-center rounded-full bg-brand-soft text-white shadow-round transition hover:bg-brand-text";
+  "flex size-10 shrink-0 items-center justify-center rounded-full border-[1.5px] border-accent-border bg-accent text-ink shadow-round transition hover:bg-accent-hover";
 
 // Reminders are the owner's, so other roles see no count.
 function NotificationBell() {
@@ -47,19 +47,20 @@ function NotificationBell() {
   );
 }
 
+// The same bar as the other modules: title, profile, notifications.
 // The area the page belongs to; the page itself has its own heading.
 function areaTitle(pathname: string): [string, string] {
   if (pathname.startsWith("/legal/curator"))
     return ["Content curation", "Prepare sources and templates"];
   if (pathname.startsWith("/legal/review"))
-    return ["Admin", "Check and publish"];
+    return ["Administration", "Check and publish"];
   return ["Legal", "Documentation and compliance"];
 }
 
 export function TopNavbar({ onMenuClick }: { onMenuClick: () => void }) {
   const [title, subtitle] = areaTitle(usePathname());
   return (
-    <header className="flex h-[88px] w-full shrink-0 items-center justify-between gap-3 border-b border-edge bg-card px-4 sm:px-8">
+    <header className="flex h-[88px] w-full shrink-0 items-center justify-between gap-3 border-b-2 border-line bg-card px-4 sm:px-8">
       <div className="flex items-center gap-3">
         <button
           type="button"
@@ -70,21 +71,11 @@ export function TopNavbar({ onMenuClick }: { onMenuClick: () => void }) {
           <Menu size={24} aria-hidden="true" />
         </button>
         <div>
-          <h1 className="text-[28px] leading-tight font-bold text-brand">
-            {title}
-          </h1>
-          <p className="hidden text-[13px] text-muted sm:block">{subtitle}</p>
+          <h1 className="text-xl font-bold text-heading">{title}</h1>
+          <p className="hidden text-xs text-muted sm:block">{subtitle}</p>
         </div>
       </div>
       <div className="flex items-center gap-2 sm:gap-4">
-        <Link
-          href="/legal/settings"
-          aria-label="Legal settings"
-          title="Legal settings"
-          className={ROUND}
-        >
-          <SlidersHorizontal size={18} aria-hidden="true" />
-        </Link>
         {/* The team's own profile and account page. */}
         <Link href="/settings" aria-label="Open user profile" className={ROUND}>
           <User size={20} aria-hidden="true" />

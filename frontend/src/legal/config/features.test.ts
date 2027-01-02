@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 async function load(nodeEnv: string, testBuild: string) {
   vi.resetModules();
   vi.stubEnv("NODE_ENV", nodeEnv);
+  vi.stubEnv("NEXT_PUBLIC_LEGAL_API_MODE", "");
   vi.stubEnv("NEXT_PUBLIC_LEGAL_TEST_BUILD", testBuild);
   const stored: Record<string, string> = {
     "legal.dev.person": "demo-person-b",
@@ -19,6 +20,7 @@ async function load(nodeEnv: string, testBuild: string) {
     user: features.currentUser(),
     down: features.isAssistantDown(),
     scenario: currentScenario(),
+    sample: features.MOCK_DATA,
   };
 }
 
@@ -28,33 +30,27 @@ afterEach(() => {
 });
 
 describe("stored test settings", () => {
-  it("are ignored by a normal production build", async () => {
-    expect(await load("production", "")).toEqual({
-      user: "demo-person-a",
-      down: false,
-      scenario: "normal",
-    });
-  });
+  it.each(["production", "development"])(
+    "are ignored in %s",
+    async (nodeEnv) => {
+      expect(await load(nodeEnv, "")).toEqual({
+        user: "demo-person-a",
+        down: false,
+        scenario: "normal",
+        sample: false,
+      });
+    },
+  );
 
   it.each([
-    ["development", ""],
+    ["test", ""],
     ["production", "on"],
   ])("work in %s with test build '%s'", async (nodeEnv, testBuild) => {
     expect(await load(nodeEnv, testBuild)).toEqual({
       user: "demo-person-b",
       down: true,
       scenario: "error",
-    });
-  });
-});
-
-describe("the Docker demo sign-in", () => {
-  it("reads only who is signed in, not the other test settings", async () => {
-    vi.stubEnv("NEXT_PUBLIC_LEGAL_DEMO_SIGN_IN", "on");
-    expect(await load("production", "")).toEqual({
-      user: "demo-person-b",
-      down: false,
-      scenario: "normal",
+      sample: true,
     });
   });
 });

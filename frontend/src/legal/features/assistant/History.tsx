@@ -179,11 +179,14 @@ export function History({ activeId }: { activeId: string | null }) {
       >
         New conversation
       </a>
-      <SearchInput
-        label="Search conversations"
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-      />
+      {/* There is nothing to search until there is a conversation. */}
+      {(conversations.data?.length ?? 0) > 0 && (
+        <SearchInput
+          label="Search conversations"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+        />
+      )}
       <div role="group" aria-label="Show" className="flex gap-1">
         {[false, true].map((value) => (
           <button

@@ -19,8 +19,9 @@ export interface Classification {
 export interface BusinessSummary {
   businessId: string;
   name: string;
-  type: BusinessType;
-  location: string;
-  stage: string;
+  // null: the owner has not answered the question this comes from.
+  type: BusinessType | null;
+  location: string | null;
+  stage: string | null;
   classification: Classification;
 }

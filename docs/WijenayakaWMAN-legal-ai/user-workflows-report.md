@@ -26,12 +26,12 @@ Short names used below:
 ### a. Who, sign-in, first page
 - The person who owns one or more businesses. Role name `OWNER` (`BE/auth/current-user.ts`).
 - Demo sign-in tokens: `dev-owner` (user `demo-user`, businesses `demo-biz-a` Demo Bakery and `demo-biz-b` Demo Design Studio) and `dev-other-owner` (user `demo-other-user`, business `demo-biz-c`). Defined in `BE/auth/dev-auth.provider.ts`; businesses come from `BE/business/mock-business-context.ts`.
-- In the Docker demo the switcher `FE/components/legal/DemoSignIn.tsx` offers "Business owner" and "Second business owner"; both land on `/legal`. In normal development the "Test settings" panel (`DevSwitcher.tsx`) picks the role and person. `devToken()` in `FE/services/http/client.ts` turns that into a token.
+- In the Docker demo and in development, people sign in at `/login` with a real account; its role decides which area opens. `devToken()` in `FE/services/http/client.ts` is used only by the browser tests.
 - First page: `/legal` (Overview).
 
 ### b. Menu and pages
 Tabs (`OWNER_TABS` in `FE/config/navigation.ts`): **Overview** `/legal`, **Checklist** `/legal/checklist`, **Evidence** `/legal/evidence`, **Action plan** `/legal/action-plan`, **Deadlines** `/legal/deadlines`, **Knowledge base** `/legal/knowledge`, **Assistant** `/legal/assistant`.
-Other owner pages (found under `FE/app/legal`): `/legal/checklist/[requirementId]`, `/legal/evidence/new`, `/legal/evidence/[evidenceId]`, `/legal/action-plan/export` (print view), `/legal/knowledge/[sourceId]`, `/legal/knowledge/[sourceId]/provisions/[provisionId]`, `/legal/templates`, `/legal/assistant/[conversationId]`, and `/legal/settings` (open to every role). The sidebar shows the "CURRENT BUSINESS" card, the team menu items, **Legal**, and **Settings** (`FE/components/legal/Sidebar.tsx`).
+Other owner pages (found under `FE/app/legal`): `/legal/checklist/[requirementId]`, `/legal/evidence/new`, `/legal/evidence/[evidenceId]`, `/legal/action-plan/export` (print view), `/legal/knowledge/[sourceId]`, `/legal/knowledge/[sourceId]/provisions/[provisionId]`, `/legal/templates`, `/legal/assistant/[conversationId]` (open to every role). The sidebar shows the "CURRENT BUSINESS" card, the team menu items, **Legal**, and **Settings** (`FE/components/legal/Sidebar.tsx`).
 
 ### c. Step-by-step workflow
 All business routes start `/api/legal/businesses/:businessId/...`, so Guard 3 runs first and a business that is not yours stops here.
@@ -86,7 +86,7 @@ All business routes start `/api/legal/businesses/:businessId/...`, so Guard 3 ru
 - **Never gives** the Administrator or Curator anything private: evidence stays with the owner.
 
 ### g. Problems and gaps
-1. **Medium:** in a normal production build with no demo sign-in, the frontend treats everyone as an owner (stored roles default to `"OWNER"` in `FE/context/AuthContext.tsx`, and `TEST_VALUES` is off in `FE/config/features.ts`, so `devToken()` returns `dev-owner`). This is the stand-in for the team's login. The server is the real protection, and in production it refuses to start with `AUTH_MODE=dev` (`BE/config/env.ts`), so it is safe, but the connection to the real login is still to do.
+1. **Closed (1 January 2027):** roles come from the signed-in account, and real accounts use their own login token. The server still checks every request.
 2. **Low:** the saved checklist status never becomes "In progress" or "Evidence required" on the real server (see 4).
 3. **Low:** `Evidence.visibility` is a column defaulting to `private`; nothing in the code ever changes it, so it is not used for access control (the access control is the owner-only route and `businessId`). Not a risk, only unused.
 4. **Low:** the enum values `In progress` and `Evidence required` exist in the database and the mock but are not written by the server, so the mock demo and the real server show slightly different statuses.
@@ -141,7 +141,7 @@ All business routes start `/api/legal/businesses/:businessId/...`, so Guard 3 ru
 - First page: `/legal/curator` (home of `CURATOR_TABS`).
 
 ### b. Menu and pages
-Tabs (`CURATOR_TABS`, `FE/config/navigation.ts`): **Home** `/legal/curator`, **Sources** `/legal/curator/sources`, **Templates** `/legal/curator/templates`, **Reports** `/legal/curator/reports`. Other pages: `/legal/curator/sources/new`, `/legal/curator/sources/[sourceId]`, `/legal/curator/sources/[sourceId]/versions/[versionId]`, `/legal/curator/requirements/[requirementId]`, and `/legal/settings`. In the sidebar: "Legal curator". The curator has no business card (no business).
+Tabs (`CURATOR_TABS`, `FE/config/navigation.ts`): **Home** `/legal/curator`, **Sources** `/legal/curator/sources`, **Templates** `/legal/curator/templates`, **Reports** `/legal/curator/reports`. Other pages: `/legal/curator/sources/new`, `/legal/curator/sources/[sourceId]`, `/legal/curator/sources/[sourceId]/versions/[versionId]`, `/legal/curator/requirements/[requirementId]`. In the sidebar: "Legal curator". The curator has no business card (no business).
 
 ### c. Step-by-step workflow
 All routes are `/api/legal/curator/...` with `@Roles("CURATOR")`.
@@ -202,7 +202,7 @@ All routes are `/api/legal/curator/...` with `@Roles("CURATOR")`.
 - Outside Legal, the SRS also gives this class tenant management, role assignment and system health. Those belong to the platform team (see gap 1).
 
 ### b. Menu and pages
-Tabs (`REVIEW_TABS`, `FE/config/navigation.ts`): **Home** `/legal/review`, **Sources** `/legal/review/sources`, **Audit log** `/legal/review/audit`. Other page: `/legal/review/sources/[versionId]`, and `/legal/settings`. In the sidebar the item is "Administration"; the top bar title is "Admin" (`FE/components/legal/Sidebar.tsx`, `TopNavbar.tsx`). The URLs kept the `/legal/review` prefix.
+Tabs (`REVIEW_TABS`, `FE/config/navigation.ts`): **Home** `/legal/review`, **Sources** `/legal/review/sources`, **Audit log** `/legal/review/audit`. Other page: `/legal/review/sources/[versionId]`. In the sidebar the item is "Administration"; the top bar title is "Admin" (`FE/components/legal/Sidebar.tsx`, `TopNavbar.tsx`). The URLs kept the `/legal/review` prefix.
 
 ### c. Step-by-step workflow
 Routes are `@Roles("ADMIN")` on `ReviewController` (`/review/...`), `ReviewTemplatesController` (`/review/templates/...`) and `AuditController` (`/review/audit`).

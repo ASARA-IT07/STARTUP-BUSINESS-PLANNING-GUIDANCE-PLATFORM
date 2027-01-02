@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createContext, use } from "react";
 import {
   EmptyState,
@@ -10,13 +10,11 @@ import {
 import { useAuth } from "@/legal/context/AuthContext";
 import { createSessionStore } from "@/legal/context/session-store";
 import { services } from "@/legal/services";
-import { clearLegalCache, queryKeys } from "@/legal/services/query-keys";
+import { queryKeys } from "@/legal/services/query-keys";
 import type { BusinessSummary } from "@/legal/types/business";
 
 interface BusinessState {
   business: BusinessSummary;
-  businesses: BusinessSummary[];
-  selectBusiness: (businessId: string) => void;
 }
 
 const BusinessContext = createContext<BusinessState | null>(null);
@@ -26,9 +24,9 @@ const BusinessContext = createContext<BusinessState | null>(null);
 const NO_BUSINESS: BusinessSummary = {
   businessId: "",
   name: "",
-  type: "Other",
-  location: "",
-  stage: "",
+  type: null,
+  location: null,
+  stage: null,
   classification: {
     sells: null,
     revenueModel: null,
@@ -39,14 +37,14 @@ const NO_BUSINESS: BusinessSummary = {
     handlesCustomerData: null,
   },
 };
+// Only the tests can choose: everyone else has the one business of their account.
 const useStoredBusinessId = createSessionStore(
   "legal.dev.business",
   "demo-biz-a",
 );
 
 export function BusinessProvider({ children }: { children: React.ReactNode }) {
-  const [businessId, setBusinessId] = useStoredBusinessId();
-  const client = useQueryClient();
+  const [businessId] = useStoredBusinessId();
   const owner = useAuth().hasAnyRole(["OWNER"]);
   const { data, error, refetch } = useQuery({
     queryKey: queryKeys.businesses,
@@ -76,16 +74,7 @@ export function BusinessProvider({ children }: { children: React.ReactNode }) {
     businesses.find((item) => item.businessId === businessId) ??
     businesses[0] ??
     NO_BUSINESS;
-  const selectBusiness = (next: string) => {
-    clearLegalCache(client);
-    setBusinessId(next);
-  };
-
-  return (
-    <BusinessContext value={{ business, businesses, selectBusiness }}>
-      {children}
-    </BusinessContext>
-  );
+  return <BusinessContext value={{ business }}>{children}</BusinessContext>;
 }
 
 export function useBusiness() {

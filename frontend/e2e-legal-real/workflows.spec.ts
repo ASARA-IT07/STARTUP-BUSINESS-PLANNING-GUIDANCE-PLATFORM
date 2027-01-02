@@ -236,16 +236,14 @@ test("an owner cannot open another owner's evidence", async ({ page }) => {
   ).toHaveCount(0);
 });
 
-test("the demo sign-in never keeps the last owner's business", async ({
+test("the next person never sees the last owner's business", async ({
   page,
 }) => {
   await as(page, "OWNER");
   await open(page, "/legal");
   const sidebar = page.getByRole("complementary");
   await expect(sidebar).toContainText("Demo Bakery");
-  await page
-    .getByLabel("Signed in as")
-    .selectOption({ label: "Second business owner" });
+  await as(page, "OWNER", "b");
   await expect(sidebar).toContainText("Demo Other Shop");
   await expect(sidebar).not.toContainText("Demo Bakery");
 });

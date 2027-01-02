@@ -5,7 +5,7 @@ export const ROLES = "OWNER,CURATOR,ADMIN";
 export const ACCOUNT = "legal-tests@example.com";
 
 // Signed in with the team's login, as src/lib/onboarding/session.ts stores it, plus
-// the Legal test role: the same per-tab settings the development switcher writes.
+// the Legal test role: per-tab settings that only the test build reads.
 export async function signIn(
   page: Page,
   person: "a" | "b" = "a",
@@ -39,7 +39,6 @@ export const OWNER_PAGES = [
   "/legal/knowledge/src-reg",
   "/legal/knowledge/src-reg/provisions/prov-reg-1",
   "/legal/templates",
-  "/legal/settings",
   "/legal/assistant",
   "/legal/assistant/conv-demo-biz-a",
 ];

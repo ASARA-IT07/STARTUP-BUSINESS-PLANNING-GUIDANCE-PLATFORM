@@ -12,7 +12,10 @@ export function TemplateList({ templates }: { templates: DocumentTemplate[] }) {
   const toast = useToast();
   const download = async (template: DocumentTemplate) => {
     try {
-      const file = await services.knowledge.getTemplateFile(template.id, type);
+      const file = await services.knowledge.getTemplateFile(
+        template.id,
+        type ?? "",
+      );
       saveFile(file, template.fileName);
     } catch (error) {
       toast((error as Error).message);

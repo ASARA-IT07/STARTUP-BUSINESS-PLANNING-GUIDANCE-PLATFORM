@@ -25,7 +25,7 @@ import {
   useCompletion,
   useRequirement,
 } from "@/legal/features/checklist/queries";
-import { isApplicable } from "@/legal/features/checklist/summary";
+import { isApplicable, plainReason } from "@/legal/features/checklist/summary";
 import { useDeadlines } from "@/legal/features/deadlines/queries";
 import { ReminderButton } from "@/legal/features/deadlines/ReminderButton";
 import { useEvidenceList } from "@/legal/features/evidence/queries";
@@ -51,7 +51,7 @@ function Completion({ entry }: { entry: ChecklistEntry }) {
     ).length > 0;
 
   if (entry.item.applicability === "unknown") {
-    return <p className="text-sm">{entry.item.reasonText}</p>;
+    return <p className="text-sm">{plainReason(entry.item.reasonText)}</p>;
   }
   if (!isApplicable(entry))
     return <p className="text-sm">This does not apply to you.</p>;
@@ -125,7 +125,7 @@ function Detail({ entry }: { entry: ChecklistEntry }) {
               <h3 className="mt-3 text-sm font-bold text-heading">
                 {unknown ? "Applicability unknown" : "Why it applies or not"}
               </h3>
-              <p className="text-sm">{item.reasonText}</p>
+              <p className="text-sm">{plainReason(item.reasonText)}</p>
               <div className="mt-3 space-y-2">
                 {requirement.citations.map((citation) => {
                   const found = sources.data?.find(

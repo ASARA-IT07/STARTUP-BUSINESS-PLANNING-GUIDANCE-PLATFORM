@@ -10,7 +10,7 @@ export function KeyValueList({
           key={item.label}
           className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3 first:pt-0 last:pb-0"
         >
-          <dt className="text-[13px] text-muted">{item.label}</dt>
+          <dt className="text-sm text-muted">{item.label}</dt>
           <dd className="min-w-0 text-right text-sm font-semibold break-words text-title">
             {item.value}
           </dd>

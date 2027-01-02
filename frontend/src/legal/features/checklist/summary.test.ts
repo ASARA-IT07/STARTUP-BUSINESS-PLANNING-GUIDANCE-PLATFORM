@@ -10,7 +10,7 @@ import { createMockServices } from "@/legal/services/mock";
 const services = createMockServices(() => new Date("2030-06-15"));
 const load = (businessId: string) =>
   services.requirements.listChecklist(businessId);
-const none = { query: "", category: ALL, status: ALL };
+const none = { category: ALL, status: ALL };
 
 describe("progress", () => {
   it("leaves out unknown and not applicable items", async () => {
@@ -30,14 +30,6 @@ describe("progress", () => {
 });
 
 describe("filters and grouping", () => {
-  it("searches title, category and explanation, ignoring case", async () => {
-    const found = filterEntries(await load("demo-biz-a"), {
-      ...none,
-      query: "  PREMISES ",
-    });
-    expect(found.map((e) => e.requirement.id)).toEqual(["req-premises"]);
-  });
-
   it("combines category and status", async () => {
     const found = filterEntries(await load("demo-biz-a"), {
       ...none,

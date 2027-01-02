@@ -34,14 +34,14 @@ Docker Desktop must be running. The Marketing module expects its own server on p
    ```
 3. Open `http://localhost:3000/login`, sign in (demo: `kasun@gmail.com` / `asara1234`), then open `http://localhost:3000/legal`.
 
-Without `.env.local`, Legal shows built-in demo data and needs no server.
+Legal always needs the server (port 4000 unless `NEXT_PUBLIC_LEGAL_API_URL` says otherwise). Use the same server as the login.
 
 ## Signing in
 
 - The team's login decides whether someone may open Legal. A visitor is sent to `/login`. Legal never changes that login, sign-up or profile.
-- The backend can check real logins, but the login page still keeps accounts in the browser only. Until it uses the backend, Legal sends one of the server's **demo accounts**. Every team account therefore sees the same demo businesses. Do not put real documents in.
-- To test the other roles, open **Legal test settings** at the top of a Legal page (`npm run dev` only) and pick the owner, curator or administrator. A production build ignores it and always uses the demo owner, unless `NEXT_PUBLIC_LEGAL_DEMO_SIGN_IN=on` is set for a demo.
-- To connect a real login later, follow `docs/WijenayakaWMAN-legal-ai/integration-guide.md`. In this folder only `devToken()` in `src/legal/services/http/client.ts` changes, and the test switchers go.
+- Legal then uses that account: the server says its role and its business. A new account starts empty.
+- To try the other roles, register an account and run `npx tsx src/legal/auth/set-role.ts someone@example.com CURATOR` (or `ADMIN`) in `backend`. After login, open `/legal`.
+- The stored test values (`legal.dev.*`) and `devToken()` are used only by the automated tests.
 
 ## Check it
 

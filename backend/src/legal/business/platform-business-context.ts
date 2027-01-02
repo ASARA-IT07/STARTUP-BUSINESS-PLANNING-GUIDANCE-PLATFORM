@@ -3,6 +3,7 @@ import { ENV } from "../../config/config.module.js";
 import type { Env } from "../../config/env.js";
 import { PrismaService } from "../../database/prisma.service.js";
 import { BusinessContext, type BusinessSummary } from "./business-context.js";
+import { fromAnswers } from "./business-answers.js";
 import { MockBusinessContext } from "./mock-business-context.js";
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
@@ -10,25 +11,20 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 // Used wherever a business has no name yet, as on the dashboard.
 const UNNAMED = "your business";
 
-// Only the name is stored so far. The rest is unknown, never guessed.
-const summary = ({ id, name }: { id: string; name: string }) =>
-  ({
-    businessId: id,
-    name: name || UNNAMED,
-    type: null,
-    location: null,
-    stage: null,
-    registeredOn: null,
-    classification: {
-      sells: null,
-      revenueModel: null,
-      employeeCount: null,
-      handlesFood: null,
-      handlesAlcohol: null,
-      importsExports: null,
-      handlesCustomerData: null,
-    },
-  }) satisfies BusinessSummary;
+// The name and place come from the account, the rest from the questionnaire.
+const OWNER = { select: { region: true, progress: true } } as const;
+interface Row {
+  id: string;
+  name: string;
+  owner: { region: string | null; progress: { answers: unknown } | null };
+}
+const summary = ({ id, name, owner }: Row): BusinessSummary => ({
+  businessId: id,
+  name: name || UNNAMED,
+  location: owner.region?.trim() || null,
+  registeredOn: null,
+  ...fromAnswers((owner.progress?.answers ?? {}) as Record<string, unknown>),
+});
 
 // Real businesses, from the businesses table. The demo ones ("demo-biz-a") exist
 // only with AUTH_MODE=dev, for Legal's test tokens. Real ids are UUIDs, so the
@@ -58,6 +54,7 @@ export class PlatformBusinessContext extends BusinessContext {
     if (!UUID.test(userId)) return this.demo?.listOwnedBy(userId) ?? [];
     const found = await this.db.business.findMany({
       where: { ownerId: userId, owner: { role: "OWNER" } },
+      include: { owner: OWNER },
     });
     return found.map(summary);
   }
