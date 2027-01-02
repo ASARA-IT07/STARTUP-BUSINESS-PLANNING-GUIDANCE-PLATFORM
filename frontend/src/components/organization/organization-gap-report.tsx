@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { OrganizationHeader } from "./organization-header";
-import { OrganizationSidebar } from "./organization-sidebar";
+import { OrganizationPageShell } from "./organization-page-shell";
 import { OrganizationTabs } from "./organization-tabs";
 import { formatCurrency } from "./organization-formatters";
 import {
@@ -232,11 +232,10 @@ export default function OrganizationGapReport() {
   }
 
   return (
-    <div className="min-h-screen bg-[#e5ebdf] text-[#223f30]">
-      <OrganizationSidebar
-        isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
-      />
+    <OrganizationPageShell
+      isSidebarOpen={isSidebarOpen}
+      onSidebarClose={() => setIsSidebarOpen(false)}
+    >
       <OrganizationHeader
         isMenuOpen={isSidebarOpen}
         onMenuClick={() => setIsSidebarOpen((open) => !open)}
@@ -246,7 +245,7 @@ export default function OrganizationGapReport() {
         search={search}
         title="Organization"
       />
-      <main className="ml-0 min-w-0 px-4 pb-8 pt-4 lg:ml-[260px] lg:px-5 lg:pt-5">
+      <main className="min-w-0 px-4 pb-8 pt-4 lg:px-5 lg:pt-5">
         <div className="mx-auto max-w-[1120px]">
           <div className="print:hidden">
             <OrganizationTabs active="Gap Report" />
@@ -409,6 +408,6 @@ export default function OrganizationGapReport() {
           }
         }
       `}</style>
-    </div>
+    </OrganizationPageShell>
   );
 }

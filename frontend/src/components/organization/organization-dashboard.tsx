@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { OrganizationHeader } from "./organization-header";
-import { OrganizationSidebar } from "./organization-sidebar";
+import { OrganizationPageShell } from "./organization-page-shell";
 import { OrganizationTabs } from "./organization-tabs";
 import { suggestedSetupEquipment } from "./organization-equipment-data";
 import { formatCurrency } from "./organization-formatters";
@@ -228,11 +228,10 @@ export default function OrganizationDashboard() {
   }, [notice]);
 
   return (
-    <div className="min-h-screen bg-[#e5ebdf] text-[#223f30]">
-      <OrganizationSidebar
-        isOpen={isSidebarOpen}
-        onClose={() => setIsSidebarOpen(false)}
-      />
+    <OrganizationPageShell
+      isSidebarOpen={isSidebarOpen}
+      onSidebarClose={() => setIsSidebarOpen(false)}
+    >
       <OrganizationHeader
         isMenuOpen={isSidebarOpen}
         onMenuClick={() => setIsSidebarOpen((open) => !open)}
@@ -242,7 +241,7 @@ export default function OrganizationDashboard() {
         search={search}
         title="Organization"
       />
-      <main className="ml-0 min-w-0 px-4 pb-8 pt-4 lg:ml-[260px] lg:px-5 lg:pt-5">
+      <main className="min-w-0 px-4 pb-8 pt-4 lg:px-5 lg:pt-5">
         <div className="mx-auto max-w-[1120px]">
           <OrganizationTabs active="Overview" />
           <div className="mb-3">
@@ -324,6 +323,6 @@ export default function OrganizationDashboard() {
       <span className="sr-only">
         {roles.length} roles and {members.length} team members
       </span>
-    </div>
+    </OrganizationPageShell>
   );
 }
