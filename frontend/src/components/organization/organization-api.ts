@@ -1,5 +1,4 @@
 import { backendRequest } from "@/lib/backend-api";
-import { DEFAULT_CURRENCY } from "./organization-constants";
 import type { EquipmentItem } from "./organization-equipment-data";
 import type { Role, TeamMember } from "./organization-types";
 import type { BusinessSummary } from "@/legal/types/business";
@@ -10,6 +9,17 @@ export type BusinessRecord = {
   id: string;
   name: string;
   currency: string;
+};
+
+export type SkillMatchSuggestion = {
+  memberSkill: string;
+  requiredSkill: string;
+  explanation: string;
+};
+
+export type SkillMatchResponse = {
+  suggestions: SkillMatchSuggestion[];
+  message: string;
 };
 
 export type OrganizationDashboard = {
@@ -116,6 +126,25 @@ export const organizationApi = {
         `/roles/${encodeURIComponent(roleId)}/assignment`,
       ),
       { method: "PUT", body: JSON.stringify({ teamMemberId }) },
+    );
+  },
+
+  matchRoleSkills(
+    businessId: string,
+    roleId: string,
+    teamMemberId: string,
+    signal?: AbortSignal,
+  ): Promise<SkillMatchResponse> {
+    return backendRequest(
+      businessPath(
+        businessId,
+        `/roles/${encodeURIComponent(roleId)}/skill-match`,
+      ),
+      {
+        method: "POST",
+        body: JSON.stringify({ teamMemberId }),
+        signal,
+      },
     );
   },
 

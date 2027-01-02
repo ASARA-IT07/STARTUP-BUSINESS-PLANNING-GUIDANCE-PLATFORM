@@ -11,6 +11,7 @@ import type {
   RoleRecord,
   TeamMemberRecord,
 } from './organization.types.js';
+import type { SkillMatchSuggestion } from './gemini-skill-matching.service.js';
 
 const businessId = '11111111-1111-4111-8111-111111111111';
 const memberId = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
@@ -127,6 +128,39 @@ describe('organization dashboard calculations', () => {
         equipment({ status: 'Owned', unitCost: 500 }),
       ]),
     ).toBe(20.5);
+  });
+
+  it('uses validated semantic skill pairs when calculating dashboard gaps', () => {
+    const assignedRole = role({
+      assignedMemberSkills: ['Search Engine Optimization'],
+      requiredSkills: ['SEO'],
+    });
+    const suggestions: SkillMatchSuggestion[] = [
+      {
+        memberSkill: 'Search Engine Optimization',
+        requiredSkill: 'SEO',
+        explanation: 'Equivalent skill labels.',
+      },
+    ];
+    const roleViews = buildRoleViews(
+      [assignedRole],
+      new Map([[roleId, suggestions]]),
+    );
+    const gaps = buildDashboardGaps(roleViews, []);
+
+    expect(roleViews[0]).toMatchObject({
+      missingSkills: [],
+      match: 'Good match',
+    });
+    expect(gaps).toEqual([]);
+    expect(
+      buildDashboardSummary(
+        buildTeamMemberViews([member], [assignedRole]),
+        roleViews,
+        gaps,
+        [],
+      ).skillMismatches,
+    ).toBe(0);
   });
 
   it('treats workload as overloaded only above 100', () => {

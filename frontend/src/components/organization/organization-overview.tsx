@@ -19,6 +19,7 @@ import type { Role, TeamMember } from "./organization-types";
 
 export default function OrganizationOverview() {
   const {
+    businessId,
     members,
     roles,
     createTeamMember,
@@ -127,6 +128,7 @@ export default function OrganizationOverview() {
       <main className="min-w-0 px-4 pb-8 pt-4 lg:px-5 lg:pt-5">
         <div className="mx-auto max-w-[1192px]">
           <RolesTable
+            businessId={businessId}
             members={members}
             onAddMember={() => {
               setEditingMember(null);

@@ -136,8 +136,8 @@ export class OrganizationsController {
         suggestions,
         message:
           suggestions.length === 0
-            ? 'No semantically related skill pairs were found.'
-            : 'Related skill suggestions found.',
+            ? 'No equivalent skill pairs were found.'
+            : 'Equivalent skill suggestions found.',
       };
     });
   }
